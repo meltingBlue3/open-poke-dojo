@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000081",
+      "printId": 20007,
+      "setCode": "CSV10C",
+      "collectorNumber": "056/222",
+      "slotText": { "E2247": "给对手的2只备战宝可梦也各造成30伤害。[备战宝可梦不计算弱点、抗性。]" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000081",
+        "definitionId": "GC-000081.v1",
+        "name": "竹兰的美纳斯",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 3,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2247",
+            "name": "水流分裂",
+            "cost": [3, 11],
+            "damage": 60,
+            "targets": { "benchDamage": 30, "count": 2 }
+          }
+        ],
+        "evolvesFrom": "竹兰的丑丑鱼"
+      }
+    }
+  ]
+}

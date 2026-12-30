@@ -1,0 +1,50 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000895",
+      "printId": 22475,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "020/086",
+      "slotText": { "E0002": "从自己牌库上方抽取1张卡牌。" }
+    },
+    {
+      "gameplayId": "GC-000895",
+      "printId": 22560,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "105/086",
+      "slotText": {
+        "E0002": "从自己牌库上方抽取1张卡牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000895",
+        "definitionId": "GC-000895.v1",
+        "name": "冷水猴",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0002",
+            "name": "招来",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 1 }]
+          },
+          { "id": "D1315", "name": "抓", "cost": [11, 11], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000163",
+      "printId": 16779,
+      "setCode": "CSVSC",
+      "collectorNumber": "008/066",
+      "slotText": { "E5041": "抛掷1次硬币如果为正面，则追加造成60伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000163",
+        "definitionId": "GC-000163.v1",
+        "name": "烈焰马",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E5041",
+            "name": "燃烧狂奔",
+            "cost": [2, 11],
+            "damage": 60,
+            "coin": { "count": 1, "per": 60 }
+          }
+        ],
+        "evolvesFrom": "小火马"
+      }
+    }
+  ]
+}

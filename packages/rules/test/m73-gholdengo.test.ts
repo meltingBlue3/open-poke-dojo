@@ -20,16 +20,16 @@ import {
 } from "./m71-fixture.js";
 import type { ScenarioStep } from "./table-scenarios.js";
 
-const gold = source("Y1313"),
-  chest = source("P0999"),
-  snake = source("P206.20708"),
-  dudun = source("P0982"),
-  steel = source("Y464"),
-  flower = source("P492"),
-  cipher = source("Y1417"),
-  band = source("Y1256"),
-  lana = source("Y1419"),
-  gear = source("Y287");
+const gold = source("GC-001456"),
+  chest = source("GC-000435"),
+  snake = source("GC-000608"),
+  dudun = source("GC-000416"),
+  steel = source("GC-001791"),
+  flower = source("GC-000871"),
+  cipher = source("GC-001530"),
+  band = source("GC-001415"),
+  lana = source("GC-001531"),
+  gear = source("GC-001736");
 const evolve = (c: CardDefinition, target = 0): ScenarioStep => ({
   handAct: (hand, g) => ({ kind: "evolve", target, card: hand(cardIndex(g, c)) }),
 });
@@ -145,7 +145,7 @@ it("Flower Curtain prevents attack damage only to rule-free bench, never the act
   );
 });
 it("Flower Curtain does not prevent Phantom Dive damage counters", () => {
-  const original = source("Y1459");
+  const original = source("GC-001560");
   if (original.category !== "pokemon") throw Error("expected Dragon");
   const attack = original.attacks.find((a) => a.name === "幻影潜袭")!;
   testGame(
@@ -159,7 +159,7 @@ it("Flower Curtain does not prevent Phantom Dive damage counters", () => {
   );
 });
 it.each([false, true])("Rigid Band protects a Stage 1; tool suppression = %s", (suppressed) => {
-  const tower = source("Y1491");
+  const tower = source("GC-001592");
   testGame(
     [chest, gold, band, tower],
     [
@@ -193,7 +193,7 @@ it("Rigid Band does not protect a Basic", () =>
     { B: [wave] },
   ));
 it.each([0, 1])("Pokégear looks at seven and keeps %i supporters", (n) => {
-  const supporter = source("Y1179");
+  const supporter = source("GC-001362");
   testGame(
     [dummy, gear, ...Array<CardDefinition>(12).fill(G), supporter],
     [play(gear), pick(n), check((s) => expect(s.players.A.deck).toHaveLength(46 - n))],

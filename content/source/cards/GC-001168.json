@@ -1,0 +1,120 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001168",
+      "printId": 16211,
+      "setCode": "CSV7C",
+      "collectorNumber": "045/204",
+      "slotText": { "E0035": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。" }
+    },
+    {
+      "gameplayId": "GC-001168",
+      "printId": 17204,
+      "setCode": "CBB4C",
+      "collectorNumber": "20 01/07",
+      "slotText": {
+        "E0035": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。"
+      }
+    },
+    {
+      "gameplayId": "GC-001168",
+      "printId": 17205,
+      "setCode": "CBB4C",
+      "collectorNumber": "20 02/07",
+      "slotText": {
+        "E0035": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。"
+      }
+    },
+    {
+      "gameplayId": "GC-001168",
+      "printId": 17206,
+      "setCode": "CBB4C",
+      "collectorNumber": "20 03/07",
+      "slotText": {
+        "E0035": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。"
+      }
+    },
+    {
+      "gameplayId": "GC-001168",
+      "printId": 17207,
+      "setCode": "CBB4C",
+      "collectorNumber": "20 04/07",
+      "slotText": {
+        "E0035": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。"
+      }
+    },
+    {
+      "gameplayId": "GC-001168",
+      "printId": 17208,
+      "setCode": "CBB4C",
+      "collectorNumber": "20 05/07",
+      "slotText": {
+        "E0035": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。"
+      }
+    },
+    {
+      "gameplayId": "GC-001168",
+      "printId": 17209,
+      "setCode": "CBB4C",
+      "collectorNumber": "20 06/07",
+      "slotText": {
+        "E0035": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。"
+      }
+    },
+    {
+      "gameplayId": "GC-001168",
+      "printId": 17210,
+      "setCode": "CBB4C",
+      "collectorNumber": "20 07/07",
+      "slotText": {
+        "E0035": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。"
+      }
+    },
+    {
+      "gameplayId": "GC-001168",
+      "printId": 17281,
+      "setCode": "PROMOSVEVENT02",
+      "collectorNumber": "175/SV-P",
+      "slotText": {
+        "E0035": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001168",
+        "definitionId": "GC-001168.v1",
+        "name": "火斑喵",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0035",
+            "name": "击掌奇袭",
+            "cost": [2],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  { "kind": "condition", "side": "opponent", "spec": { "kind": "paralysis" } }
+                ],
+                "tails": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

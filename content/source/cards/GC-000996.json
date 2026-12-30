@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000996",
+      "printId": 14701,
+      "setCode": "CSV5C",
+      "collectorNumber": "044/129",
+      "slotText": { "E1341": "抛掷3次硬币，造成正面次数×10伤害。" }
+    },
+    {
+      "gameplayId": "GC-000996",
+      "printId": 14789,
+      "setCode": "CSV5C",
+      "collectorNumber": "132/129",
+      "slotText": {
+        "E1341": "抛掷3次硬币，造成正面次数×10伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000996",
+        "definitionId": "GC-000996.v1",
+        "name": "电电虫",
+        "category": "pokemon",
+        "hp": 40,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1341",
+            "name": "跳来跳去",
+            "cost": [4],
+            "damage": 0,
+            "coin": { "count": 3, "per": 10 }
+          }
+        ]
+      }
+    }
+  ]
+}

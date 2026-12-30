@@ -1,0 +1,52 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001769",
+      "printId": 11437,
+      "setCode": "151C",
+      "collectorNumber": "074/151",
+      "slotText": { "E2533": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-30」。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001769",
+        "definitionId": "GC-001769.v1",
+        "name": "小拳石",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2533",
+            "name": "硬邦邦",
+            "cost": [6],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "damage_in",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": -30
+                }
+              }
+            ]
+          },
+          { "id": "D0865", "name": "握紧拳头", "cost": [6, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

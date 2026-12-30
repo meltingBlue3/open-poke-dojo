@@ -1,0 +1,133 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001456",
+      "printId": 20707,
+      "setCode": "CSVM2cC",
+      "collectorNumber": "007/032",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。",
+      "slotText": {
+        "E0323": "将自己手牌中任意数量的基本能量放于弃牌区，造成其张数×50伤害。",
+        "F0093": "在自己的回合可以使用1次。从自己牌库上方抽取1张卡牌。如果这只宝可梦在战斗场上的话，则额外抽取1张卡牌。"
+      }
+    },
+    {
+      "gameplayId": "GC-001456",
+      "printId": 14328,
+      "setCode": "CSV4C",
+      "collectorNumber": "089/129",
+      "slotText": {
+        "E0323": "将自己手牌中任意数量的基本能量放于弃牌区，造成其张数×50伤害。",
+        "F0093": "在自己的回合可以使用1次。从自己牌库上方抽取1张卡牌。如果这只宝可梦在战斗场上的话，则额外抽取1张卡牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001456",
+      "printId": 14383,
+      "setCode": "CSV4C",
+      "collectorNumber": "144/129",
+      "slotText": {
+        "E0323": "将自己手牌中任意数量的基本能量放于弃牌区，造成其张数×50伤害。",
+        "F0093": "在自己的回合可以使用1次。从自己牌库上方抽取1张卡牌。如果这只宝可梦在战斗场上的话，则额外抽取1张卡牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001456",
+      "printId": 14395,
+      "setCode": "CSV4C",
+      "collectorNumber": "156/129",
+      "slotText": {
+        "E0323": "将自己手牌中任意数量的基本能量放于弃牌区，造成其张数×50伤害。",
+        "F0093": "在自己的回合可以使用1次。从自己牌库上方抽取1张卡牌。如果这只宝可梦在战斗场上的话，则额外抽取1张卡牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001456",
+      "printId": 14401,
+      "setCode": "CSV4C",
+      "collectorNumber": "162/129",
+      "slotText": {
+        "E0323": "将自己手牌中任意数量的基本能量放于弃牌区，造成其张数×50伤害。",
+        "F0093": "在自己的回合可以使用1次。从自己牌库上方抽取1张卡牌。如果这只宝可梦在战斗场上的话，则额外抽取1张卡牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001456",
+      "printId": 19468,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "131/208",
+      "slotText": {
+        "E0323": "将自己手牌中任意数量的基本能量放于弃牌区，造成其张数×50伤害。",
+        "F0093": "在自己的回合可以使用1次。从自己牌库上方抽取1张卡牌。如果这只宝可梦在战斗场上的话，则额外抽取1张卡牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001456",
+      "printId": 19579,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "242/208",
+      "slotText": {
+        "E0323": "将自己手牌中任意数量的基本能量放于弃牌区，造成其张数×50伤害。",
+        "F0093": "在自己的回合可以使用1次。从自己牌库上方抽取1张卡牌。如果这只宝可梦在战斗场上的话，则额外抽取1张卡牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001456",
+        "definitionId": "GC-001456.v1",
+        "name": "赛富豪ex",
+        "category": "pokemon",
+        "basic": false,
+        "stage": "stage1",
+        "hp": 260,
+        "attribute": 8,
+        "retreat": 2,
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 1,
+          "amount": 30
+        },
+        "abilities": [
+          {
+            "id": "F0093",
+            "name": "嘉奖硬币",
+            "quota": "entity",
+            "script": "rules.coin-bonus"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0323",
+            "name": "淘金潮",
+            "cost": [8],
+            "damage": 0,
+            "preDamageEffect": [
+              {
+                "kind": "behavior",
+                "id": "rules.make-it-rain"
+              }
+            ],
+            "preDamageCount": {
+              "step": 0,
+              "per": 50
+            }
+          }
+        ],
+        "evolvesFrom": "索财灵",
+        "ruleTags": ["ex"],
+        "prizes": 2
+      }
+    }
+  ]
+}

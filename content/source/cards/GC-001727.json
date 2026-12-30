@@ -1,0 +1,80 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001727",
+      "printId": 11935,
+      "setCode": "CSV1C",
+      "collectorNumber": "108/127",
+      "text": "抛掷1次硬币如果为正面，则选择对手场上宝可梦身上附着的1个能量，放于弃牌区。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "GC-001727",
+      "printId": 12353,
+      "setCode": "CSVH1C",
+      "collectorNumber": "040/059",
+      "text": "抛掷1次硬币如果为正面，则选择对手场上宝可梦身上附着的1个能量，放于弃牌区。\n\n在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "GC-001727",
+      "printId": 12469,
+      "setCode": "CSVH1aC",
+      "collectorNumber": "011/023",
+      "text": "抛掷1次硬币如果为正面，则选择对手场上宝可梦身上附着的1个能量，放于弃牌区。\n\n在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "GC-001727",
+      "printId": 13747,
+      "setCode": "CSVH2aC",
+      "collectorNumber": "009/023",
+      "text": "抛掷1次硬币如果为正面，则选择对手场上宝可梦身上附着的1个能量，放于弃牌区。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "GC-001727",
+      "printId": 15556,
+      "setCode": "CSVE2C2",
+      "collectorNumber": "144/207",
+      "text": "抛掷1次硬币如果为正面，则选择对手场上宝可梦身上附着的1个能量，放于弃牌区。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "GC-001727",
+      "printId": 16823,
+      "setCode": "CSVSC",
+      "collectorNumber": "051/066",
+      "text": "抛掷1次硬币如果为正面，则选择对手场上宝可梦身上附着的1个能量，放于弃牌区。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "GC-001727",
+      "printId": 23322,
+      "setCode": "PROMOENG",
+      "collectorNumber": "357/SV-P",
+      "text": "抛掷1次硬币如果为正面，则选择对手场上宝可梦身上附着的1个能量，放于弃牌区。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "GC-001727",
+      "printId": 21835,
+      "setCode": "30thDC",
+      "collectorNumber": "029/040",
+      "text": "抛掷1次硬币，如果为正面，则选择对手场上的宝可梦身上附着的1个能量，放于弃牌区。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001727",
+        "definitionId": "GC-001727.v1",
+        "name": "粉碎之锤",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          { "kind": "behavior", "id": "w2.require-rival-energy" },
+          {
+            "kind": "random_branch",
+            "heads": [{ "kind": "behavior", "id": "w2.hammer" }],
+            "tails": []
+          }
+        ]
+      }
+    }
+  ]
+}

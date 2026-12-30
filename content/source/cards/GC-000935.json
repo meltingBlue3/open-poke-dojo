@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000935",
+      "printId": 22515,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "060/086",
+      "slotText": { "E1077": "对手选择对手自己的1张手牌，放于弃牌区。" }
+    },
+    {
+      "gameplayId": "GC-000935",
+      "printId": 22596,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "141/086",
+      "slotText": {
+        "E1077": "对手选择对手自己的1张手牌，放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000935",
+        "definitionId": "GC-000935.v1",
+        "name": "黑眼鳄",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1077",
+            "name": "教训",
+            "cost": [7],
+            "damage": 10,
+            "a5Effect": [
+              { "kind": "move_hand", "destination": "discard", "side": "opponent", "count": 1 }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

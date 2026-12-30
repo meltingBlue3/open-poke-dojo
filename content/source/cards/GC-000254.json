@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000254",
+      "printId": 14276,
+      "setCode": "CSV4C",
+      "collectorNumber": "037/129",
+      "slotText": { "E2465": "给对手的1只备战宝可梦，也造成30伤害。[备战宝可梦不计算弱点、抗性。]" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000254",
+        "definitionId": "GC-000254.v1",
+        "name": "布土拨",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0475", "name": "劈啪作响", "cost": [4], "damage": 20 },
+          {
+            "id": "E2465",
+            "name": "电气子弹",
+            "cost": [4, 4],
+            "damage": 50,
+            "targets": { "benchDamage": 30, "count": 1 }
+          }
+        ],
+        "evolvesFrom": "布拨"
+      }
+    }
+  ]
+}

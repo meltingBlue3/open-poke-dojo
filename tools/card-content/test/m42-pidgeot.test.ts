@@ -48,9 +48,9 @@ function printLayers(s: ReturnType<typeof start>, entity = active(s)) {
 
 test("M4.2 Pidgey, Pidgeotto and Pidgeot ex are admitted with their reviewed evolution line and printed attacks", () => {
   for (const [key, id, hp, stage, retreat, slot, cost, damage] of [
-    ["P016", pidgey, 60, "basic", 1, "D1535", [11], 20],
-    ["P017", pidgeotto, 90, "stage1", 1, "D0601", [11, 11], 40],
-    ["Y1315", pidgeot, 280, "stage2", 0, gale, [11, 11], 120],
+    ["GC-000041", pidgey, 60, "basic", 1, "D1535", [11], 20],
+    ["GC-000043", pidgeotto, 90, "stage1", 1, "D0601", [11, 11], 40],
+    ["GC-001457", pidgeot, 280, "stage2", 0, gale, [11, 11], 120],
   ] as const) {
     expect(profile.content.prints[id]).toBeDefined();
     const card = profile.content.definitions[key]!;

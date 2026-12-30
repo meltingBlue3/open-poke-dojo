@@ -1,0 +1,39 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001539",
+      "printId": 16367,
+      "setCode": "CSV7C",
+      "collectorNumber": "201/204",
+      "text": "双方场上的所有【2阶进化】宝可梦的最大HP，各「-30」。|在自己的回合，可以将1张竞技场卡放于战斗场旁。如果有别的竞技场卡被放于场上的话，则将此卡放于弃牌区。无法将同名的竞技场卡放于场上。"
+    },
+    {
+      "gameplayId": "GC-001539",
+      "printId": 17638,
+      "setCode": "CSV8C",
+      "collectorNumber": "261/207",
+      "text": "双方场上的所有【2阶进化】宝可梦的最大HP，各「-30」。|在自己的回合，可以将1张竞技场卡放于战斗场旁。如果有别的竞技场卡被放于场上的话，则将此卡放于弃牌区。无法将同名的竞技场卡放于场上。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001539",
+        "definitionId": "GC-001539.v1",
+        "name": "重力山",
+        "category": "trainer",
+        "subtype": "stadium",
+        "requires": "none",
+        "effect": [],
+        "staticModifiers": [
+          {
+            "kind": "max_hp",
+            "scope": "both_boards",
+            "target": { "kind": "stage", "value": "stage2" },
+            "delta": -30
+          }
+        ]
+      }
+    }
+  ]
+}

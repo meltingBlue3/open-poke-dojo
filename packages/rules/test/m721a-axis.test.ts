@@ -43,18 +43,18 @@ const ready = (id: string) => [attach(charge), hit(id)];
 const ability = (slot: string) => ({ act: { kind: "ability", slot, target: 0 } }) as const;
 const spent = (slot: string) =>
   check((_, g) => expect(g.actions()).not.toContainEqual(ability(slot).act));
-const genesect = source("Y1663.22524"),
-  scizor = source("P212.14071"),
-  rev = source("P0966"),
-  gimm = source("P0999.21698"),
-  gold = source("P1000.18712"),
-  jolt = source("P595.18465"),
-  spider = source("P596.17387"),
-  owl = source("P163.19478"),
-  flutter = source("P0987"),
-  keys = source("P707.11887"),
-  mew = source("Y1335.21686"),
-  koko = source("P0785");
+const genesect = source("GC-001710"),
+  scizor = source("GC-000612"),
+  rev = source("GC-000379"),
+  gimm = source("GC-000439"),
+  gold = source("GC-000442"),
+  jolt = source("GC-000998"),
+  spider = source("GC-001001"),
+  owl = source("GC-000551"),
+  flutter = source("GC-000423"),
+  keys = source("GC-001152"),
+  mew = source("GC-001474"),
+  koko = source("GC-000165");
 
 it.each([0, 2])("Metal Signal reveals only Steel evolutions, takes %i and spends quota", (n) => {
   const g = testGame(
@@ -70,7 +70,7 @@ it.each([0, 2])("Metal Signal reveals only Steel evolutions, takes %i and spends
   expect(g.s.players.A.hand).toHaveLength(7 + n);
 });
 it.each([0, 1])("Pay Day and hand scaling with %i benched", (n) => {
-  const m = source("Y509.21711");
+  const m = source("GC-001802");
   const g = testGame([m, charge, dummy], [...ready("E4174"), pass, hit("E3397")], {
     bench: { A: n ? [2] : [] },
   });
@@ -78,7 +78,7 @@ it.each([0, 1])("Pay Day and hand scaling with %i benched", (n) => {
 });
 it("blind hand inspection hides the chosen face from public replay", () => {
   const g = testGame(
-    [source("P175.14284"), charge],
+    [source("GC-000562"), charge],
     [
       ...ready("E2075"),
       check((_, g) => expect(g.prompt("A").candidates).toBeUndefined()),
@@ -224,7 +224,7 @@ it.each([false, true])("Mewtwo strikes only ex with active weakness, active ex=%
 });
 it.each([false, true])("Zeraora discards all even without a bench ex=%s", (yes) => {
   const g = testGame(
-    [source("P807.20028"), charge, L],
+    [source("GC-001239"), charge, L],
     [
       attach(L),
       ...opening,
@@ -240,7 +240,7 @@ it.each([false, true])("Zeraora discards all even without a bench ex=%s", (yes) 
 });
 it.each([false, true])("Unown prize bonus requires a damage knockout=%s", (ko) => {
   const g = testGame(
-    [source("P201.21691"), charge],
+    [source("GC-000596"), charge],
     [
       ...ready("E5127"),
       ...(ko
@@ -290,7 +290,7 @@ it.each([false, true])(
   },
 );
 it("Klefki discards the opposing tool before damage", () => {
-  const tool = readSource("Y1413");
+  const tool = readSource("GC-001526");
   const g = testGame([keys, G], [pass, equip(tool), pass, attach(G), hit("E0724")], {
     B: [dummy, tool],
   });
@@ -300,11 +300,11 @@ it("Klefki discards the opposing tool before damage", () => {
 it.each([false, true])(
   "Blaziken recovers only basic Energy and both heavy hits lock the next turn, Blaziken=%s",
   (fire) => {
-    const chicken = source("Y1385"),
-      middle = source("P256.16203"),
+    const chicken = source("GC-001507"),
+      middle = source("GC-000659"),
       cost = pay(2);
     const A = fire
-      ? [source("P255.16202"), middle, chicken, cost, G, charge, charge]
+      ? [source("GC-000657"), middle, chicken, cost, G, charge, charge]
       : [mew, charge];
     const setup: ScenarioStep[] = fire
       ? [
@@ -330,7 +330,7 @@ it.each([false, true])(
 it.each([false, true])(
   "Cynthia bench counters exclude other names and ignore weakness=%s",
   (match) => {
-    const spirit = source("P0442");
+    const spirit = source("GC-000098");
     const foe = basic("weak", {
       weakness: { attribute: Energy.Darkness, factor: 2 },
       attacks: [
@@ -368,7 +368,7 @@ it.each([false, true])("Insomnia blocks only sleep=%s", (sleep) => {
   expect(!!g.s.players.B.active!.conditions.poison).toBe(!sleep);
 });
 it.each([0, 2])("Cleffa draws to seven for free with %i benched", (n) => {
-  const g = testGame([source("P173.14068"), dummy, dummy], [hit("E0238")], {
+  const g = testGame([source("GC-000561"), dummy, dummy], [hit("E0238")], {
     bench: { A: n ? [1, 2] : [] },
   });
   expect(g.s.players.A.hand).toHaveLength(7);

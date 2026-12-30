@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001242",
+      "printId": 16811,
+      "setCode": "CSVSC",
+      "collectorNumber": "040/066"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001242",
+        "definitionId": "GC-001242.v1",
+        "name": "美录坦",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 8,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1722", "name": "踩", "cost": [8], "damage": 10 },
+          { "id": "D1723", "name": "光束", "cost": [8, 11, 11], "damage": 40 }
+        ]
+      }
+    }
+  ]
+}

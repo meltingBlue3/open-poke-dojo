@@ -257,7 +257,7 @@ test("trainer and energy reprints normalize only verified boilerplate, retain ru
   expect(r.skipped_mismatch.map((x) => x.printId)).toEqual([91503, 91504, 91507]);
 });
 test("optional sync format path exercises the real lock validator; unknown print never touches source", async () => {
-  await createBatchSource(source);
+  await createBatchSource(source, "GC-000001");
   const format = "01-standard.json",
     file = join(source, "formats", format),
     bytes = readFileSync(file);
@@ -270,6 +270,8 @@ test("optional sync format path exercises the real lock validator; unknown print
   const dst = shards(source).find((s) => s.prints.some((p) => p.printId === 20662));
   const { file: shardFile, ...content } = dst,
     template = dst.prints.find((p) => p.printId === 20662);
+  expect(template.gameplayId).toMatch(/^GC-\d{6}$/u);
+  expect(dst.revisions[0].definition.definitionId).toBe(template.gameplayId + ".v1");
   for (const id of [91998, 91999]) content.prints.push({ ...template, printId: id });
   write(shardFile, JSON.stringify(content));
   const request = [...add, "91998..91999"];

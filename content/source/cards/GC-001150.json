@@ -1,0 +1,63 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001150",
+      "printId": 14296,
+      "setCode": "CSV4C",
+      "collectorNumber": "057/129",
+      "slotText": {
+        "E0622": "选择自己牌库中最多2张基本能量，在给对手看过之后，加入手牌。并重洗牌库。",
+        "E0669": "将这只宝可梦与备战宝可梦互换。"
+      }
+    },
+    {
+      "gameplayId": "GC-001150",
+      "printId": 15067,
+      "setCode": "CSVH3C",
+      "collectorNumber": "016/064",
+      "slotText": {
+        "E0622": "选择自己牌库中最多2张基本能量，在给对手看过之后，加入手牌。并重洗牌库。",
+        "E0669": "将这只宝可梦与备战宝可梦互换。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001150",
+        "definitionId": "GC-001150.v1",
+        "name": "咚咚鼠",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0622",
+            "name": "小使者",
+            "cost": [5],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "search_deck", "filter": "basic_energy", "max": 2, "reveal": true },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          {
+            "id": "E0669",
+            "name": "旋转折返",
+            "cost": [5, 11],
+            "damage": 50,
+            "a5Effect": [{ "kind": "switch_active", "side": "self", "target": "active" }]
+          }
+        ]
+      }
+    }
+  ]
+}

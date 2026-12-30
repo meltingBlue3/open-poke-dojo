@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001879",
+      "printId": 9391,
+      "setCode": "CS5DC",
+      "collectorNumber": "116/153",
+      "text": "将自己战斗场上的【基础】宝可梦与备战宝可梦互换。然后，回复被换入备战区的宝可梦「30」点HP。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001879",
+        "definitionId": "GC-001879.v1",
+        "name": "交替推车",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "bench",
+        "effect": [
+          {
+            "kind": "switch_active",
+            "side": "self",
+            "target": "active",
+            "basicOnly": true,
+            "healOutgoing": 30
+          }
+        ]
+      }
+    }
+  ]
+}

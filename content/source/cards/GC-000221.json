@@ -1,0 +1,83 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000221",
+      "printId": 11246,
+      "setCode": "CBB1C",
+      "collectorNumber": "06 01/08"
+    },
+    {
+      "gameplayId": "GC-000221",
+      "printId": 11247,
+      "setCode": "CBB1C",
+      "collectorNumber": "06 02/08"
+    },
+    {
+      "gameplayId": "GC-000221",
+      "printId": 11248,
+      "setCode": "CBB1C",
+      "collectorNumber": "06 03/08"
+    },
+    {
+      "gameplayId": "GC-000221",
+      "printId": 11249,
+      "setCode": "CBB1C",
+      "collectorNumber": "06 04/08"
+    },
+    {
+      "gameplayId": "GC-000221",
+      "printId": 11250,
+      "setCode": "CBB1C",
+      "collectorNumber": "06 05/08"
+    },
+    {
+      "gameplayId": "GC-000221",
+      "printId": 11251,
+      "setCode": "CBB1C",
+      "collectorNumber": "06 06/08"
+    },
+    {
+      "gameplayId": "GC-000221",
+      "printId": 11252,
+      "setCode": "CBB1C",
+      "collectorNumber": "06 07/08"
+    },
+    {
+      "gameplayId": "GC-000221",
+      "printId": 11253,
+      "setCode": "CBB1C",
+      "collectorNumber": "06 08/08"
+    },
+    {
+      "gameplayId": "GC-000221",
+      "printId": 12690,
+      "setCode": "CSV2C",
+      "collectorNumber": "032/128"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000221",
+        "definitionId": "GC-000221.v1",
+        "name": "涌跃鸭",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0677", "name": "水枪", "cost": [3], "damage": 30 },
+          { "id": "D0797", "name": "飞溅", "cost": [3, 11], "damage": 50 }
+        ],
+        "evolvesFrom": "润水鸭"
+      }
+    }
+  ]
+}

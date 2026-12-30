@@ -1,0 +1,98 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000165",
+      "printId": 14271,
+      "setCode": "CSV4C",
+      "collectorNumber": "032/129",
+      "slotText": {
+        "E1783": "在上一个对手的回合，如果因为招式的伤害，而导致自己的宝可梦【昏厥】的话，则追加造成90伤害，令对手的战斗宝可梦陷入【麻痹】状态。",
+        "E2334": "选择这只宝可梦身上附着的1个能量，放于弃牌区。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-000165",
+      "printId": 14378,
+      "setCode": "CSV4C",
+      "collectorNumber": "139/129",
+      "slotText": {
+        "E1783": "在上一个对手的回合，如果因为招式的伤害，而导致自己的宝可梦【昏厥】的话，则追加造成90伤害，令对手的战斗宝可梦陷入【麻痹】状态。",
+        "E2334": "选择这只宝可梦身上附着的1个能量，放于弃牌区。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-000165",
+      "printId": 14393,
+      "setCode": "CSV4C",
+      "collectorNumber": "154/129",
+      "slotText": {
+        "E1783": "在上一个对手的回合，如果因为招式的伤害，而导致自己的宝可梦【昏厥】的话，则追加造成90伤害，令对手的战斗宝可梦陷入【麻痹】状态。",
+        "E2334": "选择这只宝可梦身上附着的1个能量，放于弃牌区。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000165",
+        "definitionId": "GC-000165.v1",
+        "name": "卡璞・鸣鸣ex",
+        "category": "pokemon",
+        "hp": 210,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1783",
+            "name": "复仇冲击",
+            "cost": [4, 11],
+            "damage": 30,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "lost_on_last_opponent_turn",
+                "byAttackDamage": true
+              },
+              "then": {
+                "kind": "const",
+                "value": 90
+              }
+            },
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "std.paralyze-after-attack-knockout"
+              }
+            ]
+          },
+          {
+            "id": "E2334",
+            "name": "激电流",
+            "cost": [4, 4, 11],
+            "damage": 180,
+            "a5Effect": [
+              {
+                "kind": "discard_attached_energy",
+                "target": "active",
+                "count": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

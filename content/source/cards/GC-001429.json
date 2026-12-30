@@ -1,0 +1,102 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001429",
+      "slotText": {
+        "E0782": "给对手的1只备战宝可梦，造成对手已经获得的奖赏卡张数×60伤害。[备战宝可梦不计算弱点、抗性。]"
+      },
+      "printId": 13178,
+      "setCode": "CSV3C",
+      "collectorNumber": "015/130",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001429",
+      "slotText": {
+        "E0782": "给对手的1只备战宝可梦，造成对手已经获得的奖赏卡张数×60伤害。[备战宝可梦不计算弱点、抗性。]"
+      },
+      "printId": 13303,
+      "setCode": "CSV3C",
+      "collectorNumber": "140/130",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001429",
+      "slotText": {
+        "E0782": "给对手的1只备战宝可梦，造成对手已经获得的奖赏卡张数×60伤害。[备战宝可梦不计算弱点、抗性。]"
+      },
+      "printId": 13317,
+      "setCode": "CSV3C",
+      "collectorNumber": "154/130",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001429",
+      "slotText": {
+        "E0782": "给对手的1只备战宝可梦，造成对手已经获得的奖赏卡张数×60伤害。[备战宝可梦不计算弱点、抗性。]"
+      },
+      "printId": 16006,
+      "setCode": "CSVL2C",
+      "collectorNumber": "013/052",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001429",
+      "slotText": {
+        "E0782": "给对手的1只备战宝可梦，造成对手已经获得的奖赏卡张数×60伤害。[备战宝可梦不计算弱点、抗性。]"
+      },
+      "printId": 16122,
+      "setCode": "CSVL2C",
+      "collectorNumber": "129/052",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001429",
+        "definitionId": "GC-001429.v1",
+        "name": "古简蜗ex",
+        "category": "pokemon",
+        "hp": 230,
+        "attribute": 1,
+        "retreat": 4,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0782",
+            "name": "贪欲藤蔓",
+            "cost": [1, 1, 11],
+            "damage": 0,
+            "targets": {
+              "zone": "opponent_bench"
+            },
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 60,
+              "expr": {
+                "kind": "taken_prizes",
+                "scope": "opponent"
+              }
+            }
+          },
+          {
+            "id": "D1449",
+            "name": "森林燃烧",
+            "cost": [1, 1, 1, 11],
+            "damage": 220
+          }
+        ]
+      }
+    }
+  ]
+}

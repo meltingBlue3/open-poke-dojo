@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001767",
+      "printId": 17539,
+      "setCode": "CSV8C",
+      "collectorNumber": "162/207",
+      "slotText": { "E0014": "抛掷3次硬币，造成正面次数×20伤害。" }
+    },
+    {
+      "gameplayId": "GC-001767",
+      "printId": 20740,
+      "setCode": "MISSION9",
+      "collectorNumber": "308/SV-P",
+      "slotText": {
+        "E0014": "抛掷3次硬币，造成正面次数×20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001767",
+        "definitionId": "GC-001767.v1",
+        "name": "喵喵",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0014",
+            "name": "乱抓",
+            "cost": [11, 11],
+            "damage": 0,
+            "coin": { "count": 3, "per": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

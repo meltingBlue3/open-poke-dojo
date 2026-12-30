@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000770",
+      "printId": 20115,
+      "setCode": "CSV10C",
+      "collectorNumber": "164/222",
+      "slotText": { "E0029": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-30」。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000770",
+        "definitionId": "GC-000770.v1",
+        "name": "甲壳龙",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 10,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": null,
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0029",
+            "name": "防守压制",
+            "cost": [11, 11],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "damage_in",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": -30
+                }
+              }
+            ]
+          },
+          { "id": "D1947", "name": "重磅冲击", "cost": [2, 3, 11], "damage": 80 }
+        ],
+        "evolvesFrom": "宝贝龙"
+      }
+    }
+  ]
+}

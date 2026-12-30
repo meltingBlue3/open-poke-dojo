@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000750",
+      "printId": 18608,
+      "setCode": "CSV9C",
+      "collectorNumber": "038/208",
+      "slotText": { "E0188": "造成这只宝可梦身上放置的伤害指示物数量×10伤害。" }
+    },
+    {
+      "gameplayId": "GC-000750",
+      "printId": 19378,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "041/208",
+      "slotText": {
+        "E0188": "造成这只宝可梦身上放置的伤害指示物数量×10伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000750",
+        "definitionId": "GC-000750.v1",
+        "name": "丑丑鱼",
+        "category": "pokemon",
+        "hp": 30,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0188",
+            "name": "抓狂",
+            "cost": [3],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 10,
+              "expr": { "kind": "damage_counters", "scope": "self" }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

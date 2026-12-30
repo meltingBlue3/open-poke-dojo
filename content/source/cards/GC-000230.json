@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000230",
+      "printId": 16818,
+      "setCode": "CSVSC",
+      "collectorNumber": "047/066"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000230",
+        "definitionId": "GC-000230.v1",
+        "name": "爱吃豚",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1538", "name": "后踢", "cost": [11], "damage": 30 }]
+      }
+    }
+  ]
+}

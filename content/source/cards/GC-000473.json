@@ -1,0 +1,109 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000473",
+      "printId": 18571,
+      "setCode": "CSV9C",
+      "collectorNumber": "001/208",
+      "slotText": {
+        "E0124": "这个招式，即使是先攻玩家的最初回合也可以使用。选择自己牌库中1张，从这只宝可梦进化而来的卡牌，放于这只宝可梦身上进行进化。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000473",
+      "printId": 21313,
+      "setCode": "CBB6C",
+      "collectorNumber": "03 01/07",
+      "slotText": {
+        "E0124": "这个招式，即使是先攻玩家的最初回合也可以使用。选择自己牌库中1张，从这只宝可梦进化而来的卡牌，放于这只宝可梦身上进行进化。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000473",
+      "printId": 21314,
+      "setCode": "CBB6C",
+      "collectorNumber": "03 02/07",
+      "slotText": {
+        "E0124": "这个招式，即使是先攻玩家的最初回合也可以使用。选择自己牌库中1张，从这只宝可梦进化而来的卡牌，放于这只宝可梦身上进行进化。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000473",
+      "printId": 21315,
+      "setCode": "CBB6C",
+      "collectorNumber": "03 03/07",
+      "slotText": {
+        "E0124": "这个招式，即使是先攻玩家的最初回合也可以使用。选择自己牌库中1张，从这只宝可梦进化而来的卡牌，放于这只宝可梦身上进行进化。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000473",
+      "printId": 21316,
+      "setCode": "CBB6C",
+      "collectorNumber": "03 04/07",
+      "slotText": {
+        "E0124": "这个招式，即使是先攻玩家的最初回合也可以使用。选择自己牌库中1张，从这只宝可梦进化而来的卡牌，放于这只宝可梦身上进行进化。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000473",
+      "printId": 21317,
+      "setCode": "CBB6C",
+      "collectorNumber": "03 05/07",
+      "slotText": {
+        "E0124": "这个招式，即使是先攻玩家的最初回合也可以使用。选择自己牌库中1张，从这只宝可梦进化而来的卡牌，放于这只宝可梦身上进行进化。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000473",
+      "printId": 21318,
+      "setCode": "CBB6C",
+      "collectorNumber": "03 06/07",
+      "slotText": {
+        "E0124": "这个招式，即使是先攻玩家的最初回合也可以使用。选择自己牌库中1张，从这只宝可梦进化而来的卡牌，放于这只宝可梦身上进行进化。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000473",
+      "printId": 21319,
+      "setCode": "CBB6C",
+      "collectorNumber": "03 07/07",
+      "slotText": {
+        "E0124": "这个招式，即使是先攻玩家的最初回合也可以使用。选择自己牌库中1张，从这只宝可梦进化而来的卡牌，放于这只宝可梦身上进行进化。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000473",
+        "definitionId": "GC-000473.v1",
+        "name": "蛋蛋",
+        "category": "pokemon",
+        "hp": 30,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0124",
+            "name": "早熟进化",
+            "cost": [11],
+            "damage": 0,
+            "requirements": { "firstTurn": true },
+            "a5Effect": [
+              { "kind": "evolve_from_deck", "target": "source", "ignoreTiming": true },
+              { "kind": "shuffle_deck" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

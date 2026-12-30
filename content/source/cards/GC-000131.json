@@ -1,0 +1,79 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000131",
+      "printId": 20095,
+      "setCode": "CSV10C",
+      "collectorNumber": "144/222"
+    },
+    {
+      "gameplayId": "GC-000131",
+      "printId": 22359,
+      "setCode": "MISSION11",
+      "collectorNumber": "441/SV-P"
+    },
+    {
+      "gameplayId": "GC-000131",
+      "printId": 23250,
+      "setCode": "CBB7C",
+      "collectorNumber": "19 01/07"
+    },
+    {
+      "gameplayId": "GC-000131",
+      "printId": 23251,
+      "setCode": "CBB7C",
+      "collectorNumber": "19 02/07"
+    },
+    {
+      "gameplayId": "GC-000131",
+      "printId": 23252,
+      "setCode": "CBB7C",
+      "collectorNumber": "19 03/07"
+    },
+    {
+      "gameplayId": "GC-000131",
+      "printId": 23253,
+      "setCode": "CBB7C",
+      "collectorNumber": "19 04/07"
+    },
+    {
+      "gameplayId": "GC-000131",
+      "printId": 23254,
+      "setCode": "CBB7C",
+      "collectorNumber": "19 05/07"
+    },
+    {
+      "gameplayId": "GC-000131",
+      "printId": 23255,
+      "setCode": "CBB7C",
+      "collectorNumber": "19 06/07"
+    },
+    {
+      "gameplayId": "GC-000131",
+      "printId": 23256,
+      "setCode": "CBB7C",
+      "collectorNumber": "19 07/07"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000131",
+        "definitionId": "GC-000131.v1",
+        "name": "N的索罗亚",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1939", "name": "抓", "cost": [7], "damage": 20 }]
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000453",
+      "printId": 18682,
+      "setCode": "CSV9C",
+      "collectorNumber": "112/208",
+      "slotText": {
+        "E1142": "在上一个自己的回合，如果这只宝可梦以外的「古代」宝可梦使用了招式的话，则追加造成150伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000453",
+      "printId": 20674,
+      "setCode": "CSVM2aC",
+      "collectorNumber": "005/031",
+      "slotText": {
+        "E1142": "在上一个自己的回合，如果这只宝可梦以外的「古代」宝可梦使用了招式的话，则追加造成150伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000453",
+        "definitionId": "GC-000453.v1",
+        "name": "故勒顿",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 5,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": ["ancient"],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1142",
+            "name": "波状猛攻",
+            "cost": [11, 11],
+            "damage": 30,
+            "script": "std.ancient-assault"
+          },
+          {
+            "id": "D1676",
+            "name": "头突",
+            "cost": [6, 6, 11],
+            "damage": 110
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000758",
+      "printId": 17363,
+      "setCode": "MISSION07",
+      "collectorNumber": "226/SV-P",
+      "slotText": {
+        "E0076": "选择自己的1只备战宝可梦，将那只宝可梦，以及放于其身上的所有卡牌，放回牌库并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000758",
+      "printId": 17461,
+      "setCode": "CSV8C",
+      "collectorNumber": "084/207",
+      "slotText": {
+        "E0076": "选择自己的1只备战宝可梦，将那只宝可梦，以及放于其身上的所有卡牌，放回牌库并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000758",
+      "printId": 18437,
+      "setCode": "CBB5C",
+      "collectorNumber": "11 01/07",
+      "slotText": {
+        "E0076": "选择自己的1只备战宝可梦，将那只宝可梦，以及放于其身上的所有卡牌，放回牌库并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000758",
+      "printId": 18438,
+      "setCode": "CBB5C",
+      "collectorNumber": "11 02/07",
+      "slotText": {
+        "E0076": "选择自己的1只备战宝可梦，将那只宝可梦，以及放于其身上的所有卡牌，放回牌库并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000758",
+      "printId": 18439,
+      "setCode": "CBB5C",
+      "collectorNumber": "11 03/07",
+      "slotText": {
+        "E0076": "选择自己的1只备战宝可梦，将那只宝可梦，以及放于其身上的所有卡牌，放回牌库并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000758",
+      "printId": 18440,
+      "setCode": "CBB5C",
+      "collectorNumber": "11 04/07",
+      "slotText": {
+        "E0076": "选择自己的1只备战宝可梦，将那只宝可梦，以及放于其身上的所有卡牌，放回牌库并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000758",
+      "printId": 18441,
+      "setCode": "CBB5C",
+      "collectorNumber": "11 05/07",
+      "slotText": {
+        "E0076": "选择自己的1只备战宝可梦，将那只宝可梦，以及放于其身上的所有卡牌，放回牌库并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000758",
+      "printId": 18442,
+      "setCode": "CBB5C",
+      "collectorNumber": "11 06/07",
+      "slotText": {
+        "E0076": "选择自己的1只备战宝可梦，将那只宝可梦，以及放于其身上的所有卡牌，放回牌库并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000758",
+      "printId": 18443,
+      "setCode": "CBB5C",
+      "collectorNumber": "11 07/07",
+      "slotText": {
+        "E0076": "选择自己的1只备战宝可梦，将那只宝可梦，以及放于其身上的所有卡牌，放回牌库并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000758",
+        "definitionId": "GC-000758.v1",
+        "name": "风铃铃",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1742", "name": "巨声", "cost": [5], "damage": 20 },
+          {
+            "id": "E0076",
+            "name": "归家铃声",
+            "cost": [11, 11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "behavior", "id": "std.shuffle-own-bench-group" }]
+          }
+        ]
+      }
+    }
+  ]
+}

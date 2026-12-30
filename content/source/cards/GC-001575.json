@@ -1,0 +1,25 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001575",
+      "printId": 17561,
+      "setCode": "CSV8C",
+      "collectorNumber": "184/207",
+      "text": "身上放有这张卡牌的宝可梦，受到对手【超】宝可梦的招式的伤害时，那个伤害「-60」，将这张卡牌放于弃牌区。|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001575",
+        "definitionId": "GC-001575.v1",
+        "name": "福禄果",
+        "category": "trainer",
+        "subtype": "pokemon_tool",
+        "requires": "none",
+        "effect": [],
+        "script": { "id": "std.consume-typed-damage-reduction", "params": { "attribute": 5 } }
+      }
+    }
+  ]
+}

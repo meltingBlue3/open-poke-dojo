@@ -21,14 +21,14 @@ const rainbow: CardDefinition = {
   basic: false,
   energyProfile: { units: Array.from({ length: 4 }, () => Object.values(Energy)) },
 };
-const fat = real("Y1185"),
-  spider = real("Y1193"),
-  monkey = real("Y1304"),
-  guard = real("Y1330"),
-  ghost = real("Y1197"),
-  mud = real("Y1251"),
-  mice = real("Y1316"),
-  king = real("Y1590");
+const fat = real("GC-001369"),
+  spider = real("GC-001374"),
+  monkey = real("GC-001454"),
+  guard = real("GC-001472"),
+  ghost = real("GC-001377"),
+  mud = real("GC-001412"),
+  mice = real("GC-001458"),
+  king = real("GC-001668");
 const attack = (d: typeof fat, i = 0) => f.hit(d.attacks[i]!.id);
 const hp = (n: number) =>
   f.check((s, g) =>
@@ -45,7 +45,7 @@ const removeEnergy = item("remove their special", {
 });
 test("Wigglytuff grows once; removing its special Energy gives a checkpoint KO before another action", () => {
   const g = f.testGame(
-    [real("P039.11402"), fat, rainbow],
+    [real("GC-000086"), fat, rainbow],
     [
       ...opening,
       evolve(fat),
@@ -71,7 +71,7 @@ test.each([false, true])("Wigglytuff supporter from hand: %s", (played) => {
     effect: [{ kind: "draw_cards", count: 1 }],
   };
   const g = f.testGame(
-    [real("P039.11402"), fat, rainbow, supporter],
+    [real("GC-000086"), fat, rainbow, supporter],
     [
       ...opening,
       evolve(fat),
@@ -83,7 +83,7 @@ test.each([false, true])("Wigglytuff supporter from hand: %s", (played) => {
   expect(g.s.players.B.active!.damageCounters).toBe(played ? 18 : 9);
 });
 test("two Spidops stack against only the opposing Active; Trap's damage uses effective retreat", () => {
-  const b = real("P0917.13176");
+  const b = real("GC-000233");
   const g = f.testGame(
     [b, b, spider, spider, rainbow],
     [
@@ -106,10 +106,10 @@ test.each([0, 7, 12])(
   "Annihilape places exactly %i before damage, not a recoil after damage",
   (n) => {
     const g = f.testGame(
-      [real("P056.11896"), real("P057.11897"), monkey, rainbow],
+      [real("GC-000122"), real("GC-000127"), monkey, rainbow],
       [
         ...opening,
-        evolve(real("P057.11897")),
+        evolve(real("GC-000127")),
         f.attach(rainbow),
         ...opening,
         evolve(monkey),
@@ -129,10 +129,10 @@ test("Annihilape with 10 HP can choose 12; the lethal damage resolves before the
   );
   const victim = basic("joint knockout", { hp: 240 });
   const g = f.testGame(
-    [real("P056.11896"), real("P057.11897"), monkey, rainbow, seed, f.dummy],
+    [real("GC-000122"), real("GC-000127"), monkey, rainbow, seed, f.dummy],
     [
       ...opening,
-      evolve(real("P057.11897")),
+      evolve(real("GC-000127")),
       f.attach(rainbow),
       ...opening,
       evolve(monkey),
@@ -166,7 +166,7 @@ test("Toedscruel guards only energized teammates from attack effects and never r
     ],
   });
   const g = f.testGame(
-    [real("P0948.13058"), guard, rainbow],
+    [real("GC-000320"), guard, rainbow],
     [
       ...opening,
       evolve(guard),
@@ -181,7 +181,7 @@ test("Toedscruel guards only energized teammates from attack effects and never r
 });
 test("Toedscruel counts Grass-energized bench Pokémon rather than units", () => {
   const g = f.testGame(
-    [real("P0948.13058"), guard, rainbow, f.special, f.dummy],
+    [real("GC-000320"), guard, rainbow, f.special, f.dummy],
     [f.attach(f.special, 1), ...opening, evolve(guard), f.attach(rainbow), attack(guard)],
     { bench: { A: [4] } },
   );
@@ -190,7 +190,7 @@ test("Toedscruel counts Grass-energized bench Pokémon rather than units", () =>
 test("Banette privately inspects the actual rival hand and counts only Trainers", () => {
   const t = item("trainer", { kind: "draw_cards", count: 1 });
   const g = f.testGame(
-    [real("P353.21123"), ghost, rainbow],
+    [real("GC-000753"), ghost, rainbow],
     [...opening, evolve(ghost), f.attach(rainbow), attack(ghost, 1), f.pick(0)],
     { B: [f.dummy, t, t, f.G] },
   );
@@ -208,7 +208,7 @@ test("Banette privately inspects the actual rival hand and counts only Trainers"
 test("Banette item lock prevents playing an Item from the rival hand", () => {
   const t = item("locked", { kind: "draw_cards", count: 1 });
   f.testGame(
-    [real("P353.21123"), ghost, rainbow],
+    [real("GC-000753"), ghost, rainbow],
     [...opening, evolve(ghost), f.attach(rainbow), attack(ghost), f.notPlayable(t)],
     { B: [f.dummy, t] },
   );
@@ -226,7 +226,7 @@ test.each([false, true])(
     const slot = mud.abilities[0]!.id,
       act = { kind: "ability", target: 0, slot } as const;
     f.testGame(
-      [real("P0194.12742"), mud, rainbow, track],
+      [real("GC-000048"), mud, rainbow, track],
       [
         ...opening,
         evolve(mud),
@@ -247,7 +247,7 @@ test.each([false, true])(
   },
 );
 test("Maushold counts the active and named bench family, but not the underlying evolution card", () => {
-  const parent = real("P0924.14351");
+  const parent = real("GC-000258");
   const g = f.testGame(
     [parent, parent, mice, rainbow],
     [...opening, evolve(mice), f.attach(rainbow), attack(mice), f.hit("hit")],
@@ -256,8 +256,8 @@ test("Maushold counts the active and named bench family, but not the underlying 
   expect(g.s.players.B.active!.damageCounters).toBe(18); // 120 attack + six response counters
 });
 test("The named Rocket Nidoking line poisons for eight and the next checkup uses eight", () => {
-  const base = real("P0032"),
-    middle = real("P0033");
+  const base = real("GC-000009"),
+    middle = real("GC-000010");
   const g = f.testGame(
     [base, middle, king, rainbow],
     [...opening, evolve(middle), f.attach(rainbow), ...opening, evolve(king), attack(king)],
@@ -291,7 +291,7 @@ const sealHit = basic("suppress after damage", {
 });
 test("A5 ability loss removes Wigglytuff's HP before prizes", () => {
   const g = f.testGame(
-    [real("P039.11402"), fat, rainbow],
+    [real("GC-000086"), fat, rainbow],
     [...opening, evolve(fat), f.attach(rainbow), hp(350), f.pass, f.hit("hit")],
     { B: [sealHit] },
   );
@@ -299,14 +299,14 @@ test("A5 ability loss removes Wigglytuff's HP before prizes", () => {
 });
 test("A5 ability suppression cancels Maushold's A6 response even after A4 damage", () => {
   const g = f.testGame(
-    [real("P0924.14351"), mice],
+    [real("GC-000258"), mice],
     [...opening, evolve(mice), f.pass, f.hit("hit")],
     { B: [sealHit] },
   );
   expect(g.s.players.B.active!.damageCounters).toBe(0);
 });
 test("Poltchageist recovers exactly one public basic Grass rather than an arbitrary energy", () => {
-  const tea = real("P1012"),
+  const tea = real("GC-000465"),
     cost = f.pay(2);
   const g = f.testGame(
     [tea, cost, f.G, f.L, rainbow],
@@ -324,18 +324,22 @@ test("Poltchageist recovers exactly one public basic Grass rather than an arbitr
   ).toBe(false);
 });
 test("Rocket Golbat can accept its hand-evolution trigger against a Tera bench", () => {
-  const lower = real("P0042");
-  const g = f.testGame([real("P0041"), lower], [...opening, evolve(lower), f.opt(1), f.host(1)], {
-    bench: { B: [1] },
-    B: [f.dummy, basic("tera", { ruleTags: ["tera"] })],
-  });
+  const lower = real("GC-000015");
+  const g = f.testGame(
+    [real("GC-000014"), lower],
+    [...opening, evolve(lower), f.opt(1), f.host(1)],
+    {
+      bench: { B: [1] },
+      B: [f.dummy, basic("tera", { ruleTags: ["tera"] })],
+    },
+  );
   expect(g.s.players.B.bench[0]!.damageCounters).toBe(2);
 });
 
-const crobat = real("Y1591");
+const crobat = real("GC-001669");
 test("Crobat hand evolution chooses two distinct recipients and returns its layers, not energy", () => {
-  const lower = f.source("P0042"),
-    b = f.source("P0041");
+  const lower = f.source("GC-000015"),
+    b = f.source("GC-000014");
   const g = f.testGame(
     [b, lower, crobat, rainbow, f.dummy],
     [
@@ -366,10 +370,10 @@ test("Crobat hand evolution chooses two distinct recipients and returns its laye
 });
 test("Crobat's only Pokemon can return to hand and cause defeat", () => {
   const g = f.testGame(
-    [f.source("P0041"), f.source("P0042"), crobat, rainbow],
+    [f.source("GC-000014"), f.source("GC-000015"), crobat, rainbow],
     [
       ...opening,
-      evolve(f.source("P0042")),
+      evolve(f.source("GC-000015")),
       f.opt(0),
       f.attach(rainbow),
       ...opening,

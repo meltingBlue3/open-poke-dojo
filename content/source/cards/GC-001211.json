@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001211",
+      "printId": 13223,
+      "setCode": "CSV3C",
+      "collectorNumber": "060/130"
+    },
+    {
+      "gameplayId": "GC-001211",
+      "printId": 13297,
+      "setCode": "CSV3C",
+      "collectorNumber": "134/130"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001211",
+        "definitionId": "GC-001211.v1",
+        "name": "沙丘娃",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 5,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1470", "name": "喃喃自语", "cost": [11, 11], "damage": 20 },
+          { "id": "D1471", "name": "泥巴射击", "cost": [5, 11, 11], "damage": 40 }
+        ]
+      }
+    }
+  ]
+}

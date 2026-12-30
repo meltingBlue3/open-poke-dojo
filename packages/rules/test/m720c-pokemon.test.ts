@@ -16,11 +16,11 @@ function pokemon(gid: string) {
   return d;
 }
 
-const hydra = pokemon("Y1510");
-const spider = pokemon("Y1505");
-const bliss = pokemon("Y1460");
-const rabbit = pokemon("Y1502");
-const serpent = pokemon("Y1603");
+const hydra = pokemon("GC-001606");
+const spider = pokemon("GC-001602");
+const bliss = pokemon("GC-001562");
+const rabbit = pokemon("GC-001600");
+const serpent = pokemon("GC-001676");
 const units = Object.values(Energy);
 const charge: CardDefinition = {
   ...identity("test four-unit Energy"),
@@ -43,10 +43,10 @@ function lineage(ids: string[], target = 0) {
   return { chain, steps };
 }
 
-const H = lineage(["P633.18687", "P634.18688", "Y1510"]);
-const E = lineage(["P595.14701", "Y1505"]);
-const C = lineage(["P813.18597", "P814.18493", "Y1502"]);
-const T = lineage(["P206.20129", "Y1603"]);
+const H = lineage(["GC-001064", "GC-001067", "GC-001606"]);
+const E = lineage(["GC-000996", "GC-001602"]);
+const C = lineage(["GC-001248", "GC-001249", "GC-001600"]);
+const T = lineage(["GC-000607", "GC-001676"]);
 
 test("Hydreigon mills exactly the top three opponent cards, not its own", () => {
   let top: string[] = [];
@@ -131,7 +131,7 @@ test("Galvantula discards ALL attached Energy (whole special card) and locks ONL
 test.each([0, 1])(
   "Blissey transports one BASIC Energy with entity quota, optional draw to six: %i",
   (draw) => {
-    const base = pokemon("P113.11298");
+    const base = pokemon("GC-000487");
     const ability = { kind: "ability" as const, target: 0, slot: bliss.abilities[0]!.id };
     const g = f.testGame(
       [base, f.dummy, bliss, charge, f.G, f.special],
@@ -169,7 +169,7 @@ test.each([0, 1])(
 );
 
 test("Blissey activation cannot be used with only special Energy, or with no other Pokemon", () => {
-  const base = pokemon("P113.11298");
+  const base = pokemon("GC-000487");
   for (const bench of [false, true]) {
     f.testGame(
       bench ? [base, f.dummy, bliss, charge] : [base, bliss, f.G],
@@ -258,7 +258,7 @@ test("Dudunsparce pierces defending attack effects while retaining normal Weakne
 // Paired private deals exercise live/cold/replayed observer parity on the actual optional attack.
 // Declining causes no public reveals, despite the initial hand identities differing.
 test("Blissey's declined draw does not reveal either hand", () => {
-  const base = pokemon("P113.11298");
+  const base = pokemon("GC-000487");
   paired((swap) => ({
     A: [base, bliss, charge, f.G, f.L, ...(swap ? [f.L, f.G] : [f.G, f.L])],
     steps: [...opening, evolve(bliss), ...ready(bliss, 0), f.opt(0)],

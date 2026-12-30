@@ -1,0 +1,94 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000447",
+      "printId": 14679,
+      "setCode": "CSV5C",
+      "collectorNumber": "022/129",
+      "slotText": {
+        "E0161": "选择自己弃牌区中最多2张「基本【火】能量」，附着于自己的1只宝可梦身上。",
+        "E0108": "在上一个对手的回合，如果因为招式的伤害，而导致自己的宝可梦【昏厥】的话，则追加造成90伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000447",
+      "printId": 15057,
+      "setCode": "CSVH3C",
+      "collectorNumber": "006/064",
+      "slotText": {
+        "E0161": "选择自己弃牌区中最多2张「基本【火】能量」，附着于自己的1只宝可梦身上。",
+        "E0108": "在上一个对手的回合，如果因为招式的伤害，而导致自己的宝可梦【昏厥】的话，则追加造成90伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000447",
+      "printId": 19365,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "028/208",
+      "slotText": {
+        "E0161": "选择自己弃牌区中最多2张「基本【火】能量」，附着于自己的1只宝可梦身上。",
+        "E0108": "在上一个对手的回合，如果因为招式的伤害，而导致自己的宝可梦【昏厥】的话，则追加造成90伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000447",
+      "printId": 20874,
+      "setCode": "CSVH5C",
+      "collectorNumber": "009/058",
+      "slotText": {
+        "E0161": "选择自己弃牌区中最多2张「基本【火】能量」，附着于自己的1只宝可梦身上。",
+        "E0108": "在上一个对手的回合，如果因为招式的伤害，而导致自己的宝可梦【昏厥】的话，则追加造成90伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000447",
+        "definitionId": "GC-000447.v1",
+        "name": "古玉鱼",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0161",
+            "name": "闪焰生成",
+            "cost": [2],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "attach_effect_energy",
+                "zone": "discard",
+                "max": 2,
+                "min": 1,
+                "target": "board",
+                "attribute": 2,
+                "sameHost": true
+              }
+            ]
+          },
+          {
+            "id": "E0108",
+            "name": "嫉妒业火",
+            "cost": [2, 2],
+            "damage": 50,
+            "damageExpr": {
+              "kind": "if",
+              "cond": { "kind": "lost_on_last_opponent_turn", "byAttackDamage": true },
+              "then": { "kind": "const", "value": 90 }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

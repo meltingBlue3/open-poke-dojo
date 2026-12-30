@@ -1,0 +1,68 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000442",
+      "printId": 18712,
+      "setCode": "CSV9C",
+      "collectorNumber": "142/208",
+      "slotText": {
+        "E1857": "在这个回合，如果这只宝可梦从「索财灵」进化而来的话，则追加造成90伤害。",
+        "E1565": "若希望，可将这只宝可梦，以及放于其身上的所有卡牌，放回自己的牌库并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000442",
+        "definitionId": "GC-000442.v1",
+        "name": "赛富豪",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 8,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 1,
+          "amount": 30
+        },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1857",
+            "name": "富裕打击",
+            "cost": [8],
+            "damage": 30,
+            "script": "std.evolved-from-gimmighoul-90"
+          },
+          {
+            "id": "E1565",
+            "name": "冲浪回转",
+            "cost": [11, 11, 11],
+            "damage": 100,
+            "a5Effect": [
+              {
+                "kind": "optional",
+                "nodes": [
+                  {
+                    "kind": "return_pokemon",
+                    "target": "source",
+                    "destination": "deck"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "索财灵"
+      }
+    }
+  ]
+}

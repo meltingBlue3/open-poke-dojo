@@ -1,0 +1,132 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001790",
+      "printId": 21851,
+      "setCode": "30thDC",
+      "collectorNumber": "DAR"
+    },
+    {
+      "gameplayId": "GC-001790",
+      "printId": 12657,
+      "setCode": "CSVH1C",
+      "collectorNumber": "DAR",
+      "productAliases": ["CSVE1C", "CSVE1C1", "CSVE1C2"]
+    },
+    {
+      "gameplayId": "GC-001790",
+      "printId": 3580,
+      "setCode": "CSMAC",
+      "collectorNumber": "DAR"
+    },
+    {
+      "gameplayId": "GC-001790",
+      "printId": 16,
+      "setCode": "CS1DC",
+      "collectorNumber": "DAR",
+      "productAliases": ["CS3DC", "CSAC"]
+    },
+    {
+      "gameplayId": "GC-001790",
+      "printId": 13735,
+      "setCode": "CSVH2C",
+      "collectorNumber": "DAR"
+    },
+    {
+      "gameplayId": "GC-001790",
+      "printId": 13904,
+      "setCode": "CBB2C",
+      "collectorNumber": "11 03/06"
+    },
+    {
+      "gameplayId": "GC-001790",
+      "printId": 13907,
+      "setCode": "CBB2C",
+      "collectorNumber": "11 06/06"
+    },
+    {
+      "gameplayId": "GC-001790",
+      "printId": 14059,
+      "setCode": "CSVL1C",
+      "collectorNumber": "132/049"
+    },
+    {
+      "gameplayId": "GC-001790",
+      "printId": 16131,
+      "setCode": "CSVL2C",
+      "collectorNumber": "138/052"
+    },
+    {
+      "gameplayId": "GC-001790",
+      "printId": 16868,
+      "setCode": "CSVSC",
+      "collectorNumber": "DAR"
+    },
+    {
+      "gameplayId": "GC-001790",
+      "printId": 18015,
+      "setCode": "CSVH4pC",
+      "collectorNumber": "DAR"
+    },
+    {
+      "gameplayId": "GC-001790",
+      "printId": 22347,
+      "setCode": "CSVH6pC",
+      "collectorNumber": "DAR"
+    },
+    {
+      "gameplayId": "GC-001790",
+      "printId": 23336,
+      "setCode": "PROMOENG",
+      "collectorNumber": "DAR"
+    },
+    {
+      "gameplayId": "GC-001790",
+      "printId": 13161,
+      "setCode": "PROMOSV02",
+      "collectorNumber": "PSY"
+    },
+    {
+      "gameplayId": "GC-001790",
+      "printId": 13736,
+      "setCode": "CSVH2C",
+      "collectorNumber": "DAR"
+    },
+    {
+      "gameplayId": "GC-001790",
+      "printId": 15300,
+      "setCode": "PROMOSVML02",
+      "collectorNumber": "PSY"
+    },
+    {
+      "gameplayId": "GC-001790",
+      "printId": 15460,
+      "setCode": "PROMOSVML03",
+      "collectorNumber": "PSY"
+    },
+    {
+      "gameplayId": "GC-001790",
+      "printId": 16151,
+      "setCode": "PROMOSVML04",
+      "collectorNumber": "PSY"
+    },
+    {
+      "gameplayId": "GC-001790",
+      "printId": 23343,
+      "setCode": "PROMOENG",
+      "collectorNumber": "DAR"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001790",
+        "definitionId": "GC-001790.v1",
+        "name": "基本恶能量",
+        "category": "energy",
+        "basic": true,
+        "provides": [7]
+      }
+    }
+  ]
+}

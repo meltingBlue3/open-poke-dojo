@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001217",
+      "printId": 22182,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "012/049",
+      "slotText": { "E1747": "给对手的1只备战宝可梦，造成40伤害。[备战宝可梦不计算弱点、抗性。]" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001217",
+        "definitionId": "GC-001217.v1",
+        "name": "爆焰龟兽",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1747",
+            "name": "喷涌射击",
+            "cost": [2, 11],
+            "damage": 40,
+            "targets": { "zone": "opponent_bench" }
+          },
+          { "id": "D2029", "name": "爆热炮", "cost": [2, 2, 11], "damage": 100 }
+        ]
+      }
+    }
+  ]
+}

@@ -29,22 +29,25 @@ function discardReady(empty: boolean) {
   if (empty) s = clearDeck(s);
   return s;
 }
-test.each([0, 4, 6])("P660 discards exactly %i chosen cards and counts damage P1-P4", (count) => {
-  const ready = discardReady(false);
-  const before = ready.players.A.deck.slice(0, count);
-  const s = checked(attack(ready, "E4079"));
-  expect(currentPrompt(s)).toMatchObject({
-    kind: "choose_option",
-    reason: "discard_top_count",
-    options: [0, 1, 2, 3, 4, 5, 6],
-  });
-  assertPrivatePrompt(s);
-  const done = choose(s, count);
-  expect(done.players.A.deck).toEqual(ready.players.A.deck.slice(count));
-  expect(done.players.A.discard).toEqual(expect.arrayContaining(before));
-  expect(active(done, "B").damageCounters).toBe(count * 3);
-});
-test("P660 empty deck resolves for zero without an empty decision", () => {
+test.each([0, 4, 6])(
+  "GC-001102 discards exactly %i chosen cards and counts damage P1-P4",
+  (count) => {
+    const ready = discardReady(false);
+    const before = ready.players.A.deck.slice(0, count);
+    const s = checked(attack(ready, "E4079"));
+    expect(currentPrompt(s)).toMatchObject({
+      kind: "choose_option",
+      reason: "discard_top_count",
+      options: [0, 1, 2, 3, 4, 5, 6],
+    });
+    assertPrivatePrompt(s);
+    const done = choose(s, count);
+    expect(done.players.A.deck).toEqual(ready.players.A.deck.slice(count));
+    expect(done.players.A.discard).toEqual(expect.arrayContaining(before));
+    expect(active(done, "B").damageCounters).toBe(count * 3);
+  },
+);
+test("GC-001102 empty deck resolves for zero without an empty decision", () => {
   const ready = discardReady(true);
   expect(ready.players.A.deck).toHaveLength(0);
   const done = checked(attack(ready, "E4079"));
@@ -52,7 +55,7 @@ test("P660 empty deck resolves for zero without an empty decision", () => {
   expect(done.next.type).toBe("action");
 });
 test.each([false, true])(
-  "P171 inspects hand, condition tracks energy=%s and inspection stays private",
+  "GC-000559 inspects hand, condition tracks energy=%s and inspection stays private",
   (energy) => {
     const foe = energy ? [31030] : [31030, 209, 9100, 30016, 881, 31004, 31031];
     const c = neutralDefender(formal([5198, 5199, 4, 1, 1], foe));
@@ -71,7 +74,7 @@ function shuffleReady(bench: boolean, protectedBench: boolean) {
   if (protectedBench) victim.protections = { preventAttackEffects: true };
   return player(c, 5216, [1, 1, 1], [2], bench ? [1] : []);
 }
-test("P164 without rival Bench fails and does not shuffle itself", () => {
+test("GC-000553 without rival Bench fails and does not shuffle itself", () => {
   const ready = shuffleReady(false, false);
   const self = active(ready),
     deck = ready.players.A.deck;
@@ -80,7 +83,7 @@ test("P164 without rival Bench fails and does not shuffle itself", () => {
   expect(done.players.A.deck).toEqual(deck);
 });
 test.each([false, true])(
-  "P164 shuffles its whole entity; rival protection=%s",
+  "GC-000553 shuffles its whole entity; rival protection=%s",
   (protectedBench) => {
     const ready = shuffleReady(true, protectedBench);
     const self = active(ready);
@@ -106,7 +109,7 @@ test.each([false, true])(
   },
 );
 
-test("P660 caps available choices at the last two deck cards", () => {
+test("GC-001102 caps available choices at the last two deck cards", () => {
   const c = neutralDefender(
     formal(
       [5217, 5218, 1, 1, 1, 30016],
@@ -121,7 +124,7 @@ test("P660 caps available choices at the last two deck cards", () => {
   decisionRejected(prompt, { kind: "choose_option", option: 3 });
   expect(active(choose(prompt, 2), "B").damageCounters).toBe(6);
 });
-test("P171 energy variants change only the actor's inspection view", () => {
+test("GC-000559 energy variants change only the actor's inspection view", () => {
   const resolve = (energy: number) =>
     checked(
       attack(

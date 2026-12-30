@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000374",
+      "printId": 14326,
+      "setCode": "CSV4C",
+      "collectorNumber": "087/129",
+      "slotText": { "E0944": "从自己牌库上方抽取1张卡牌。" }
+    },
+    {
+      "gameplayId": "GC-000374",
+      "printId": 14374,
+      "setCode": "CSV4C",
+      "collectorNumber": "135/129",
+      "slotText": {
+        "E0944": "从自己牌库上方抽取1张卡牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000374",
+        "definitionId": "GC-000374.v1",
+        "name": "噗隆隆",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 8,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0944",
+            "name": "回转抽取",
+            "cost": [8],
+            "damage": 10,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 1 }]
+          }
+        ]
+      }
+    }
+  ]
+}

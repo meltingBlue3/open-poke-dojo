@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000807",
+      "printId": 18650,
+      "setCode": "CSV9C",
+      "collectorNumber": "080/208",
+      "slotText": { "E3020": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-10」。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000807",
+        "definitionId": "GC-000807.v1",
+        "name": "飘飘球",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E3020",
+            "name": "鼓胀",
+            "cost": [5],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "damage_in",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": -10
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

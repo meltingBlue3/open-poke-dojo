@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000401",
+      "printId": 14693,
+      "setCode": "CSV5C",
+      "collectorNumber": "036/129"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000401",
+        "definitionId": "GC-000401.v1",
+        "name": "走鲸",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 3,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1559", "name": "冰柱", "cost": [3], "damage": 10 },
+          { "id": "D1560", "name": "锐利之鳍", "cost": [3, 11, 11], "damage": 60 }
+        ]
+      }
+    }
+  ]
+}

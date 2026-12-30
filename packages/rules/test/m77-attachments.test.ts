@@ -25,22 +25,22 @@ import {
 } from "./m71-fixture.js";
 import type { ScenarioStep } from "./table-scenarios.js";
 
-const booster = source("Y1373"),
-  mist = source("Y1430"),
-  legacy = source("Y1494"),
-  rocket = source("Y1635");
-const punch = source("Y1291"),
-  duster = source("Y1305"),
-  food = source("Y1242"),
-  glass = source("Y1477");
+const booster = source("GC-001497"),
+  mist = source("GC-001542"),
+  legacy = source("GC-001595"),
+  rocket = source("GC-001707");
+const punch = source("GC-001439"),
+  duster = source("GC-001455"),
+  food = source("GC-001399"),
+  glass = source("GC-001579");
 const tool = (c: CardDefinition, target = 0): ScenarioStep => ({
   handAct: (h, g) => ({ kind: "tool", card: h(cardIndex(g, c)), target }),
 });
 const field = (c: CardDefinition): ScenarioStep => ({
   handAct: (h, g) => ({ kind: "stadium", card: h(cardIndex(g, c)) }),
 });
-const mute = source("Y1491"),
-  snow = source("Y1300");
+const mute = source("GC-001592"),
+  snow = source("GC-001448");
 const status: CardDefinition = {
   ...identity("conditions"),
   category: "trainer",
@@ -201,7 +201,7 @@ it.each(
   expect(g.actions().some((a) => a.kind === "attack")).toBe(cost.length <= 2 && !cost.includes(3));
 });
 it("Rocket Energy falls off immediately when the current form loses the team name", () => {
-  const r = source("P0032"),
+  const r = source("GC-000009"),
     next = basic("new form", { basic: false, stage: "stage1", evolvesFrom: r.name });
   const g = testGame(
     [r, rocket, next],
@@ -291,7 +291,7 @@ it("Cursed Duster resolves without a decision on an empty hand", () => {
   expect(g.prompt("B").kind).toBe("prize");
   expect(g.s.random.records.some((r) => r.purpose === "blind-hand-choice")).toBe(false);
 });
-it.each(["Y1291", "Y1305", "Y1494"])(
+it.each(["GC-001439", "GC-001455", "GC-001595"])(
   "%s does not activate on non-lethal damage followed by a knockout from poison",
   (gid) => {
     const c = source(gid),

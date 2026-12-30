@@ -30,17 +30,23 @@ const equip = (c: CardDefinition): ScenarioStep => ({
 const hp = (v: number): ScenarioStep =>
   check((s, g) => expect(remainingHP(rulesPosition(s, g.scripts), s.players.A.active!)).toBe(v));
 const noDeck = drain("self");
-it.each(["Y1179", "Y513", "Y209", "Y1271", "Y1522", "Y1625", "Y1480", "Y1372"])(
-  "%s rejects an empty library",
-  (gid) => {
-    const t = source(gid);
-    testGame([dummy, t, noDeck], [pass, pass, play(noDeck), notPlayable(t)]);
-  },
-);
 it.each([
-  ["Y1179", 3],
-  ["Y1243", 5],
-  ["Y1540", 4],
+  "GC-001362",
+  "GC-001803",
+  "GC-001730",
+  "GC-001427",
+  "GC-001615",
+  "GC-001697",
+  "GC-001581",
+  "GC-001496",
+])("%s rejects an empty library", (gid) => {
+  const t = source(gid);
+  testGame([dummy, t, noDeck], [pass, pass, play(noDeck), notPlayable(t)]);
+});
+it.each([
+  ["GC-001362", 3],
+  ["GC-001400", 5],
+  ["GC-001633", 4],
 ] as const)("%s draw count", (gid, n) => {
   const t = source(gid);
   testGame(
@@ -50,15 +56,15 @@ it.each([
       pass,
       play(t),
       check((s) => {
-        expect(s.players.A.hand).toHaveLength(gid === "Y1179" ? 10 : n);
+        expect(s.players.A.hand).toHaveLength(gid === "GC-001362" ? 10 : n);
       }),
     ],
-    { tape: gid === "Y1179" ? [] : [order(52)] },
+    { tape: gid === "GC-001362" ? [] : [order(52)] },
   );
 });
 it("Lacey changes to eight when opponent has three prizes left", () => {
   const weak = basic("tag victim", { hp: 10, prizes: 3, ruleTags: ["GX", "tag_team"] }),
-    t = source("Y1540");
+    t = source("GC-001633");
   testGame(
     [weak, dummy, t],
     [
@@ -72,24 +78,27 @@ it("Lacey changes to eight when opponent has three prizes left", () => {
     { bench: { A: [1] }, tape: [order(51)] },
   );
 });
-it.each(["Y209", "Y1271"])("%s coin both branches use printed search and reveal", (gid) => {
-  const card = source(gid);
-  for (const heads of [true, false])
-    testGame(
-      [dummy, card, ...filler(14), basic("search me")],
-      [
-        play(card),
-        ...(heads ? [pick()] : []),
-        check((s) => {
-          expect(s.players.A.deck).toHaveLength(46 - Number(heads));
-          expect(s.random.requests).toBe(heads ? 5 : 4);
-        }),
-      ],
-      { tape: heads ? [true, order(45)] : [false] },
-    );
-});
+it.each(["GC-001730", "GC-001427"])(
+  "%s coin both branches use printed search and reveal",
+  (gid) => {
+    const card = source(gid);
+    for (const heads of [true, false])
+      testGame(
+        [dummy, card, ...filler(14), basic("search me")],
+        [
+          play(card),
+          ...(heads ? [pick()] : []),
+          check((s) => {
+            expect(s.players.A.deck).toHaveLength(46 - Number(heads));
+            expect(s.random.requests).toBe(heads ? 5 : 4);
+          }),
+        ],
+        { tape: heads ? [true, order(45)] : [false] },
+      );
+  },
+);
 it.each([false, true])("Pokémon Catcher switches only on heads (%s)", (heads) => {
-  const card = source("Y206"),
+  const card = source("GC-001729"),
     benched = basic("bench target");
   testGame(
     [dummy, card],
@@ -108,9 +117,9 @@ it.each([false, true])("Pokémon Catcher switches only on heads (%s)", (heads) =
   testGame([dummy, card], [notPlayable(card)]);
 });
 it.each([
-  ["Y513", G],
-  ["Y1522", basic("Tera", { ruleTags: ["tera"] })],
-  ["Y1625", source("Y1179")],
+  ["GC-001803", G],
+  ["GC-001615", basic("Tera", { ruleTags: ["tera"] })],
+  ["GC-001697", source("GC-001362")],
 ] as const)("%s searches its printed filter", (gid, eligible) => {
   const card = source(gid);
   testGame(
@@ -138,8 +147,8 @@ it.each([
   );
 });
 it("Colress chooses one Stadium and one Energy in one public search, never two Energy", () => {
-  const t = source("Y1480"),
-    stadium = source("Y1491");
+  const t = source("GC-001581"),
+    stadium = source("GC-001592");
   testGame(
     [dummy, t, ...filler(14), stadium],
     [
@@ -161,8 +170,8 @@ it("Colress chooses one Stadium and one Energy in one public search, never two E
   );
 });
 it("Techno Radar pays one card then searches up to two Future Pokémon", () => {
-  const t = source("Y1372"),
-    future = source("P0991");
+  const t = source("GC-001496"),
+    future = source("GC-000426");
   testGame(
     [dummy, t, ...filler(14), future, future],
     [
@@ -183,7 +192,7 @@ const spread = basic("spread", {
   ],
 });
 it("Potion refuses all healthy, heals only one chosen damaged host", () => {
-  const t = source("Y195");
+  const t = source("GC-001726");
   testGame(
     [dummy, t, basic("bench")],
     [
@@ -201,9 +210,9 @@ it("Potion refuses all healthy, heals only one chosen damaged host", () => {
   );
 });
 it.each([
-  ["Y521", false, 6, 2],
-  ["Y1374", false, 5, 2],
-  ["Y1374", true, 7, 0],
+  ["GC-001805", false, 6, 2],
+  ["GC-001498", false, 5, 2],
+  ["GC-001498", true, 7, 0],
 ] as const)(
   "%s: buffs only host, attacks against active, printed trait %s",
   (gid, future, damage, retreat) => {
@@ -233,8 +242,8 @@ it.each([
   },
 );
 it.each([0, 2])("Eri privately selects %i opposing Items only", (n) => {
-  const t = source("Y1423"),
-    item = source("Y195");
+  const t = source("GC-001535"),
+    item = source("GC-001726");
   testGame(
     [dummy, t],
     [
@@ -247,11 +256,11 @@ it.each([0, 2])("Eri privately selects %i opposing Items only", (n) => {
       }),
       check((s) => expect(s.players.B.discard).toHaveLength(n)),
     ],
-    { B: [dummy, item, item, source("Y1179"), special] },
+    { B: [dummy, item, item, source("GC-001362"), special] },
   );
 });
 it("Team Star Grunt rejects no Energy; sends one opposing active Energy to the library top", () => {
-  const t = source("Y1263");
+  const t = source("GC-001422");
   testGame(
     [dummy, t],
     [
@@ -275,7 +284,7 @@ it("Team Star Grunt rejects no Energy; sends one opposing active Energy to the l
 it.each([true, false])(
   "Energy Sticker needs a Basic Energy in discard and bench; heads %s",
   (heads) => {
-    const t = source("Y1343"),
+    const t = source("GC-001475"),
       cost = pay(1);
     testGame(
       [dummy, t, cost, G, basic("bench")],
@@ -295,7 +304,7 @@ it.each([true, false])(
 it.each([true, false])(
   "Luxurious Cape +100 and extra KO prize only without rule box (%s)",
   (box) => {
-    const t = source("Y1318"),
+    const t = source("GC-001460"),
       h = basic("cape host", box ? { ruleTags: ["ex"], prizes: 2 } : {}),
       bench = basic("survivor");
     const rival = basic("lethal", { attacks: [{ id: "hit", name: "Hit", damage: 250, cost: [] }] });
@@ -315,8 +324,8 @@ it.each([true, false])(
   },
 );
 it("Luxurious Cape is suppressed by Jamming Tower", () => {
-  const t = source("Y1318"),
-    tower = source("Y1491");
+  const t = source("GC-001460"),
+    tower = source("GC-001592");
   testGame(
     [dummy, t, tower],
     [
@@ -329,7 +338,7 @@ it("Luxurious Cape is suppressed by Jamming Tower", () => {
 });
 
 it("Eri rejects an empty opposing hand", () => {
-  const eri = source("Y1423");
+  const eri = source("GC-001535");
   const empty: CardDefinition = {
     ...identity("rival discards hand"),
     category: "trainer",

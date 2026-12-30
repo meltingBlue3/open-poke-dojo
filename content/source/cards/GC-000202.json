@@ -1,0 +1,48 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000202",
+      "printId": 11838,
+      "setCode": "CSV1C",
+      "collectorNumber": "011/127",
+      "slotText": { "E1991": "若希望，可选择对手战斗宝可梦身上附着的1个能量，放回对手的手牌。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000202",
+        "definitionId": "GC-000202.v1",
+        "name": "魔幻假面喵",
+        "category": "pokemon",
+        "hp": 160,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "stage2",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1991",
+            "name": "戏法斗篷",
+            "cost": [11],
+            "damage": 40,
+            "a5Effect": [
+              {
+                "kind": "optional",
+                "nodes": [{ "kind": "behavior", "id": "std.return-rival-energy" }]
+              }
+            ]
+          },
+          { "id": "D1370", "name": "鲜花炸弹", "cost": [1, 11], "damage": 130 }
+        ],
+        "evolvesFrom": "蒂蕾喵",
+        "skipFrom": "新叶喵"
+      }
+    }
+  ]
+}

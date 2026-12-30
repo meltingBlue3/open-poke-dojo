@@ -1,0 +1,59 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000551",
+      "printId": 19478,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "141/208",
+      "slotText": {
+        "F0117": "这只宝可梦不会陷入【睡眠】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000551",
+        "definitionId": "GC-000551.v1",
+        "name": "咕咕",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 11,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0117",
+            "name": "不眠",
+            "staticModifiers": [
+              {
+                "kind": "immune_conditions",
+                "scope": "self",
+                "conditions": ["sleep"]
+              }
+            ]
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D0056",
+            "name": "撞击",
+            "cost": [11, 11],
+            "damage": 20
+          }
+        ]
+      }
+    }
+  ]
+}

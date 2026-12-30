@@ -1,0 +1,57 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000760",
+      "printId": 16223,
+      "setCode": "CSV7C",
+      "collectorNumber": "057/204",
+      "slotText": {
+        "E0436": "在不看正面的前提下选择对手1张手牌，查看该卡牌的正面后，放回对手牌库并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000760",
+      "printId": 19380,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "043/208",
+      "slotText": {
+        "E0436": "在不看正面的前提下选择对手1张手牌，查看该卡牌的正面后，放回对手牌库并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000760",
+        "definitionId": "GC-000760.v1",
+        "name": "雪童子",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 60,
+        "attribute": 3,
+        "weakness": {
+          "attribute": 8,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0436",
+            "name": "惊吓",
+            "cost": [3, 11],
+            "damage": 20,
+            "a5Effect": [
+              {
+                "kind": "shuffle_opponent_hand_cards",
+                "count": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

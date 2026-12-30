@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000856",
+      "printId": 12700,
+      "setCode": "CSV2C",
+      "collectorNumber": "042/128",
+      "slotText": { "E2503": "给对手的1只宝可梦，造成20伤害。[备战宝可梦不计算弱点、抗性。]" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000856",
+        "definitionId": "GC-000856.v1",
+        "name": "洛托姆",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2503",
+            "name": "直击弹",
+            "cost": [11],
+            "damage": 20,
+            "targets": { "zone": "any_opponent" }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001407",
+      "slotText": {
+        "E0814": "给对手的1只宝可梦，造成40伤害。[备战宝可梦不计算弱点、抗性。]",
+        "E0710": "如果对手的战斗宝可梦身上放置有伤害指示物的话，则追加造成120伤害。"
+      },
+      "printId": 12688,
+      "setCode": "CSV2C",
+      "collectorNumber": "030/128",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001407",
+      "slotText": {
+        "E0814": "给对手的1只宝可梦，造成40伤害。[备战宝可梦不计算弱点、抗性。]",
+        "E0710": "如果对手的战斗宝可梦身上放置有伤害指示物的话，则追加造成120伤害。"
+      },
+      "printId": 13569,
+      "setCode": "CSVH2C",
+      "collectorNumber": "009/058",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001407",
+      "slotText": {
+        "E0814": "给对手的1只宝可梦，造成40伤害。[备战宝可梦不计算弱点、抗性。]",
+        "E0710": "如果对手的战斗宝可梦身上放置有伤害指示物的话，则追加造成120伤害。"
+      },
+      "printId": 16012,
+      "setCode": "CSVL2C",
+      "collectorNumber": "019/052",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001407",
+      "slotText": {
+        "E0814": "给对手的1只宝可梦，造成40伤害。[备战宝可梦不计算弱点、抗性。]",
+        "E0710": "如果对手的战斗宝可梦身上放置有伤害指示物的话，则追加造成120伤害。"
+      },
+      "printId": 16118,
+      "setCode": "CSVL2C",
+      "collectorNumber": "125/052",
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001407",
+        "definitionId": "GC-001407.v1",
+        "name": "甲贺忍蛙ex",
+        "category": "pokemon",
+        "hp": 300,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "stage2",
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0814",
+            "name": "隐秘手里剑",
+            "cost": [11],
+            "damage": 40,
+            "targets": {
+              "zone": "any_opponent"
+            }
+          },
+          {
+            "id": "E0710",
+            "name": "激流斩",
+            "cost": [3, 3],
+            "damage": 120,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "opponent_active_matches",
+                "predicate": {
+                  "kind": "hasDamageCounters",
+                  "value": true
+                }
+              },
+              "then": {
+                "kind": "const",
+                "value": 120
+              }
+            }
+          }
+        ],
+        "evolvesFrom": "呱头蛙",
+        "skipFrom": "呱呱泡蛙"
+      }
+    }
+  ]
+}

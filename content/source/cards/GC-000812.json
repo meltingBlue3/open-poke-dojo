@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000812",
+      "printId": 19484,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "147/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000812",
+        "definitionId": "GC-000812.v1",
+        "name": "长耳兔",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1897", "name": "后踢", "cost": [11, 11], "damage": 90 }],
+        "evolvesFrom": "卷卷耳"
+      }
+    }
+  ]
+}

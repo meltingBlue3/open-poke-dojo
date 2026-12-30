@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000835",
+      "printId": 17485,
+      "setCode": "CSV8C",
+      "collectorNumber": "108/207",
+      "slotText": { "E2718": "抛掷1次硬币如果为正面，则追加造成20伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000835",
+        "definitionId": "GC-000835.v1",
+        "name": "不良蛙",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1772", "name": "殴打", "cost": [6], "damage": 10 },
+          {
+            "id": "E2718",
+            "name": "蛙跳",
+            "cost": [6, 11],
+            "damage": 20,
+            "coin": { "count": 1, "per": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

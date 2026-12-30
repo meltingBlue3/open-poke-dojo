@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000496",
+      "printId": 15614,
+      "setCode": "CSV6C",
+      "collectorNumber": "027/128",
+      "slotText": { "E2278": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000496",
+        "definitionId": "GC-000496.v1",
+        "name": "海刺龙",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2278",
+            "name": "泡沫光线",
+            "cost": [3, 11],
+            "damage": 50,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  { "kind": "condition", "side": "opponent", "spec": { "kind": "paralysis" } }
+                ],
+                "tails": []
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "墨海马"
+      }
+    }
+  ]
+}

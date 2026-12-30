@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000579",
+      "printId": 18646,
+      "setCode": "CSV9C",
+      "collectorNumber": "076/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000579",
+        "definitionId": "GC-000579.v1",
+        "name": "玛力露",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1846", "name": "滚动冲撞", "cost": [5], "damage": 20 }]
+      }
+    }
+  ]
+}

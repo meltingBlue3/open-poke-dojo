@@ -26,12 +26,12 @@ import {
 import { equip, evolve, field, paired, secret, item, pad } from "./m710-fixture.js";
 import { rulesPosition } from "../src/index.js";
 
-const fire = source("Y1444"),
-  peach = source("Y1456"),
-  ting = source("Y1282"),
-  teal = source("Y1442");
-const mochi = source("Y1476"),
-  tower = source("Y1632");
+const fire = source("GC-001551"),
+  peach = source("GC-001559"),
+  ting = source("GC-001433"),
+  teal = source("GC-001549");
+const mochi = source("GC-001578"),
+  tower = source("GC-001704");
 const triple = (type: EnergyAttributeCode): CardDefinition => ({
   ...identity("Test triple " + type),
   category: "energy",
@@ -196,5 +196,8 @@ it("Iron Thorns-style Initialization disables non-Future ex abilities; Watchtowe
     bench: { A: [1] },
     scripts,
   });
-  testGame([teal, tower, source("Y457")], [c(1), field(tower), c(1), { act: dance(0) }, pick()]);
+  testGame(
+    [teal, tower, source("GC-001784")],
+    [c(1), field(tower), c(1), { act: dance(0) }, pick()],
+  );
 });

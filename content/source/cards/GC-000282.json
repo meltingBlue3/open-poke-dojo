@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000282",
+      "printId": 11854,
+      "setCode": "CSV1C",
+      "collectorNumber": "027/127",
+      "slotText": { "E0038": "选择这只宝可梦身上附着的1个能量，放于弃牌区。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000282",
+        "definitionId": "GC-000282.v1",
+        "name": "炭小侍",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0038",
+            "name": "火花",
+            "cost": [2],
+            "damage": 30,
+            "a5Effect": [{ "kind": "discard_attached_energy", "target": "active", "count": 1 }]
+          }
+        ]
+      }
+    }
+  ]
+}

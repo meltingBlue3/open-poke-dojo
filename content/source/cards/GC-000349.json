@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000349",
+      "printId": 13228,
+      "setCode": "CSV3C",
+      "collectorNumber": "065/130",
+      "slotText": { "E2177": "回复这只宝可梦「30」HP。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000349",
+        "definitionId": "GC-000349.v1",
+        "name": "超能艳鸵",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 5,
+        "retreat": 0,
+        "stage": "stage1",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2177",
+            "name": "极光增辉",
+            "cost": [11],
+            "damage": 30,
+            "a5Effect": [{ "kind": "heal", "target": "source", "amount": 30 }]
+          },
+          { "id": "D1472", "name": "超念力", "cost": [5, 11], "damage": 60 }
+        ],
+        "evolvesFrom": "飘飘雏"
+      }
+    }
+  ]
+}

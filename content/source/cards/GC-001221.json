@@ -1,0 +1,55 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001221",
+      "printId": 11861,
+      "setCode": "CSV1C",
+      "collectorNumber": "034/127",
+      "slotText": {
+        "E1146": "选择自己牌库中最多3张基本能量，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-001221",
+      "printId": 12532,
+      "setCode": "CSVE1C1",
+      "collectorNumber": "039/177",
+      "slotText": {
+        "E1146": "选择自己牌库中最多3张基本能量，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001221",
+        "definitionId": "GC-001221.v1",
+        "name": "磨牙彩皮鱼",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1146",
+            "name": "活力充能",
+            "cost": [3],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "search_deck", "filter": "basic_energy", "max": 3, "reveal": true },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          { "id": "D1379", "name": "飞溅", "cost": [3, 11], "damage": 60 }
+        ]
+      }
+    }
+  ]
+}

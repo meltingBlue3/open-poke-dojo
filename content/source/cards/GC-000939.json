@@ -1,0 +1,37 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000939",
+      "printId": 22468,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "013/086"
+    },
+    {
+      "gameplayId": "GC-000939",
+      "printId": 22553,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "098/086"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000939",
+        "definitionId": "GC-000939.v1",
+        "name": "火红不倒翁",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D2048", "name": "磷火", "cost": [2, 11], "damage": 30 }]
+      }
+    }
+  ]
+}

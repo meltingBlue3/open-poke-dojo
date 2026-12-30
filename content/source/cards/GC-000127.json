@@ -1,0 +1,62 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000127",
+      "printId": 11897,
+      "setCode": "CSV1C",
+      "collectorNumber": "070/127",
+      "slotText": { "E0462": "给这只宝可梦也造成20伤害。" }
+    },
+    {
+      "gameplayId": "GC-000127",
+      "printId": 13957,
+      "setCode": "CSVL1C",
+      "collectorNumber": "030/049",
+      "slotText": {
+        "E0462": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000127",
+      "printId": 13998,
+      "setCode": "CSVL1C",
+      "collectorNumber": "071/049",
+      "slotText": {
+        "E0462": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000127",
+      "printId": 14172,
+      "setCode": "CSVE2C1",
+      "collectorNumber": "073/207",
+      "slotText": {
+        "E0462": "给这只宝可梦也造成20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000127",
+        "definitionId": "GC-000127.v1",
+        "name": "火暴猴",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E0462", "name": "暴乱拳", "cost": [6], "damage": 70, "recoil": { "user": 20 } }
+        ],
+        "evolvesFrom": "猴怪"
+      }
+    }
+  ]
+}

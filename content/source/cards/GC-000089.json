@@ -1,0 +1,125 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000089",
+      "printId": 19956,
+      "setCode": "CSV10C",
+      "collectorNumber": "005/222",
+      "slotText": {
+        "F0043": "只要这只宝可梦在场上，自己「竹兰的宝可梦」所使用的招式给对手战斗宝可梦造成的伤害「+30」。"
+      }
+    },
+    {
+      "gameplayId": "GC-000089",
+      "printId": 23229,
+      "setCode": "CBB7C",
+      "collectorNumber": "16 01/07",
+      "slotText": {
+        "F0043": "只要这只宝可梦在场上，自己「竹兰的宝可梦」所使用的招式给对手战斗宝可梦造成的伤害「+30」。"
+      }
+    },
+    {
+      "gameplayId": "GC-000089",
+      "printId": 23230,
+      "setCode": "CBB7C",
+      "collectorNumber": "16 02/07",
+      "slotText": {
+        "F0043": "只要这只宝可梦在场上，自己「竹兰的宝可梦」所使用的招式给对手战斗宝可梦造成的伤害「+30」。"
+      }
+    },
+    {
+      "gameplayId": "GC-000089",
+      "printId": 23231,
+      "setCode": "CBB7C",
+      "collectorNumber": "16 03/07",
+      "slotText": {
+        "F0043": "只要这只宝可梦在场上，自己「竹兰的宝可梦」所使用的招式给对手战斗宝可梦造成的伤害「+30」。"
+      }
+    },
+    {
+      "gameplayId": "GC-000089",
+      "printId": 23232,
+      "setCode": "CBB7C",
+      "collectorNumber": "16 04/07",
+      "slotText": {
+        "F0043": "只要这只宝可梦在场上，自己「竹兰的宝可梦」所使用的招式给对手战斗宝可梦造成的伤害「+30」。"
+      }
+    },
+    {
+      "gameplayId": "GC-000089",
+      "printId": 23233,
+      "setCode": "CBB7C",
+      "collectorNumber": "16 05/07",
+      "slotText": {
+        "F0043": "只要这只宝可梦在场上，自己「竹兰的宝可梦」所使用的招式给对手战斗宝可梦造成的伤害「+30」。"
+      }
+    },
+    {
+      "gameplayId": "GC-000089",
+      "printId": 23234,
+      "setCode": "CBB7C",
+      "collectorNumber": "16 06/07",
+      "slotText": {
+        "F0043": "只要这只宝可梦在场上，自己「竹兰的宝可梦」所使用的招式给对手战斗宝可梦造成的伤害「+30」。"
+      }
+    },
+    {
+      "gameplayId": "GC-000089",
+      "printId": 23235,
+      "setCode": "CBB7C",
+      "collectorNumber": "16 07/07",
+      "slotText": {
+        "F0043": "只要这只宝可梦在场上，自己「竹兰的宝可梦」所使用的招式给对手战斗宝可梦造成的伤害「+30」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000089",
+        "definitionId": "GC-000089.v1",
+        "name": "竹兰的罗丝雷朵",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 1,
+        "retreat": 1,
+        "basic": false,
+        "stage": "stage1",
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0043",
+            "name": "荣耀声援",
+            "staticModifiers": [
+              {
+                "kind": "damage_out",
+                "amount": 30,
+                "scope": "own_board",
+                "attacker": {
+                  "kind": "namePrefix",
+                  "value": "竹兰的"
+                },
+                "opponentActiveOnly": true
+              }
+            ]
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D1906",
+            "name": "绿叶舞步",
+            "damage": 80,
+            "cost": [1, 11, 11]
+          }
+        ],
+        "evolvesFrom": "竹兰的毒蔷薇"
+      }
+    }
+  ]
+}

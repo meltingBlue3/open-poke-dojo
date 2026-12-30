@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000509",
+      "printId": 18628,
+      "setCode": "CSV9C",
+      "collectorNumber": "058/208",
+      "slotText": { "E2033": "从自己牌库上方抽取1张卡牌。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000509",
+        "definitionId": "GC-000509.v1",
+        "name": "电击兽",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 4,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2033",
+            "name": "招来",
+            "cost": [4],
+            "damage": 0,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 1 }]
+          },
+          { "id": "D1838", "name": "增量拳", "cost": [4, 4], "damage": 40 }
+        ]
+      }
+    }
+  ]
+}

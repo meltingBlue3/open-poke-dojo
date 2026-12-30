@@ -1,0 +1,62 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000518",
+      "printId": 12681,
+      "setCode": "CSV2C",
+      "collectorNumber": "023/128",
+      "slotText": { "E0790": "抛掷2次硬币，如果全为正面的话，则追加造成20伤害。" }
+    },
+    {
+      "gameplayId": "GC-000518",
+      "printId": 14066,
+      "setCode": "PROMOSV04",
+      "collectorNumber": "024/SV-P",
+      "slotText": {
+        "E0790": "抛掷2次硬币，如果全为正面的话，则追加造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000518",
+      "printId": 21792,
+      "setCode": "30thC",
+      "collectorNumber": "165/103",
+      "slotText": {
+        "E0790": "抛掷2次硬币，如果全为正面的话，则追加造成20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000518",
+        "definitionId": "GC-000518.v1",
+        "name": "鲤鱼王",
+        "category": "pokemon",
+        "hp": 30,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0790",
+            "name": "跳跃高手",
+            "cost": [3],
+            "damage": 10,
+            "preDamageEffect": [
+              { "kind": "coins", "count": 2 },
+              { "kind": "behavior", "id": "std.two-heads-bonus-count" }
+            ],
+            "preDamageCount": { "step": 1, "per": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

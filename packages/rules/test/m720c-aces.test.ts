@@ -17,14 +17,14 @@ import {
 } from "./m71-fixture.js";
 import { equip, field, item, pad, paired, secret } from "./m710-fixture.js";
 
-const cape = source("Y1413"),
-  belt = source("Y1415"),
-  ball = source("Y1407"),
-  drum = source("Y1402"),
-  laser = source("Y1467"),
-  trolley = source("Y1527"),
-  rod = source("Y1563"),
-  jammer = source("Y1491");
+const cape = source("GC-001526"),
+  belt = source("GC-001528"),
+  ball = source("GC-001521"),
+  drum = source("GC-001516"),
+  laser = source("GC-001568"),
+  trolley = source("GC-001620"),
+  rod = source("GC-001649"),
+  jammer = source("GC-001592");
 
 test("Hero's Cape applies to the attached host only and is removed by tool suppression", () => {
   testGame(
@@ -143,7 +143,7 @@ test("Dangerous Laser applies both Special Conditions; immunity and prevention g
 
 test("Precious Trolley can use all eight expanded Bench slots, but only for Basics", () => {
   const active = basic("tera", { ruleTags: ["tera", "ex"] });
-  const sky = source("Y1547");
+  const sky = source("GC-001640");
   const basics = Array.from({ length: 8 }, (_, i) => basic("bench-" + i));
   const evolution = basic("evolution", { basic: false, stage: "stage1", evolvesFrom: "base" });
   const g = testGame(

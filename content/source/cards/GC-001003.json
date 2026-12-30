@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001003",
+      "printId": 22852,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "063/086"
+    },
+    {
+      "gameplayId": "GC-001003",
+      "printId": 22933,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "144/086"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001003",
+        "definitionId": "GC-001003.v1",
+        "name": "种子铁球",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 8,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D2083", "name": "刺痛", "cost": [8], "damage": 10 },
+          { "id": "D2084", "name": "金属爪", "cost": [8, 11, 11], "damage": 40 }
+        ]
+      }
+    }
+  ]
+}

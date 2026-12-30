@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000242",
+      "printId": 11455,
+      "setCode": "151C",
+      "collectorNumber": "092/151"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000242",
+        "definitionId": "GC-000242.v1",
+        "name": "鬼斯",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1344", "name": "瓦斯包围", "cost": [5], "damage": 20 }]
+      }
+    }
+  ]
+}

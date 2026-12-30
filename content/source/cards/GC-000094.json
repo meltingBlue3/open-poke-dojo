@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000094",
+      "printId": 17500,
+      "setCode": "CSV8C",
+      "collectorNumber": "123/207",
+      "slotText": { "E2317": "在下一个自己的回合，这只宝可梦无法使用招式。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000094",
+        "definitionId": "GC-000094.v1",
+        "name": "大嘴蝠",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1778", "name": "高速飞行", "cost": [7], "damage": 30 },
+          {
+            "id": "E2317",
+            "name": "漆黑之刃",
+            "cost": [7, 11],
+            "damage": 80,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "超音蝠"
+      }
+    }
+  ]
+}

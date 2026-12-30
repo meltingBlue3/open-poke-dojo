@@ -24,7 +24,7 @@ export const strike = (damage: number) =>
 export const noAttack = (attack: string): ScenarioStep => ({
   rejected: [{ kind: "attack", attack }, "rejected"],
 });
-export const olive = source("Y1572.19973"),
-  middle = source("P0929.19972"),
-  seed = source("P0928.19971");
+export const olive = source("GC-001657"),
+  middle = source("GC-000271"),
+  seed = source("GC-000268");
 export const grow = [attach(power), ...opening, evolve(middle), ...opening, evolve(olive)];

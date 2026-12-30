@@ -42,7 +42,7 @@ import {
   prize,
   promote,
 } from "./m710-fixture.js";
-const tower = source("Y1491");
+const tower = source("GC-001592");
 const rush = (name: string, cost: (typeof Energy.Colorless)[] = []) =>
   basic(name, {
     hp: 300,
@@ -58,7 +58,7 @@ const retreat = (a: number, b: number) =>
     ).toEqual([a, b]);
   });
 test("N's PP Up needs both a Basic Energy in public discard and an N bench host; it does not spend manual attachment", () => {
-  const c = source("Y1605"),
+  const c = source("GC-001678"),
     n = basic("N的测试"),
     payOne = pay(1);
   const g = testGame(
@@ -72,7 +72,7 @@ test("N's PP Up needs both a Basic Energy in public discard and an N bench host;
   });
 });
 test("Paradise matches the exact Psyduck name and expires on replacement", () => {
-  const p = source("Y1148"),
+  const p = source("GC-001357"),
     duck = basic("可达鸭", { retreat: 2 });
   for (const rival of ["小霞的可达鸭", "哥达鸭"])
     testGame([duck, p], [field(p), retreat(1, 2), pass, field(tower), retreat(2, 2)], {
@@ -82,7 +82,7 @@ test("Paradise matches the exact Psyduck name and expires on replacement", () =>
 test.each([0, 2])(
   "Hop's Bag benches exactly %i filtered Basics from deck, without hand placement",
   (n) => {
-    const c = source("Y1609"),
+    const c = source("GC-001682"),
       target = basic("赫普的测试"),
       other = basic("普通测试");
     const g = testGame(
@@ -102,7 +102,7 @@ test.each([0, 2])(
   },
 );
 test("Hop's Bag cannot be declared when bench is full", () => {
-  const c = source("Y1609");
+  const c = source("GC-001682");
   testGame(
     [dummy, basic("one"), basic("two"), basic("three"), basic("four"), basic("five"), c],
     [notPlayable(c)],
@@ -112,7 +112,7 @@ test("Hop's Bag cannot be declared when bench is full", () => {
 test.each([true, false])(
   "Hop's Band's discount and Active-only damage share tool suppression: %s",
   (off) => {
-    const c = source("Y1615"),
+    const c = source("GC-001687"),
       h = rush("赫普的测试", [Energy.Colorless]);
     const g = testGame(
       [h, c, G, tower],
@@ -126,7 +126,7 @@ test.each([true, false])(
   },
 );
 test("Postwick works for both seats, never on Bench damage", () => {
-  const c = source("Y1631"),
+  const c = source("GC-001703"),
     h = rush("赫普的测试");
   const g = testGame([h, dummy, c], [field(c), hit("rush"), hit("rush")], {
     B: [h, dummy],
@@ -139,7 +139,7 @@ test.each([
   ["派帕的测试", 0],
   ["普通测试", 5],
 ] as const)("Sandwich checks actual Active name: %s", (name, left) => {
-  const c = source("Y1608");
+  const c = source("GC-001681");
   const g = testGame([basic(name), c], [notPlayable(c), pass, hit("rush"), play(c)], {
     B: [rush("attacker")],
   });
@@ -148,7 +148,7 @@ test.each([
 test.each([true, false])(
   "Lillie's Pearl changes the opposing attack-damage award only on its named host: %s",
   (eligible) => {
-    const c = source("Y1616"),
+    const c = source("GC-001688"),
       victim = basic(eligible ? "莉莉艾的测试" : "普通测试", {
         hp: 10,
         prizes: 2,
@@ -173,7 +173,7 @@ test.each([true, false])(
 test.each([true, false])(
   "Rocket's Hypnotizer sleeps the original attacker only for its Rocket host: %s",
   (yes) => {
-    const c = source("Y1671");
+    const c = source("GC-001712");
     const g = testGame(
       [basic(yes ? "火箭队的测试" : "普通测试"), c],
       [equip(c), pass, hit("hit")],
@@ -183,7 +183,7 @@ test.each([true, false])(
   },
 );
 test("Energy Retrieval reuses old definition; no eligible public card rejects, otherwise 1..2 Basic Energy", () => {
-  const c = source("Y27"),
+  const c = source("GC-001733"),
     discard = pay(3);
   testGame(
     [dummy, c, G, L, special, discard],
@@ -205,7 +205,7 @@ test.each([
   [false, "V", 8],
   [false, "GX", 8],
 ] as const)("Bravery Charm: rule box=%s defender=%s", (box, target, expected) => {
-  const c = source("Y1687"),
+  const c = source("GC-001721"),
     p = { ...rush("tester"), hasRuleBox: box },
     v = basic("rival", { ruleTags: [target], hp: 300 });
   const g = testGame([p, c], [equip(c), hit("rush")], { B: [v, v], bench: { B: [1] } });
@@ -215,7 +215,7 @@ test.each([
   ]);
 });
 test("Gravity replacement removes Basic HP on both boards and resolves KO at the checkpoint", () => {
-  const c = source("Y1546"),
+  const c = source("GC-001639"),
     p = basic("low hp", { hp: 80 }),
     h = rush("attacker");
   const g = testGame(
@@ -238,7 +238,7 @@ test("Gravity replacement removes Basic HP on both boards and resolves KO at the
   expect(g.s.players.A.discard).toContain("A:0");
 });
 test("removing Basic HP by evolving checks the evolved form immediately", () => {
-  const c = source("Y1546"),
+  const c = source("GC-001639"),
     p = basic("fragile", { hp: 80 }),
     one = basic("fragile stage 1", { basic: false, stage: "stage1", evolvesFrom: p.name, hp: 80 });
   const g = testGame(
@@ -252,7 +252,7 @@ test.each([
   [0, 2],
   [1, 4],
 ] as const)("Iwan and Fuko checks the post-draw hand, extra starting draw=%i", (more, n) => {
-  const c = source("Y1553"),
+  const c = source("GC-001645"),
     d = draw(2);
   let before = 0;
   testGame(
@@ -269,7 +269,7 @@ test.each([
   );
 });
 test("Iwan and Fuko cannot play on empty deck, additional draw never overdraws", () => {
-  const c = source("Y1553"),
+  const c = source("GC-001645"),
     empty = drain("self"),
     thin = draw(44);
   testGame([dummy, c, empty], [...opening, play(empty), notPlayable(c)]);
@@ -277,7 +277,7 @@ test("Iwan and Fuko cannot play on empty deck, additional draw never overdraws",
   expect(g.s.players.A.deck).toHaveLength(0);
 });
 test("Pokemon Center Lady allows condition-only recovery and rejects entirely healthy boards", () => {
-  const c = source("Y305"),
+  const c = source("GC-001741"),
     confuse = item("confuse", { kind: "condition", side: "self", spec: { kind: "confusion" } });
   const g = testGame(
     [dummy, c, confuse],
@@ -286,7 +286,7 @@ test("Pokemon Center Lady allows condition-only recovery and rejects entirely he
   expect(g.s.players.A.active!.conditions.exclusive).toBeNull();
 });
 test("Pokemon Center Lady heals only the chosen damaged bench Pokemon", () => {
-  const c = source("Y305");
+  const c = source("GC-001741");
   const g = testGame([dummy, dummy, c], [pass, hit("rush"), play(c), host(1)], {
     B: [rush("tester")],
     bench: { A: [1] },
@@ -301,7 +301,7 @@ test.each([
   [true, false],
   [true, true],
 ] as const)("Energy Coin has exactly one search+shuffle branch: %s/%s", (a, b) => {
-  const c = source("Y1679");
+  const c = source("GC-001716");
   const g = testGame([...pad([dummy, c], 14), G], [play(c), ...(a && b ? [pick(1), host()] : [])], {
     tape: [a, b, ...(a && b ? [order(45)] : [])],
   });
@@ -312,14 +312,14 @@ test("Headband removes a Colorless surcharge even from an otherwise entirely typ
   const h = basic("赫普的测试", {
       attacks: [{ id: "grass", name: "grass", cost: [Energy.Grass], damage: 10 }],
     }),
-    c = source("Y1615"),
-    league = source("Y1381");
+    c = source("GC-001687"),
+    league = source("GC-001505");
   const g = testGame([h, c, league, G], [field(league), equip(c), attach(G), hit("grass")]);
   expect(g.s.players.B.active!.damageCounters).toBe(4);
 });
 test("Lotto Stick's hidden four are visible only to the player; zero selections still shuffle", () => {
-  const c = source("Y1638"),
-    s = source("Y305");
+  const c = source("GC-001708"),
+    s = source("GC-001741");
   const g = paired((swap) => ({
     A: [...pad([dummy, c, G, L, s], 14), s, ...(swap ? [L, G] : [G, L]), s],
     steps: [
@@ -337,8 +337,8 @@ test("Lotto Stick's hidden four are visible only to the player; zero selections 
   expect(g.s.events.some((e) => e.type === "cardsRevealed")).toBe(false);
 });
 test("Lotto Stick can publicly take multiple Supporters, never the fifth card", () => {
-  const c = source("Y1638"),
-    s = source("Y305");
+  const c = source("GC-001708"),
+    s = source("GC-001741");
   const g = testGame(
     [...pad([dummy, c], 14), s, G, s, s, s],
     [
@@ -358,7 +358,7 @@ test("Lotto Stick can publicly take multiple Supporters, never the fifth card", 
   ]);
 });
 test("Fluorite discards every attached Energy but heals only own Tera; the machine expires", () => {
-  const c = source("Y1535"),
+  const c = source("GC-001627"),
     t = basic("healable", { hp: 300, ruleTags: ["tera"] }),
     rainbow: CardDefinition = {
       ...special,
@@ -375,7 +375,7 @@ test("Fluorite discards every attached Energy but heals only own Tera; the machi
   expect(g.s.players.A.discard).toEqual(expect.arrayContaining(["A:2", "A:3", "A:4"]));
 });
 test("double heads may decline the private Energy search and still shuffles", () => {
-  const c = source("Y1679");
+  const c = source("GC-001716");
   const g = testGame([dummy, c], [play(c), pick(0)], { tape: [true, true, order(46)] });
   expect(g.s.players.A.active!.attachments).toHaveLength(0);
   expect(g.s.events.filter((e) => e.type === "deckShuffled")).toHaveLength(1);

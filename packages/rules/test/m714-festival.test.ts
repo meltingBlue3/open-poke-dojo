@@ -18,15 +18,15 @@ import {
 import { evolve, field, item, opening, pad, prize, promote } from "./m710-fixture.js";
 import { battery, bench, rivalTarget, second } from "./m714-fixture.js";
 
-const hall = source("Y1489"),
-  lance = source("Y1626"),
-  carmine = source("Y1440"),
-  ordinary = source("Y485");
+const hall = source("GC-001589"),
+  lance = source("GC-001698"),
+  carmine = source("GC-001548"),
+  ordinary = source("GC-001796");
 test("opening exceptions are local and both spend the Supporter allowance", () => {
   const g = testGame([dummy, carmine, ordinary], [notPlayable(ordinary), play(carmine)]);
   expect(g.s.players.A.hand).toHaveLength(5);
   expect(g.s.players.A.supporterUsed).toBe(true);
-  const rocket = source("P0023");
+  const rocket = source("GC-000006");
   const l = testGame(
     [...pad([dummy, lance, carmine, ordinary], 14), rocket, rocket, rocket, dummy],
     [
@@ -62,11 +62,11 @@ test("Festival Grounds cures immediately and loses immunity after the final ener
   );
   expect(g.s.players.A.active!.conditions.poison).not.toBeNull();
 });
-const fish = source("P118.17427"),
-  apple = source("P840.17400"),
-  dip = source("P1011.17401"),
-  grookey = source("P810.17397"),
-  drum = source("P811.17398");
+const fish = source("GC-000499"),
+  apple = source("GC-001277"),
+  dip = source("GC-000461"),
+  grookey = source("GC-001244"),
+  drum = source("GC-001246");
 test("Friends circle resumes after KO and promotion; Boom Boom Groove searches once", () => {
   const use = { kind: "ability", slot: "F0128", target: 1 } as const;
   const g = testGame(
@@ -127,7 +127,7 @@ test("Whirlpool flips independently and discards a selected opposing Energy on h
 });
 test("Swirlix places both counters on one chosen target per strike", () => {
   const g = testGame(
-    [source("P684.17462"), hall, battery],
+    [source("GC-001135"), hall, battery],
     [field(hall), attach(battery), hit("E0361"), host(1), second, host()],
     { B: [dummy, dummy], bench: { B: [1] } },
   );
@@ -135,7 +135,7 @@ test("Swirlix places both counters on one chosen target per strike", () => {
   expect(g.s.players.B.bench[0]!.damageCounters).toBe(2);
 });
 test("Seaking draws two twice", () => {
-  const king = source("P119.19205");
+  const king = source("GC-000502");
   const g = testGame(
     [fish, king, hall, G],
     [...opening, evolve(king), field(hall), attach(G), hit("E1020"), second],
@@ -143,7 +143,7 @@ test("Seaking draws two twice", () => {
   expect(g.s.players.A.deck).toHaveLength(41);
 });
 test("Jasmine excludes immediate recoil and covers a later bench for one opposing turn", () => {
-  const jasmine = source("Y1543"),
+  const jasmine = source("GC-001636"),
     user = basic("recoil", {
       attacks: [{ id: "r", name: "r", damage: 10, cost: [], recoil: { user: 40 } }],
     }),

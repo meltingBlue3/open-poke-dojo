@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000199",
+      "printId": 19966,
+      "setCode": "CSV10C",
+      "collectorNumber": "015/222",
+      "slotText": { "E1475": "抛掷3次硬币，造成正面次数×10伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000199",
+        "definitionId": "GC-000199.v1",
+        "name": "新叶喵",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1475",
+            "name": "乱踩",
+            "cost": [11],
+            "damage": 0,
+            "coin": { "count": 3, "per": 10 }
+          }
+        ]
+      }
+    }
+  ]
+}

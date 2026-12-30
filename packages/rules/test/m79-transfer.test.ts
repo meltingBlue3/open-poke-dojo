@@ -113,7 +113,7 @@ test("no source or no distinct destination ends without an empty decision", () =
   }
 });
 test("host restrictions are checked after the transfer and discard to the original owner", () => {
-  const e = source("Y1635");
+  const e = source("GC-001707");
   const g = testGame([user], [pass, attach(e), pass, hit("active"), pick(), host()], {
     B: [basic("火箭队的甲"), dummy, e],
     bench: { B: [1] },

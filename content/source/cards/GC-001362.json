@@ -1,0 +1,99 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001362",
+      "printId": 11311,
+      "setCode": "CBB1C",
+      "collectorNumber": "17 04/04",
+      "text": "从自己牌库上方抽取3张卡牌。\n\n\n在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001362",
+      "printId": 12429,
+      "setCode": "CSVH1C",
+      "collectorNumber": "055/059",
+      "text": "从自己牌库上方抽取3张卡牌。\n\n在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001362",
+      "printId": 13636,
+      "setCode": "CSVH2C",
+      "collectorNumber": "055/058",
+      "text": "从自己牌库上方抽取3张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001362",
+      "printId": 15126,
+      "setCode": "CSVH3C",
+      "collectorNumber": "055/064",
+      "text": "从自己牌库上方抽取3张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001362",
+      "printId": 16849,
+      "setCode": "CSVSC",
+      "collectorNumber": "061/066",
+      "text": "从自己牌库上方抽取3张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001362",
+      "printId": 16851,
+      "setCode": "CSVSC",
+      "collectorNumber": "062/066",
+      "text": "从自己牌库上方抽取3张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001362",
+      "printId": 17272,
+      "setCode": "promosvPaldea",
+      "collectorNumber": "206/SV-P",
+      "text": "从自己牌库上方抽取3张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001362",
+      "printId": 18331,
+      "setCode": "CSVH4C",
+      "collectorNumber": "052/059",
+      "text": "从自己牌库上方抽取3张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001362",
+      "printId": 18337,
+      "setCode": "CSVH4C",
+      "collectorNumber": "053/059",
+      "text": "从自己牌库上方抽取3张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001362",
+      "printId": 21980,
+      "setCode": "CSVH6C",
+      "collectorNumber": "045/054",
+      "text": "从自己牌库上方抽取3张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001362",
+      "printId": 20843,
+      "setCode": "CSVH5C",
+      "collectorNumber": "053/058",
+      "text": "从自己牌库上方抽取3张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001362",
+        "definitionId": "GC-001362.v1",
+        "name": "妮莫",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "draw_cards",
+            "count": 3
+          }
+        ]
+      }
+    }
+  ]
+}

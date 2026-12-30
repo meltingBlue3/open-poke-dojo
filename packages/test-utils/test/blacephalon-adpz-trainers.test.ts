@@ -25,7 +25,10 @@ import {
   use,
 } from "./scenarios.js";
 
-const files = "Y309 Y31 Y587 Y429 Y92 Y518 Y149 Y354 Y85 Y193 Y33 Y426 Y55".split(" ");
+const files =
+  "GC-001743 GC-001744 GC-001825 GC-001781 GC-001873 GC-001804 GC-001590 GC-001751 GC-001856 GC-001725 GC-001748 GC-001780 GC-001811".split(
+    " ",
+  );
 function setup(a: number[], b = [209], shuffles: number[] = []) {
   const c = config(
     a,

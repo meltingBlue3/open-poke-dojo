@@ -53,13 +53,13 @@ const evolution = basic("火箭队的进化", {
 });
 
 const filtered = [
-  { card: source("Y1260"), candidate: rocket, tape: [] },
-  { card: source("Y1621"), candidate: source("Y458"), tape: [] },
-  { card: source("Y1613"), candidate: source("Y1623"), tape: [] },
-  { card: source("Y1611"), candidate: rocket, tape: [false] },
-  { card: source("Y1611"), candidate: evolution, tape: [true] },
-  { card: source("Y1566"), candidate: rocket, tape: [] },
-  { card: source("Y1420"), candidate: evolution, tape: [] },
+  { card: source("GC-001419"), candidate: rocket, tape: [] },
+  { card: source("GC-001693"), candidate: source("GC-001785"), tape: [] },
+  { card: source("GC-001685"), candidate: source("GC-001695"), tape: [] },
+  { card: source("GC-001683"), candidate: rocket, tape: [false] },
+  { card: source("GC-001683"), candidate: evolution, tape: [true] },
+  { card: source("GC-001652"), candidate: rocket, tape: [] },
+  { card: source("GC-001532"), candidate: evolution, tape: [] },
 ];
 
 test.each(filtered)(
@@ -76,11 +76,11 @@ test.each(filtered)(
 );
 
 test("a second-player Bell search has the same hidden failure path", () => {
-  const bell = source("Y1518");
+  const bell = source("GC-001611");
   paired(
     (present) => ({
       A: [dummy],
-      B: pool([dummy, bell], source("Y1623"), present),
+      B: pool([dummy, bell], source("GC-001695"), present),
       steps: [pass, play(thin), play(bell), decline(present, "B")],
       tape: [order(3)],
     }),
@@ -89,7 +89,7 @@ test("a second-player Bell search has the same hidden failure path", () => {
 });
 
 test("Mesagoza on heads cannot signal whether a Pokémon was available", () => {
-  const town = source("Y1217");
+  const town = source("GC-001396");
   paired((present) => ({
     A: pool([dummy, town], rocket, present),
     steps: [play(thin), field(town), use, decline(present)],
@@ -98,7 +98,7 @@ test("Mesagoza on heads cannot signal whether a Pokémon was available", () => {
 });
 
 test("Turbo's optional attachment stays private even with no Basic Energy in the deck", () => {
-  const turbo = source("Y1320");
+  const turbo = source("GC-001462");
   paired((present) => ({
     A: pool([dummy, dummy, G, turbo], G, present),
     bench: { A: [1] },
@@ -127,7 +127,7 @@ function denied(g: ScenarioGame, actorSeat: SeatId, decision: Decision, stale = 
 }
 
 test("Ortega transfers only the draw choice and rejects a forged continuation", () => {
-  const ortega = source("Y1322");
+  const ortega = source("GC-001464");
   paired(
     (swap) => ({
       A: [dummy, ortega, G, L],
@@ -161,7 +161,7 @@ test("Ortega transfers only the draw choice and rejects a forged continuation", 
 });
 
 test("Kofu rotates hand references between the two ordered choices", () => {
-  const kofu = source("Y1488");
+  const kofu = source("GC-001588");
   paired((swap) => {
     let refs: string[] = [];
     return {
@@ -184,7 +184,7 @@ test("Kofu rotates hand references between the two ordered choices", () => {
 });
 
 test("Ticket refuses repeated slots, wrong actors and stale decisions before consuming randomness", () => {
-  const ticket = source("Y1607");
+  const ticket = source("GC-001680");
   const g = paired(
     (swap) => ({
       A: [...pad([dummy, ticket, G, L], 14), ...secret(swap)],

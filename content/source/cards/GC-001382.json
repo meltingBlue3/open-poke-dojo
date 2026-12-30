@@ -1,0 +1,139 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001382",
+      "printId": 11913,
+      "setCode": "CSV1C",
+      "collectorNumber": "086/127",
+      "slotText": {
+        "E0820": "查看自己或者对手牌库上方3张卡牌，以任意顺序重新排列，放回牌库上方。",
+        "E0644": "如果对手的手牌在3张及以下的话，则追加造成120伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001382",
+      "printId": 11970,
+      "setCode": "CSV1C",
+      "collectorNumber": "143/127",
+      "slotText": {
+        "E0820": "查看自己或者对手牌库上方3张卡牌，以任意顺序重新排列，放回牌库上方。",
+        "E0644": "如果对手的手牌在3张及以下的话，则追加造成120伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001382",
+      "printId": 14180,
+      "setCode": "CSVE2C1",
+      "collectorNumber": "091/207",
+      "slotText": {
+        "E0820": "查看自己或者对手牌库上方3张卡牌，以任意顺序重新排列，放回牌库上方。",
+        "E0644": "如果对手的手牌在3张及以下的话，则追加造成120伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001382",
+      "printId": 15364,
+      "setCode": "CBB3C",
+      "collectorNumber": "08 07/07",
+      "slotText": {
+        "E0820": "查看自己或者对手牌库上方3张卡牌，以任意顺序重新排列，放回牌库上方。",
+        "E0644": "如果对手的手牌在3张及以下的话，则追加造成120伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001382",
+      "printId": 16985,
+      "setCode": "PROMOSVEVENT01",
+      "collectorNumber": "147/SV-P",
+      "slotText": {
+        "E0820": "查看自己或者对手牌库上方3张卡牌，以任意顺序重新排列，放回牌库上方。",
+        "E0644": "如果对手的手牌在3张及以下的话，则追加造成120伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001382",
+        "definitionId": "GC-001382.v1",
+        "name": "阿勃梭鲁ex",
+        "category": "pokemon",
+        "hp": 210,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 1,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0820",
+            "name": "预知未来",
+            "cost": [7],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "choose",
+                "branches": [
+                  [
+                    {
+                      "kind": "look_top",
+                      "count": 3,
+                      "reorder": true,
+                      "side": "self"
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "look_top",
+                      "count": 3,
+                      "reorder": true,
+                      "side": "opponent"
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "id": "E0644",
+            "name": "怨恨猛击",
+            "cost": [7, 7, 11],
+            "damage": 100,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "gte",
+                "min": 4,
+                "expr": {
+                  "kind": "zone_cards",
+                  "side": "opponent",
+                  "zone": "hand"
+                }
+              },
+              "then": {
+                "kind": "const",
+                "value": 0
+              },
+              "else": {
+                "kind": "const",
+                "value": 120
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

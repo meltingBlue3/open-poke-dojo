@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000211",
+      "printId": 11852,
+      "setCode": "CSV1C",
+      "collectorNumber": "025/127"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000211",
+        "definitionId": "GC-000211.v1",
+        "name": "炙烫鳄",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 2,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1374", "name": "咬住", "cost": [2, 11], "damage": 50 },
+          { "id": "D1375", "name": "滚动冲撞", "cost": [2, 2, 11], "damage": 100 }
+        ],
+        "evolvesFrom": "呆火鳄"
+      }
+    }
+  ]
+}

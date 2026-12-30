@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001307",
+      "printId": 16980,
+      "setCode": "PROMOSVEVENT01",
+      "collectorNumber": "142/SV-P"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001307",
+        "definitionId": "GC-001307.v1",
+        "name": "诈唬魔",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1730", "name": "殴打", "cost": [5], "damage": 30 },
+          { "id": "D1731", "name": "踢飞", "cost": [5, 11], "damage": 50 }
+        ],
+        "evolvesFrom": "捣蛋小妖"
+      }
+    }
+  ]
+}

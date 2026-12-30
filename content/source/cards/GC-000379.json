@@ -1,0 +1,90 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000379",
+      "printId": 11924,
+      "setCode": "CSV1C",
+      "collectorNumber": "097/127",
+      "slotText": {
+        "E0232": "抛掷1次硬币如果为正面，则追加造成90伤害。",
+        "F0158": "在自己的回合，如果将自己手牌中的1张能量放于弃牌区的话，则可使用1次。从自己牌库上方抽取卡牌，直到自己的手牌变为6张为止。"
+      }
+    },
+    {
+      "gameplayId": "GC-000379",
+      "printId": 19466,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "129/208",
+      "slotText": {
+        "E0232": "抛掷1次硬币如果为正面，则追加造成90伤害。",
+        "F0158": "在自己的回合，如果将自己手牌中的1张能量放于弃牌区的话，则可使用1次。从自己牌库上方抽取卡牌，直到自己的手牌变为6张为止。"
+      }
+    },
+    {
+      "gameplayId": "GC-000379",
+      "printId": 13917,
+      "setCode": "MISSION02",
+      "collectorNumber": "047/SV-P",
+      "slotText": {
+        "E0232": "抛掷1次硬币如果为正面，则追加造成90伤害。",
+        "F0158": "在自己的回合，如果将自己手牌中的1张能量放于弃牌区的话，则可使用1次。从自己牌库上方抽取卡牌，直到自己的手牌变为6张为止。"
+      }
+    },
+    {
+      "gameplayId": "GC-000379",
+      "printId": 13920,
+      "setCode": "MISSION02",
+      "collectorNumber": "050/SV-P",
+      "slotText": {
+        "E0232": "抛掷1次硬币如果为正面，则追加造成90伤害。",
+        "F0158": "在自己的回合，如果将自己手牌中的1张能量放于弃牌区的话，则可使用1次。从自己牌库上方抽取卡牌，直到自己的手牌变为6张为止。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000379",
+        "definitionId": "GC-000379.v1",
+        "name": "普隆隆姆",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 8,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 1,
+          "amount": 30
+        },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0158",
+            "name": "轰鸣引擎",
+            "script": "std.discard-energy-refill-six",
+            "quota": "entity"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0232",
+            "name": "弹飞",
+            "cost": [8, 11, 11, 11],
+            "damage": 90,
+            "coin": {
+              "count": 1,
+              "per": 90
+            }
+          }
+        ],
+        "evolvesFrom": "噗隆隆"
+      }
+    }
+  ]
+}

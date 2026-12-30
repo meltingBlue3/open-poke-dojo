@@ -15,11 +15,11 @@ const read = (p: string) => JSON.parse(readFileSync(join(root, p), "utf8"));
 const evidence = {
   uri: "https://github.com/meltingBlue3/open-poke-dojo/blob/e37e4f4f7b55f80b3de862795747f3044a3f1845/content/source/decks.json",
   revision: "e37e4f4f7b55f80b3de862795747f3044a3f1845",
-  locator: "reviewed fixture: Y1294 T0007 as in the verified standard profile",
+  locator: "reviewed fixture: GC-001442 GC-001442.v1 as in the verified standard profile",
 };
 function official(): Authoring {
   const { policy } = read("tools/format-policy/examples/cn-expanded-excerpt.json");
-  const { prints, revisions } = read("content/source/cards/Y1294.json");
+  const { prints, revisions } = read("content/source/cards/GC-001442.json");
   const scope = {
     kind: "source-policy",
     policyId: policy.id,
@@ -28,7 +28,7 @@ function official(): Authoring {
     asOf: "2026-11-16",
   };
   return authoringSchema.parse({
-    reviewedDefinitions: ["T0007"],
+    reviewedDefinitions: ["GC-001442.v1"],
     version: "formal-policy-fixture",
     formats: [
       {
@@ -59,7 +59,7 @@ test("actual compiler builds from reviewed CN policy and exact print identity, i
     const wire = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
     expect(wire.formats[0].playablePrintIds).toEqual([13286]);
     expect(wire.formats[0].effectiveDefinitions).toEqual([
-      { gameplayId: "Y1294", definitionId: "T0007" },
+      { gameplayId: "GC-001442", definitionId: "GC-001442.v1" },
     ]);
     const audit = await runContentCli(dir, "membership", "--input", "src.json");
     expect(audit.status, audit.stderr).toBe(0);
@@ -87,7 +87,7 @@ test("actual compiler builds from reviewed CN policy and exact print identity, i
         printId: 13312,
         selectedForBuild: false,
         physicalEligibility: { verdict: "unknown", reason: "no_reviewed_facts" },
-        binding: { status: "reviewed", definitionId: "T0007" },
+        binding: { status: "reviewed", definitionId: "GC-001442.v1" },
       }),
     );
     x.reviewedDefinitions = [];
@@ -361,14 +361,24 @@ test("production compilation aligns eras with WishLab timeline and preserves all
         expect(Object.keys(newProfile.content.prints)).toEqual(
           Object.keys(oldProfile.content.prints),
         );
-        expect(newProfile.content.definitions).toEqual(oldProfile.content.definitions);
-      } else {
-        for (const [printId, oldPrint] of Object.entries(oldProfile.content.prints)) {
-          expect(newProfile.content.prints[Number(printId)]).toBeDefined();
-          expect(newProfile.content.definitions[oldPrint.gameplayId]).toEqual(
-            oldProfile.content.definitions[oldPrint.gameplayId],
-          );
-        }
+        expect(Object.keys(newProfile.content.definitions)).toHaveLength(
+          Object.keys(oldProfile.content.definitions).length,
+        );
+      }
+      // Align historical and live definitions through the same immutable print, not an alias table.
+      for (const [printId, oldPrint] of Object.entries(oldProfile.content.prints)) {
+        const live = newProfile.content.prints[Number(printId)]!;
+        expect(live.gameplayId).toMatch(/^GC-\d{6}$/u);
+        const before = oldProfile.content.definitions[oldPrint.gameplayId]!;
+        const after = newProfile.content.definitions[live.gameplayId];
+        const owner = { gameplayId: live.gameplayId, definitionId: live.gameplayId + ".v1" };
+        expect(after).toEqual({
+          ...before,
+          ...owner,
+          ...(before.category === "trainer" && before.asPokemon
+            ? { asPokemon: { ...before.asPokemon, ...owner } }
+            : {}),
+        });
       }
       expect(newProfile.rules).toMatchObject({
         firstTurn: oldProfile.rules.firstTurn,

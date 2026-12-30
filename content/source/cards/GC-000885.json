@@ -1,0 +1,50 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000885",
+      "printId": 22842,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "053/086",
+      "slotText": { "E1055": "在不看对手手牌正面的前提下，选择其中1张，放于弃牌区。" }
+    },
+    {
+      "gameplayId": "GC-000885",
+      "printId": 22924,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "135/086",
+      "slotText": {
+        "E1055": "在不看对手手牌正面的前提下，选择其中1张，放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000885",
+        "definitionId": "GC-000885.v1",
+        "name": "酷豹",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1055",
+            "name": "拍落",
+            "cost": [7],
+            "damage": 50,
+            "a5Effect": [{ "kind": "behavior", "id": "std.blind-discard-hand" }]
+          }
+        ],
+        "evolvesFrom": "扒手猫"
+      }
+    }
+  ]
+}

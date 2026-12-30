@@ -1,0 +1,55 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001418",
+      "printId": 12778,
+      "setCode": "CSV2C",
+      "collectorNumber": "120/128",
+      "text": "选择自己的1张手牌，放回牌库下方。然后，从牌库上方抽取卡牌，直到自己的手牌变为5张为止。（如果自己的手牌仅有这1张卡牌的话，则无法使用这张卡牌。）|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001418",
+      "printId": 12805,
+      "setCode": "CSV2C",
+      "collectorNumber": "147/128",
+      "text": "选择自己的1张手牌，放回牌库下方。然后，从牌库上方抽取卡牌，直到自己的手牌变为5张为止。（如果自己的手牌仅有这1张卡牌的话，则无法使用这张卡牌。）|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001418",
+      "printId": 12816,
+      "setCode": "CSV2C",
+      "collectorNumber": "158/128",
+      "text": "选择自己的1张手牌，放回牌库下方。然后，从牌库上方抽取卡牌，直到自己的手牌变为5张为止。（如果自己的手牌仅有这1张卡牌的话，则无法使用这张卡牌。）|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001418",
+      "printId": 13626,
+      "setCode": "CSVH2C",
+      "collectorNumber": "051/058",
+      "text": "选择自己的1张手牌，放回牌库下方。然后，从牌库上方抽取卡牌，直到自己的手牌变为5张为止。（如果自己的手牌仅有这1张卡牌的话，则无法使用这张卡牌。）|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001418",
+      "printId": 18309,
+      "setCode": "CSVH4C",
+      "collectorNumber": "047/059",
+      "text": "选择自己的1张手牌，放回牌库下方。然后，从牌库上方抽取卡牌，直到自己的手牌变为5张为止。（如果自己的手牌仅有这1张卡牌的话，则无法使用这张卡牌。）|在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001418",
+        "definitionId": "GC-001418.v1",
+        "name": "凰檗",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [
+          { "kind": "behavior", "id": "w2.bottom-one" },
+          { "kind": "draw_cards", "count": { "untilHand": 5 } }
+        ]
+      }
+    }
+  ]
+}

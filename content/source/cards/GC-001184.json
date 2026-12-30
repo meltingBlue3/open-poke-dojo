@@ -1,0 +1,64 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001184",
+      "printId": 11283,
+      "setCode": "CBB1C",
+      "collectorNumber": "12 01/05"
+    },
+    {
+      "gameplayId": "GC-001184",
+      "printId": 11284,
+      "setCode": "CBB1C",
+      "collectorNumber": "12 02/05"
+    },
+    {
+      "gameplayId": "GC-001184",
+      "printId": 11285,
+      "setCode": "CBB1C",
+      "collectorNumber": "12 03/05"
+    },
+    {
+      "gameplayId": "GC-001184",
+      "printId": 11286,
+      "setCode": "CBB1C",
+      "collectorNumber": "12 04/05"
+    },
+    {
+      "gameplayId": "GC-001184",
+      "printId": 11287,
+      "setCode": "CBB1C",
+      "collectorNumber": "12 05/05"
+    },
+    {
+      "gameplayId": "GC-001184",
+      "printId": 12736,
+      "setCode": "CSV2C",
+      "collectorNumber": "078/128"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001184",
+        "definitionId": "GC-001184.v1",
+        "name": "岩狗狗",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1298", "name": "落石", "cost": [6], "damage": 10 },
+          { "id": "D1299", "name": "咬住", "cost": [6, 11, 11], "damage": 40 }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001299",
+      "printId": 15660,
+      "setCode": "CSV6C",
+      "collectorNumber": "073/128",
+      "slotText": { "E1506": "这个招式的伤害不计算抗性。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001299",
+        "definitionId": "GC-001299.v1",
+        "name": "拳拳蛸",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1506",
+            "name": "佯攻",
+            "cost": [6],
+            "damage": 20,
+            "ignore": { "resistance": true }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000756",
+      "printId": 11832,
+      "setCode": "CSV1C",
+      "collectorNumber": "005/127",
+      "slotText": { "E2445": "回复自己1只备战宝可梦「60」HP。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000756",
+        "definitionId": "GC-000756.v1",
+        "name": "热带龙",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2445",
+            "name": "现摘水果",
+            "cost": [1],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "std.heal-selected-pokemon",
+                "params": { "amount": 60, "benchOnly": true }
+              }
+            ]
+          },
+          { "id": "D0635", "name": "飞叶快刀", "cost": [1, 11], "damage": 50 }
+        ]
+      }
+    }
+  ]
+}

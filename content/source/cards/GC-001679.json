@@ -1,0 +1,38 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001679",
+      "printId": 20143,
+      "setCode": "CSV10C",
+      "collectorNumber": "192/222",
+      "text": "选择自己弃牌区中最多5张宝可梦，在给对手看过之后放回牌库并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "GC-001679",
+      "printId": 22019,
+      "setCode": "CSVH6C",
+      "collectorNumber": "033/054",
+      "text": "选择自己弃牌区中最多5张宝可梦，在给对手看过之后放回牌库并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "GC-001679",
+      "printId": 22392,
+      "setCode": "PROMOSVEVENT06",
+      "collectorNumber": "474/SV-P",
+      "text": "选择自己弃牌区中最多5张宝可梦，在给对手看过之后放回牌库并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001679",
+        "definitionId": "GC-001679.v1",
+        "name": "圣灰",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [{ "kind": "behavior", "id": "w2.ash" }]
+      }
+    }
+  ]
+}

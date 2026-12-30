@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000511",
+      "printId": 15604,
+      "setCode": "CSV6C",
+      "collectorNumber": "017/128",
+      "slotText": { "E0298": "从自己牌库上方抽取1张卡牌。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000511",
+        "definitionId": "GC-000511.v1",
+        "name": "鸭嘴火兽",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0298",
+            "name": "招来",
+            "cost": [2],
+            "damage": 0,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 1 }]
+          },
+          { "id": "D1595", "name": "吐火", "cost": [2, 11], "damage": 40 }
+        ]
+      }
+    }
+  ]
+}

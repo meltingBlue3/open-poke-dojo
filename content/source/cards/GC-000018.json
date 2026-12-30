@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000018",
+      "printId": 15981,
+      "setCode": "MISSION05",
+      "collectorNumber": "100/SV-P",
+      "slotText": { "E5360": "给这只宝可梦也造成20伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000018",
+        "definitionId": "GC-000018.v1",
+        "name": "火恐龙",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E5360",
+            "name": "高温冲撞",
+            "cost": [2, 2],
+            "damage": 70,
+            "recoil": { "user": 20 }
+          }
+        ],
+        "evolvesFrom": "小火龙"
+      }
+    }
+  ]
+}

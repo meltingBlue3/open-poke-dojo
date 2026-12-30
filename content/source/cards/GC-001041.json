@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001041",
+      "printId": 22839,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "050/086",
+      "slotText": { "E0877": "这个招式的伤害不计算抗性。" }
+    },
+    {
+      "gameplayId": "GC-001041",
+      "printId": 22921,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "132/086",
+      "slotText": {
+        "E0877": "这个招式的伤害不计算抗性。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001041",
+        "definitionId": "GC-001041.v1",
+        "name": "师父鼬",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1663", "name": "下盘踢", "cost": [6], "damage": 40 },
+          {
+            "id": "E0877",
+            "name": "冲天粉碎",
+            "cost": [6, 6],
+            "damage": 80,
+            "ignore": { "resistance": true }
+          }
+        ],
+        "evolvesFrom": "功夫鼬"
+      }
+    }
+  ]
+}

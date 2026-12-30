@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000169",
+      "printId": 11444,
+      "setCode": "151C",
+      "collectorNumber": "081/151",
+      "slotText": { "E2398": "给这只宝可梦也造成60伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000169",
+        "definitionId": "GC-000169.v1",
+        "name": "小磁怪",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0688", "name": "小型电击", "cost": [4], "damage": 10 },
+          { "id": "E2398", "name": "爆炸", "cost": [4, 11], "damage": 60, "recoil": { "user": 60 } }
+        ]
+      }
+    }
+  ]
+}

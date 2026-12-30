@@ -161,7 +161,7 @@ it.each([false, true])(
     );
   },
 );
-const basket = source("Y1288");
+const basket = source("GC-001436");
 it("Picnic Basket rejects full boards and heals both boards without negative damage", () => {
   const fighter = basic("recoil", {
     attacks: [{ id: "tap", name: "tap", cost: [], damage: 40, recoil: { user: 20 } }],
@@ -180,7 +180,7 @@ it("Picnic Basket rejects full boards and heals both boards without negative dam
     ],
   );
 });
-const catcher = source("Y1406");
+const catcher = source("GC-001520");
 it.each([false, true])("Prime Catcher switches opponent then available own bench (%s)", (self) => {
   const reserves = basic("reserve");
   testGame(
@@ -204,8 +204,8 @@ it.each([false, true])("Prime Catcher switches opponent then available own bench
 });
 it("Prime Catcher cannot play without an opposing bench", () =>
   testGame([O, catcher], [notPlayable(catcher)]));
-const normal = source("Y27"),
-  superior = source("Y1287");
+const normal = source("GC-001733"),
+  superior = source("GC-001435");
 it.each([1, 2])("Energy Retrieval takes one or two available basics (%s)", (n) => {
   const setup = pay(n);
   testGame(

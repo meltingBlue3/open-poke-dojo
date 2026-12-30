@@ -219,6 +219,7 @@ function silverPlan(v) {
   const silver = readSilver({ ...v, regs: v.regs ?? "G,H,I" });
   const selected = silverSelection(v);
   const cards = shards(sourcePath(v));
+  const authored = new Set(cards.map((s) => s.revisions[0]?.definition.gameplayId));
   const known = new Set(cards.flatMap((sh) => sh.prints.map((p) => p.printId)));
   const planned = new Map(),
     items = [],
@@ -238,8 +239,9 @@ function silverPlan(v) {
       skipped.push({ ...owner, reason: "provisional_identity" });
       continue;
     }
-    if (card.legacyId !== gameplayId) {
-      aliases.push({ ...owner, primary: card.legacyId });
+    const primary = authored.has(card.canonicalId) ? card.canonicalId : card.legacyId;
+    if (card.canonicalId !== gameplayId && primary !== gameplayId) {
+      aliases.push({ ...owner, primary });
       continue;
     }
     for (const p of card.prints) {

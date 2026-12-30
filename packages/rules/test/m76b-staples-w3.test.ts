@@ -50,19 +50,22 @@ const inspect = check((s, g) => {
     expect(JSON.stringify(v)).not.toContain("searchRef");
   }
 });
-it.each(["Y1568", "Y1689"])("%s draws the printed three, but not from an empty library", (gid) => {
-  const t = source(gid);
-  const e = drain("self");
-  testGame([dummy, t], [pass, pass, play(t), handSize(10)]);
-  testGame([dummy, t, e], [pass, pass, play(e), notPlayable(t)]);
-});
-it.each(["Y1357", "Y1528"])(
+it.each(["GC-001653", "GC-001723"])(
+  "%s draws the printed three, but not from an empty library",
+  (gid) => {
+    const t = source(gid);
+    const e = drain("self");
+    testGame([dummy, t], [pass, pass, play(t), handSize(10)]);
+    testGame([dummy, t, e], [pass, pass, play(e), notPlayable(t)]);
+  },
+);
+it.each(["GC-001487", "GC-001621"])(
   "%s cannot target an empty discard; requires at least one eligible public card",
   (gid) => {
     const t = source(gid);
     const target = {
-      ...source("Y1568"),
-      ...identity(gid === "Y1357" ? "妮莫" : "M76b supporter"),
+      ...source("GC-001653"),
+      ...identity(gid === "GC-001487" ? "妮莫" : "M76b supporter"),
     } as CardDefinition;
     testGame(
       [dummy, t, discardAny, target],
@@ -85,7 +88,7 @@ it.each(["Y1357", "Y1528"])(
     );
   },
 );
-it.each(["Y1538", "Y1404", "Y1564"])(
+it.each(["GC-001630", "GC-001518", "GC-001650"])(
   "%s can inspect and legally fail to find, without leaking the search",
   (gid) => {
     const t = source(gid);
@@ -104,16 +107,16 @@ it.each(["Y1538", "Y1404", "Y1564"])(
     );
   },
 );
-it.each(["Y1538", "Y1404", "Y1564"])(
+it.each(["GC-001630", "GC-001518", "GC-001650"])(
   "%s filters the exact card and publicly fetches the choice",
   (gid) => {
     const t = source(gid),
       eligible =
-        gid === "Y1538"
+        gid === "GC-001630"
           ? basic("M76b ex", { ruleTags: ["ex"] })
-          : gid === "Y1404"
+          : gid === "GC-001518"
             ? basic("M76b stage one", { basic: false, stage: "stage1", evolvesFrom: "M76b base" })
-            : source("Y646");
+            : source("GC-001839");
     testGame(
       [dummy, t, ...Array<CardDefinition>(13).fill(G), eligible],
       [
@@ -129,14 +132,14 @@ it.each(["Y1538", "Y1404", "Y1564"])(
   },
 );
 it("Iris pays exactly one additional hand card before drawing to six", () => {
-  const t = source("Y1617");
+  const t = source("GC-001689");
   testGame(
     [dummy, t, discardAny, G],
     [pass, pass, play(discardAny), handSelect(G), play(t), pick(), handSize(6)],
   );
 });
 it("Grusha counts energy on any friendly host, not the opponent; when already full no play", () => {
-  const t = source("Y1292");
+  const t = source("GC-001440");
   testGame(
     [dummy, t, discardAny, G],
     [pass, pass, play(discardAny), handSelect(G), play(t), handSize(7)],
@@ -144,7 +147,7 @@ it("Grusha counts energy on any friendly host, not the opponent; when already fu
   testGame([dummy, t, G], [pass, pass, attach(G), notPlayable(t)]);
 });
 it("Letter cannot fetch solely because a target is in the library", () => {
-  const t = source("Y1255");
+  const t = source("GC-001414");
   testGame([dummy, t, G], [notPlayable(t), pass, pass, notPlayable(t)]);
 });
 const useStadium = { act: { kind: "use_stadium" } } as const;
@@ -152,7 +155,7 @@ const playStadium = (c: CardDefinition): ScenarioStep => ({
   handAct: (hand, g) => ({ kind: "stadium", card: hand(cardIndex(g, c)) }),
 });
 it("Town Store offers a private search to either player, limited per player turn", () => {
-  const t = source("Y1355");
+  const t = source("GC-001485");
   testGame(
     [dummy, t],
     [
@@ -220,7 +223,7 @@ it("a private hand-to-top move rotates the hand ref and leaves only internal I11
   }
 });
 it("Surfer switches even if already holding five; fills otherwise without a bench", () => {
-  const t = source("Y1485"),
+  const t = source("GC-001585"),
     m = basic("M76b bench");
   testGame(
     [dummy, t, m],
@@ -245,7 +248,7 @@ it.each([
   [false, false],
   [true, true],
 ] as const)("Briar exact two opponent prizes: tera=%s expired=%s", (tera, expired) => {
-  const t = source("Y1542"),
+  const t = source("GC-001635"),
     victim = basic("Briar double-prize victim", { hp: 10, ruleTags: ["ex"], prizes: 2 }),
     striker = basic("Briar attacker", { ruleTags: tera ? ["tera", "ex"] : [] }),
     foe = basic("Briar target", { hp: 10 });
@@ -278,7 +281,7 @@ it.each([
   [1, 50, false],
   [0, 0, false],
 ] as const)("Lucky Helmet: host %s, damage %s, triggers %s", (slot, damage, trigger) => {
-  const t = source("Y1416"),
+  const t = source("GC-001529"),
     bench = basic("Lucky Helmet bench"),
     rival = basic("Lucky Helmet opponent", {
       attacks: [
@@ -307,7 +310,7 @@ it.each([
 });
 
 it("Mimosa returns at least one available Pokemon before the printed draw", () => {
-  const t = source("Y1216"),
+  const t = source("GC-001395"),
     m = basic("Mimosa discarded target");
   testGame(
     [dummy, t, discardAny, m],
@@ -326,7 +329,7 @@ it("Mimosa returns at least one available Pokemon before the printed draw", () =
   testGame([dummy, t], [pass, pass, play(t), handSize(10)]);
 });
 it("Parasol Lady resets the hand and draws eight on the second player's first turn only", () => {
-  const t = source("Y1325");
+  const t = source("GC-001467");
   testGame([dummy, t], [pass, pass, play(t), handSize(4)], { tape: [order(52)] });
   testGame([dummy], [pass, play(t), check((s) => expect(s.players.B.hand).toHaveLength(8))], {
     B: [dummy, t],
@@ -334,9 +337,9 @@ it("Parasol Lady resets the hand and draws eight on the second player's first tu
   });
 });
 it("Letter opens an exact basic-energy search only after a knockout on the opposing turn", () => {
-  const t = source("Y1255"),
+  const t = source("GC-001414"),
     v = basic("Letter victim", { hp: 10 }),
-    energy = source("Y457");
+    energy = source("GC-001784");
   testGame(
     [v, dummy, t, ...Array<CardDefinition>(13).fill(G), energy],
     [
@@ -355,7 +358,7 @@ it("Letter opens an exact basic-energy search only after a knockout on the oppos
 
 it("all 23 W3 primary prints pass schema and match independent source identity/text projection", () => {
   const gids =
-    "Y1208 Y1215 Y1216 Y1255 Y1257 Y1261 Y1292 Y1296 Y1325 Y1326 Y1355 Y1357 Y1404 Y1416 Y1485 Y1528 Y1538 Y1542 Y1564 Y1568 Y1617 Y1680 Y1689".split(
+    "GC-001387 GC-001394 GC-001395 GC-001414 GC-001416 GC-001420 GC-001440 GC-001444 GC-001467 GC-001468 GC-001485 GC-001487 GC-001518 GC-001529 GC-001585 GC-001621 GC-001630 GC-001635 GC-001650 GC-001653 GC-001689 GC-001717 GC-001723".split(
       " ",
     );
   const schema = packageBodySchema.pick({ prints: true, revisions: true });
@@ -370,7 +373,7 @@ it("all 23 W3 primary prints pass schema and match independent source identity/t
     expect(print.gameplayId).toBe(gid);
     expect(def.definitionId).toBe(gid + ".v1");
     expect(def.ruleTags?.includes("ace_spec") ?? false).toBe(
-      ["Y1404", "Y1528", "Y1564"].includes(gid),
+      ["GC-001518", "GC-001621", "GC-001650"].includes(gid),
     );
     return { def, print };
   });
@@ -393,6 +396,6 @@ it("all 23 W3 primary prints pass schema and match independent source identity/t
       p.text,
     ]);
   expect(createHash("sha256").update(JSON.stringify(proj)).digest("hex")).toBe(
-    "74a9ca74a1e36eee26df002f7966c7ea802dc334df90b496e5b64a776666c2b8",
+    "78a991e3313e3c76579d88bc88583942a63cd2fa3ffac507c7d90375c9bf941d",
   );
 });

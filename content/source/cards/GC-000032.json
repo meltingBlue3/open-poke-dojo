@@ -1,0 +1,74 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000032",
+      "printId": 19952,
+      "setCode": "CSV10C",
+      "collectorNumber": "001/222",
+      "slotText": {
+        "E0561": "在上一个对手的回合，如果自己的「阿响的宝可梦」受到招式的伤害而【昏厥】的话，则追加造成100伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000032",
+      "printId": 21984,
+      "setCode": "CSVH6C",
+      "collectorNumber": "001/054",
+      "slotText": {
+        "E0561": "在上一个对手的回合，如果自己的「阿响的宝可梦」受到招式的伤害而【昏厥】的话，则追加造成100伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000032",
+        "definitionId": "GC-000032.v1",
+        "name": "阿响的凯罗斯",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "D0889",
+            "name": "夹住",
+            "cost": [1],
+            "damage": 20
+          },
+          {
+            "id": "E0561",
+            "name": "一力反攻",
+            "cost": [11, 11, 11],
+            "damage": 70,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "lost_on_last_opponent_turn",
+                "byAttackDamage": true,
+                "predicate": {
+                  "kind": "namePrefix",
+                  "value": "阿响的"
+                }
+              },
+              "then": {
+                "kind": "const",
+                "value": 100
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

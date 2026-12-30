@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000975",
+      "printId": 16262,
+      "setCode": "CSV7C",
+      "collectorNumber": "096/204",
+      "slotText": { "E0033": "抛掷1次硬币如果为反面，则这个招式失败。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000975",
+        "definitionId": "GC-000975.v1",
+        "name": "单卵细胞球",
+        "category": "pokemon",
+        "hp": 40,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E0033", "name": "偷袭", "cost": [11], "damage": 30, "coin": "fail_on_tails" }
+        ]
+      }
+    }
+  ]
+}

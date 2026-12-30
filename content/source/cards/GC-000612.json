@@ -1,0 +1,82 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000612",
+      "printId": 14071,
+      "setCode": "PROMOSV04",
+      "collectorNumber": "029/SV-P",
+      "slotText": {
+        "E0437": "追加造成对手场上拥有特性的宝可梦数量×50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000612",
+      "printId": 14320,
+      "setCode": "CSV4C",
+      "collectorNumber": "081/129",
+      "slotText": {
+        "E0437": "追加造成对手场上拥有特性的宝可梦数量×50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000612",
+      "printId": 16038,
+      "setCode": "CSVL2C",
+      "collectorNumber": "045/052",
+      "slotText": {
+        "E0437": "追加造成对手场上拥有特性的宝可梦数量×50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000612",
+      "printId": 16078,
+      "setCode": "CSVL2C",
+      "collectorNumber": "085/052",
+      "slotText": {
+        "E0437": "追加造成对手场上拥有特性的宝可梦数量×50伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000612",
+        "definitionId": "GC-000612.v1",
+        "name": "巨钳螳螂",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 8,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 1,
+          "amount": 30
+        },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0437",
+            "name": "惩罚巨钳",
+            "cost": [8],
+            "damage": 10,
+            "script": "std.rival-ability-count-50"
+          },
+          {
+            "id": "D1494",
+            "name": "居合劈",
+            "cost": [8, 8],
+            "damage": 70
+          }
+        ],
+        "evolvesFrom": "飞天螳螂"
+      }
+    }
+  ]
+}

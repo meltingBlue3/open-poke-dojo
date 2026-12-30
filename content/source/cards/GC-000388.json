@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000388",
+      "printId": 14729,
+      "setCode": "CSV5C",
+      "collectorNumber": "072/129",
+      "slotText": { "E2211": "令对手的战斗宝可梦陷入【中毒】状态。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000388",
+        "definitionId": "GC-000388.v1",
+        "name": "晶光芽",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2211",
+            "name": "毒性碎片",
+            "cost": [6, 6],
+            "damage": 20,
+            "a5Effect": [{ "kind": "condition", "side": "opponent", "spec": { "kind": "poison" } }]
+          }
+        ]
+      }
+    }
+  ]
+}

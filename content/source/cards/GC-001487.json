@@ -1,0 +1,36 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001487",
+      "printId": 15099,
+      "setCode": "CSVH3C",
+      "collectorNumber": "043/064",
+      "text": "选择自己弃牌区中最多2张「妮莫」，在给对手看过之后，加入手牌。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "GC-001487",
+      "printId": 15704,
+      "setCode": "CSV6C",
+      "collectorNumber": "117/128",
+      "text": "选择自己弃牌区中最多2张「妮莫」，在给对手看过之后，加入手牌。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001487",
+        "definitionId": "GC-001487.v1",
+        "name": "妮莫的背包",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "behavior",
+            "id": "w3.nemona"
+          }
+        ]
+      }
+    }
+  ]
+}

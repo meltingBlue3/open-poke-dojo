@@ -17,26 +17,26 @@ const historicalOnly = [
   {
     printId: 9403,
     subjectId: 21732,
-    gameplayId: "Y151",
+    gameplayId: "GC-001605",
     number: "128/153",
     mark: "F",
-    definitionId: "T0297.1",
+    definitionId: "GC-001605.v1",
   },
   {
     printId: 9410,
     subjectId: 11943,
-    gameplayId: "Y933",
+    gameplayId: "GC-001875",
     number: "135/153",
     mark: "F",
-    definitionId: "T0510",
+    definitionId: "GC-001875.v1",
   },
   {
     printId: 9416,
     subjectId: 21843,
-    gameplayId: "Y219",
+    gameplayId: "GC-001731",
     number: "141/153",
     mark: "E",
-    definitionId: "T0002.2",
+    definitionId: "GC-001731.v1",
   },
 ] as const;
 

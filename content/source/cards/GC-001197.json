@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001197",
+      "printId": 17547,
+      "setCode": "CSV8C",
+      "collectorNumber": "170/207",
+      "slotText": { "E2429": "给这只宝可梦也造成10伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001197",
+        "definitionId": "GC-001197.v1",
+        "name": "童偶熊",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 11,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E2429", "name": "猛撞", "cost": [11], "damage": 30, "recoil": { "user": 10 } }
+        ]
+      }
+    }
+  ]
+}

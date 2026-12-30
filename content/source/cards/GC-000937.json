@@ -1,0 +1,50 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000937",
+      "printId": 14673,
+      "setCode": "CSV5C",
+      "collectorNumber": "016/129",
+      "slotText": { "E0389": "抛掷1次硬币如果为反面，则这个招式失败。" }
+    },
+    {
+      "gameplayId": "GC-000937",
+      "printId": 16969,
+      "setCode": "PROMOSVEVENT01",
+      "collectorNumber": "131/SV-P",
+      "slotText": {
+        "E0389": "抛掷1次硬币如果为反面，则这个招式失败。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000937",
+        "definitionId": "GC-000937.v1",
+        "name": "火红不倒翁",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0167", "name": "头锤", "cost": [11, 11], "damage": 20 },
+          {
+            "id": "E0389",
+            "name": "偷袭",
+            "cost": [2, 11, 11],
+            "damage": 70,
+            "coin": "fail_on_tails"
+          }
+        ]
+      }
+    }
+  ]
+}

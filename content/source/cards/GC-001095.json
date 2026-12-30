@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001095",
+      "printId": 16786,
+      "setCode": "CSVSC",
+      "collectorNumber": "015/066"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001095",
+        "definitionId": "GC-001095.v1",
+        "name": "呱呱泡蛙",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0089", "name": "泼水", "cost": [3, 11], "damage": 20 }]
+      }
+    }
+  ]
+}

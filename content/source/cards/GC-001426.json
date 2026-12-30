@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001426",
+      "printId": 13067,
+      "setCode": "MISSION01",
+      "collectorNumber": "014/SV-P",
+      "text": "这张卡牌，可以作为HP为60的【无】属性的【基础】宝可梦，放于场上。这张卡牌，不会陷入特殊状态，也无法撤退。\n如果在自己的回合的话，则可将处于场上的这张卡牌放于弃牌区。|在自己的回合可以使用任意张物品卡。",
+      "slotText": { "F0947": "这只宝可梦所受到的招式的伤害「-30」。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001426",
+        "definitionId": "GC-001426.v1",
+        "name": "古老的甲壳化石",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [],
+        "asPokemon": {
+          "gameplayId": "GC-001426",
+          "definitionId": "GC-001426.v1",
+          "name": "古老的甲壳化石",
+          "category": "pokemon",
+          "basic": true,
+          "stage": "basic",
+          "hp": 60,
+          "attribute": 11,
+          "retreat": 0,
+          "cannotRetreat": true,
+          "immuneConditions": true,
+          "weakness": null,
+          "resistance": null,
+          "attacks": [],
+          "prizes": 1,
+          "abilities": [
+            {
+              "id": "F0947",
+              "name": "甲壳铠甲",
+              "staticModifiers": [{ "kind": "damage_in", "scope": "self", "delta": -30 }]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

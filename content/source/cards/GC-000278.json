@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000278",
+      "printId": 15662,
+      "setCode": "CSV6C",
+      "collectorNumber": "075/128",
+      "slotText": { "E1869": "抛掷1次硬币如果为正面，则追加造成20伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000278",
+        "definitionId": "GC-000278.v1",
+        "name": "盐石宝",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1298", "name": "落石", "cost": [6], "damage": 10 },
+          {
+            "id": "E1869",
+            "name": "尖石攻击",
+            "cost": [6, 6],
+            "damage": 20,
+            "coin": { "count": 1, "per": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000940",
+      "printId": 14674,
+      "setCode": "CSV5C",
+      "collectorNumber": "017/129",
+      "slotText": { "E0463": "如果这只宝可梦身上放置有伤害指示物的话，则追加造成60伤害。" }
+    },
+    {
+      "gameplayId": "GC-000940",
+      "printId": 16970,
+      "setCode": "PROMOSVEVENT01",
+      "collectorNumber": "132/SV-P",
+      "slotText": {
+        "E0463": "如果这只宝可梦身上放置有伤害指示物的话，则追加造成60伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000940",
+        "definitionId": "GC-000940.v1",
+        "name": "达摩狒狒",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 2,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0463",
+            "name": "暴怒之拳",
+            "cost": [2, 11, 11],
+            "damage": 60,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "gte",
+                "expr": { "kind": "damage_counters", "scope": "self" },
+                "min": 1
+              },
+              "then": { "kind": "const", "value": 60 }
+            }
+          },
+          { "id": "D1551", "name": "高温爆破", "cost": [2, 11, 11, 11], "damage": 140 }
+        ],
+        "evolvesFrom": "火红不倒翁"
+      }
+    }
+  ]
+}

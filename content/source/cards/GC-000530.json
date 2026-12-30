@@ -1,0 +1,95 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000530",
+      "printId": 11499,
+      "setCode": "151C",
+      "collectorNumber": "136/151",
+      "slotText": {
+        "E0349": "抛掷1次硬币如果为正面，则选择对手战斗宝可梦身上附着的1个能量，放于弃牌区。",
+        "E0305": "如果对手的战斗宝可梦是「宝可梦【ex】・V」的话，则追加造成90伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000530",
+      "printId": 19359,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "022/208",
+      "slotText": {
+        "E0349": "抛掷1次硬币如果为正面，则选择对手战斗宝可梦身上附着的1个能量，放于弃牌区。",
+        "E0305": "如果对手的战斗宝可梦是「宝可梦【ex】・V」的话，则追加造成90伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000530",
+      "printId": 21268,
+      "setCode": "CSV9.5C_Coin",
+      "collectorNumber": "022/208",
+      "slotText": {
+        "E0349": "抛掷1次硬币如果为正面，则选择对手战斗宝可梦身上附着的1个能量，放于弃牌区。",
+        "E0305": "如果对手的战斗宝可梦是「宝可梦【ex】・V」的话，则追加造成90伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000530",
+        "definitionId": "GC-000530.v1",
+        "name": "火伊布",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0349",
+            "name": "破坏之火",
+            "cost": [2],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  { "kind": "discard_attached_energy", "target": "opponent_active", "count": 1 }
+                ],
+                "tails": []
+              }
+            ]
+          },
+          {
+            "id": "E0305",
+            "name": "斗志猛火",
+            "cost": [2, 11, 11],
+            "damage": 90,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "opponent_active_matches",
+                "predicate": {
+                  "kind": "any",
+                  "predicates": [
+                    { "kind": "hasTrait", "value": "ex" },
+                    { "kind": "hasTrait", "value": "V" },
+                    { "kind": "hasTrait", "value": "VSTAR" },
+                    { "kind": "hasTrait", "value": "VMAX" },
+                    { "kind": "hasTrait", "value": "V-UNION" }
+                  ]
+                }
+              },
+              "then": { "kind": "const", "value": 90 }
+            }
+          }
+        ],
+        "evolvesFrom": "伊布"
+      }
+    }
+  ]
+}

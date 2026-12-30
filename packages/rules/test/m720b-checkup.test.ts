@@ -8,8 +8,8 @@ import { expect, test } from "vitest";
 import { basic, duel, identity, slot } from "./duel.js";
 import { source } from "./m71-fixture.js";
 
-const forest = source("Y1426"),
-  pech = source("P1025");
+const forest = source("GC-001538"),
+  pech = source("GC-000476");
 const pass = { kind: "pass" } as const;
 const hit = { kind: "attack", attack: "E0692" } as const;
 const retreat = { kind: "retreat" as const, bench: 0, discard: [] };

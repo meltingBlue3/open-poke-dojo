@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000938",
+      "printId": 22180,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "010/049",
+      "slotText": { "E2338": "给这只宝可梦也造成20伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000938",
+        "definitionId": "GC-000938.v1",
+        "name": "火红不倒翁",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D2027", "name": "怪力", "cost": [2], "damage": 10 },
+          {
+            "id": "E2338",
+            "name": "火焰冲撞",
+            "cost": [2, 2],
+            "damage": 50,
+            "recoil": { "user": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

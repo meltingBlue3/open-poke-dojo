@@ -1,0 +1,45 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001720",
+      "printId": 22870,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "081/086",
+      "slotText": { "T0405": "只要这只宝可梦在备战区，就不会受到对手宝可梦的招式的伤害。" },
+      "text": "这张卡牌可以作为HP为60的【无】属性的【基础】宝可梦放于场上。这张卡牌不会陷入特殊状态，也无法撤退。\n如果在自己的回合的话，则可以将在场上的这张卡牌放于弃牌区。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001720",
+        "definitionId": "GC-001720.v1",
+        "name": "古老的羽毛化石",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [],
+        "asPokemon": {
+          "gameplayId": "GC-001720",
+          "definitionId": "GC-001720.v1",
+          "name": "古老的羽毛化石",
+          "category": "pokemon",
+          "basic": true,
+          "stage": "basic",
+          "hp": 60,
+          "attribute": 11,
+          "retreat": 0,
+          "cannotRetreat": true,
+          "immuneConditions": true,
+          "weakness": null,
+          "resistance": null,
+          "attacks": [],
+          "prizes": 1,
+          "abilities": [
+            { "id": "T0405", "name": "羽毛守护", "script": "std.protect-self-on-bench" }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -20,16 +20,17 @@ const definitions = new Map(
 const definition = (gid: string) => definitions.get(bindings.get(gid)!)!;
 
 test.each(migrations)(
-  "$legacy retires without losing a single Standard print",
-  ({ legacy, current, ids }) => {
-    expect(input.reviewedDefinitions).not.toContain(legacy + ".v1");
-    expect(definitions.has(legacy + ".v1")).toBe(false);
-    expect(bindings.has(legacy)).toBe(false);
+  "$current keeps the former Bronze subcohort without a second live identity",
+  ({ current, ids }) => {
+    expect(input.reviewedDefinitions.filter((d) => d === current + ".v1")).toHaveLength(1);
+    expect(body.revisions.filter((r) => r.definition.gameplayId === current)).toHaveLength(1);
     expect(definition(current)).toMatchObject({
       gameplayId: current,
       definitionId: current + ".v1",
     });
-    expect(body.prints.filter((p) => p.gameplayId === legacy)).toEqual([]);
+    expect(body.prints.filter((p) => ids.includes(p.printId)).map((p) => p.gameplayId)).toEqual(
+      ids.map(() => current),
+    );
     for (const id of ids) {
       expect(body.prints.filter((p) => p.printId === id).map((p) => p.gameplayId)).toEqual([
         current,
@@ -40,20 +41,20 @@ test.each(migrations)(
 );
 
 test("the six corrected print faces use the image-reviewed damage, rule tag, ability and retreat", () => {
-  expect(definition("P0906")).toMatchObject({
+  expect(definition("GC-000193")).toMatchObject({
     hp: 70,
     attacks: [
       { id: "D0070", name: "抓", damage: 10 },
       { name: "树叶", damage: 20 },
     ],
   });
-  expect(definition("P0906.11208")).toMatchObject({
+  expect(definition("GC-000195")).toMatchObject({
     hp: 60,
     attacks: [{ name: "日光收集" }, { id: "D0630", name: "种子炸弹", damage: 10 }],
   });
-  expect(definition("P1008.16319").ruleTags).toEqual(["future"]);
-  expect(definition("P854.12724")).toMatchObject({ retreat: 1 });
-  expect(definition("P0966")).toMatchObject({ abilities: [{ id: "F0158", name: "轰鸣引擎" }] });
+  expect(definition("GC-000456").ruleTags).toEqual(["future"]);
+  expect(definition("GC-001302")).toMatchObject({ retreat: 1 });
+  expect(definition("GC-000379")).toMatchObject({ abilities: [{ id: "F0158", name: "轰鸣引擎" }] });
   for (const id of [13917, 13920]) {
     const print = body.prints.find((p) => p.printId === id)!;
     expect(Object.keys(print.slotText!).sort()).toEqual(["E0232", "F0158"]);
@@ -128,23 +129,23 @@ test("M7.22b adds exactly the reviewed Silver representatives and preserves the 
   expect(digest(previous)).toBe("4e75bbb992af8ef579869647dccb03c9821385d82bbff378681c4468d61de52d");
   // From the ordered Silver rows, using the reviewed definition's slot IDs.
   expect(faceDigest(added)).toBe(
-    "716ac3d0ed0a271494fdaefed6cdf325b89c4a278c20a4daa4dcf0fa85faa838",
+    "8231fa8ec0c1350a31a98b3e350719770a25f68f7bcb1144b484cdbbc248348f",
   );
   expect(faceDigest(new Set(migrations.flatMap((m) => m.ids)))).toBe(
-    "8b1e3c74e7e4bc0d9dbc6581403049ef1841f0295b2d28bf09ed1a78803dd4e1",
+    "8c72e26f670082f3a59b7ea5ba5d4c07d557801af8d97c32ab96e266dcba9740",
   );
 });
 
 test("six more Professor's Research prints retain the raw prefix, while Eevee ex is already registered", () => {
-  const lab = body.prints.filter((p) => p.gameplayId === "Y485");
+  const lab = body.prints.filter((p) => p.gameplayId === "GC-001796");
   const newer = lab.filter((p) => added.has(p.printId));
   expect(lab).toHaveLength(31);
   expect(newer.map((p) => p.printId)).toEqual([11949, 11975, 11976, 18063, 18064, 18065]);
   expect(newer.every((p) => p.text?.startsWith("\u200c"))).toBe(true);
-  expect(bindings.get("Y485")).toBe("T0001");
+  expect(bindings.get("GC-001796")).toBe("GC-001796.v1");
   expect(added.has(22341)).toBe(false);
   expect(body.prints.filter((p) => p.printId === 22341).map((p) => p.gameplayId)).toEqual([
-    "Y1562",
+    "GC-001648",
   ]);
   expect(playable.has(22341)).toBe(true);
 });

@@ -1,0 +1,179 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001549",
+      "printId": 20670,
+      "setCode": "CSVM2aC",
+      "collectorNumber": "001/031",
+      "slotText": {
+        "E0094": "追加造成双方战斗宝可梦身上附着的能量数量×30伤害。",
+        "F0040": "在自己的回合可以使用1次。选择自己手牌中的1张「基本【草】能量」，附着于这只宝可梦身上。然后，从自己牌库上方抽取1张卡牌。"
+      }
+    },
+    {
+      "gameplayId": "GC-001549",
+      "printId": 19201,
+      "setCode": "CSVNC",
+      "collectorNumber": "011/040",
+      "slotText": {
+        "E0094": "追加造成双方战斗宝可梦身上附着的能量数量×30伤害。",
+        "F0040": "在自己的回合可以使用1次。选择自己手牌中的1张「基本【草】能量」，附着于这只宝可梦身上。然后，从自己牌库上方抽取1张卡牌。"
+      }
+    },
+    {
+      "gameplayId": "GC-001549",
+      "printId": 19233,
+      "setCode": "CSVNC",
+      "collectorNumber": "043/040",
+      "slotText": {
+        "E0094": "追加造成双方战斗宝可梦身上附着的能量数量×30伤害。",
+        "F0040": "在自己的回合可以使用1次。选择自己手牌中的1张「基本【草】能量」，附着于这只宝可梦身上。然后，从自己牌库上方抽取1张卡牌。"
+      }
+    },
+    {
+      "gameplayId": "GC-001549",
+      "printId": 17405,
+      "setCode": "CSV8C",
+      "collectorNumber": "028/207",
+      "slotText": {
+        "E0094": "追加造成双方战斗宝可梦身上附着的能量数量×30伤害。",
+        "F0040": "在自己的回合可以使用1次。选择自己手牌中的1张「基本【草】能量」，附着于这只宝可梦身上。然后，从自己牌库上方抽取1张卡牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001549",
+      "printId": 17591,
+      "setCode": "CSV8C",
+      "collectorNumber": "214/207",
+      "slotText": {
+        "E0094": "追加造成双方战斗宝可梦身上附着的能量数量×30伤害。",
+        "F0040": "在自己的回合可以使用1次。选择自己手牌中的1张「基本【草】能量」，附着于这只宝可梦身上。然后，从自己牌库上方抽取1张卡牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001549",
+      "printId": 17619,
+      "setCode": "CSV8C",
+      "collectorNumber": "242/207",
+      "slotText": {
+        "E0094": "追加造成双方战斗宝可梦身上附着的能量数量×30伤害。",
+        "F0040": "在自己的回合可以使用1次。选择自己手牌中的1张「基本【草】能量」，附着于这只宝可梦身上。然后，从自己牌库上方抽取1张卡牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001549",
+      "printId": 17633,
+      "setCode": "CSV8C",
+      "collectorNumber": "256/207",
+      "slotText": {
+        "E0094": "追加造成双方战斗宝可梦身上附着的能量数量×30伤害。",
+        "F0040": "在自己的回合可以使用1次。选择自己手牌中的1张「基本【草】能量」，附着于这只宝可梦身上。然后，从自己牌库上方抽取1张卡牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001549",
+      "printId": 19358,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "021/208",
+      "slotText": {
+        "E0094": "追加造成双方战斗宝可梦身上附着的能量数量×30伤害。",
+        "F0040": "在自己的回合可以使用1次。选择自己手牌中的1张「基本【草】能量」，附着于这只宝可梦身上。然后，从自己牌库上方抽取1张卡牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001549",
+      "printId": 19559,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "222/208",
+      "slotText": {
+        "E0094": "追加造成双方战斗宝可梦身上附着的能量数量×30伤害。",
+        "F0040": "在自己的回合可以使用1次。选择自己手牌中的1张「基本【草】能量」，附着于这只宝可梦身上。然后，从自己牌库上方抽取1张卡牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001549",
+      "printId": 19593,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "256/208",
+      "slotText": {
+        "E0094": "追加造成双方战斗宝可梦身上附着的能量数量×30伤害。",
+        "F0040": "在自己的回合可以使用1次。选择自己手牌中的1张「基本【草】能量」，附着于这只宝可梦身上。然后，从自己牌库上方抽取1张卡牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001549",
+        "definitionId": "GC-001549.v1",
+        "name": "厄诡椪 碧草面具ex",
+        "ruleTags": ["ex", "tera"],
+        "category": "pokemon",
+        "prizes": 2,
+        "basic": true,
+        "stage": "basic",
+        "hp": 210,
+        "attribute": 1,
+        "retreat": 1,
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "abilities": [
+          {
+            "id": "F0040",
+            "name": "碧草之舞",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "attach_effect_energy",
+                  "zone": "hand",
+                  "max": 1,
+                  "attribute": 1,
+                  "target": "source"
+                },
+                {
+                  "kind": "dependent",
+                  "step": 0,
+                  "nodes": [
+                    {
+                      "kind": "draw_cards",
+                      "side": "self",
+                      "count": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0094",
+            "name": "万叶阵雨",
+            "cost": [1, 1, 1],
+            "damage": 30,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 30,
+              "expr": {
+                "kind": "attached_energy_units",
+                "scope": "both_active"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

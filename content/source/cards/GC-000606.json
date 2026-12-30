@@ -1,0 +1,67 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000606",
+      "printId": 16327,
+      "setCode": "CSV7C",
+      "collectorNumber": "161/204",
+      "slotText": {
+        "E0299": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害和效果影响。"
+      }
+    },
+    {
+      "gameplayId": "GC-000606",
+      "printId": 19480,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "143/208",
+      "slotText": {
+        "E0299": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害和效果影响。"
+      }
+    },
+    {
+      "gameplayId": "GC-000606",
+      "printId": 22150,
+      "setCode": "CSVH6aC",
+      "collectorNumber": "003/023",
+      "slotText": {
+        "E0299": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害和效果影响。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000606",
+        "definitionId": "GC-000606.v1",
+        "name": "土龙弟弟",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 11,
+        "retreat": 0,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0246", "name": "啃咬", "cost": [11], "damage": 10 },
+          {
+            "id": "E0299",
+            "name": "挖洞",
+            "cost": [11, 11],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [{ "kind": "behavior", "id": "std.protect-next-attack-turn" }],
+                "tails": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

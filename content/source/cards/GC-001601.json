@@ -1,0 +1,72 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001601",
+      "printId": 18604,
+      "setCode": "CSV9C",
+      "collectorNumber": "034/208",
+      "slotText": {
+        "E3842": "追加造成自己弃牌区中能量张数×20伤害。",
+        "E4132": "将这只宝可梦身上附着的能量，全部放于弃牌区。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001601",
+      "printId": 19561,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "224/208",
+      "slotText": {
+        "E3842": "追加造成自己弃牌区中能量张数×20伤害。",
+        "E4132": "将这只宝可梦身上附着的能量，全部放于弃牌区。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001601",
+        "definitionId": "GC-001601.v1",
+        "name": "苍炎刃鬼ex",
+        "category": "pokemon",
+        "hp": 270,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": ["ex", "tera"],
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E3842",
+            "name": "深渊炽火",
+            "cost": [2],
+            "damage": 30,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 20,
+              "expr": {
+                "kind": "zone_cards",
+                "side": "self",
+                "zone": "discard",
+                "predicate": { "kind": "category", "value": "energy" }
+              }
+            }
+          },
+          {
+            "id": "E4132",
+            "name": "紫水晶之怒",
+            "cost": [2, 5, 8],
+            "damage": 280,
+            "a5Effect": [{ "kind": "discard_attached_energy", "target": "active", "count": "all" }]
+          }
+        ],
+        "evolvesFrom": "炭小侍"
+      }
+    }
+  ]
+}

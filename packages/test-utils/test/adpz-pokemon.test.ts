@@ -30,7 +30,7 @@ import {
 const [zac, adp, maw, helm] = [4491, 3442, 3438, 1458] as const;
 function setup(...args: Parameters<typeof config>) {
   const c = config(...args);
-  for (const id of ["Y546.4491", "Y422", "Y421", "P781"]) {
+  for (const id of ["GC-001809", "GC-001779", "GC-001778", "GC-001226"]) {
     const record = JSON.parse(
       readFileSync(
         new URL("../../../content/source/cards/" + id + ".json", import.meta.url),

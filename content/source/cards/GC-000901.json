@@ -1,0 +1,50 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000901",
+      "printId": 15633,
+      "setCode": "CSV6C",
+      "collectorNumber": "046/128",
+      "slotText": { "E1210": "给这只宝可梦也造成20伤害。" }
+    },
+    {
+      "gameplayId": "GC-000901",
+      "printId": 16095,
+      "setCode": "CSVL2C",
+      "collectorNumber": "102/052",
+      "slotText": {
+        "E1210": "给这只宝可梦也造成20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000901",
+        "definitionId": "GC-000901.v1",
+        "name": "斑斑马",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1605", "name": "后踢", "cost": [4], "damage": 10 },
+          {
+            "id": "E1210",
+            "name": "疯狂伏特",
+            "cost": [4, 11, 11],
+            "damage": 50,
+            "recoil": { "user": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

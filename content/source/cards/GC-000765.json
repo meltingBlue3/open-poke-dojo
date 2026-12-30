@@ -1,0 +1,123 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000765",
+      "printId": 20008,
+      "setCode": "CSV10C",
+      "collectorNumber": "057/222",
+      "slotText": { "E0088": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-10」。" }
+    },
+    {
+      "gameplayId": "GC-000765",
+      "printId": 22355,
+      "setCode": "MISSION11",
+      "collectorNumber": "437/SV-P",
+      "slotText": {
+        "E0088": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-10」。"
+      }
+    },
+    {
+      "gameplayId": "GC-000765",
+      "printId": 23215,
+      "setCode": "CBB7C",
+      "collectorNumber": "14 01/07",
+      "slotText": {
+        "E0088": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-10」。"
+      }
+    },
+    {
+      "gameplayId": "GC-000765",
+      "printId": 23216,
+      "setCode": "CBB7C",
+      "collectorNumber": "14 02/07",
+      "slotText": {
+        "E0088": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-10」。"
+      }
+    },
+    {
+      "gameplayId": "GC-000765",
+      "printId": 23217,
+      "setCode": "CBB7C",
+      "collectorNumber": "14 03/07",
+      "slotText": {
+        "E0088": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-10」。"
+      }
+    },
+    {
+      "gameplayId": "GC-000765",
+      "printId": 23218,
+      "setCode": "CBB7C",
+      "collectorNumber": "14 04/07",
+      "slotText": {
+        "E0088": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-10」。"
+      }
+    },
+    {
+      "gameplayId": "GC-000765",
+      "printId": 23219,
+      "setCode": "CBB7C",
+      "collectorNumber": "14 05/07",
+      "slotText": {
+        "E0088": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-10」。"
+      }
+    },
+    {
+      "gameplayId": "GC-000765",
+      "printId": 23220,
+      "setCode": "CBB7C",
+      "collectorNumber": "14 06/07",
+      "slotText": {
+        "E0088": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-10」。"
+      }
+    },
+    {
+      "gameplayId": "GC-000765",
+      "printId": 23221,
+      "setCode": "CBB7C",
+      "collectorNumber": "14 07/07",
+      "slotText": {
+        "E0088": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-10」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000765",
+        "definitionId": "GC-000765.v1",
+        "name": "珍珠贝",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 3,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0088",
+            "name": "贝壳压制",
+            "cost": [3],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "damage_in",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": -10
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

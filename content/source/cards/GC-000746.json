@@ -1,0 +1,115 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000746",
+      "printId": 18572,
+      "setCode": "CSV9C",
+      "collectorNumber": "002/208",
+      "slotText": { "E0125": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。" }
+    },
+    {
+      "gameplayId": "GC-000746",
+      "printId": 21355,
+      "setCode": "CBB6C",
+      "collectorNumber": "09 01/07",
+      "slotText": {
+        "E0125": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。"
+      }
+    },
+    {
+      "gameplayId": "GC-000746",
+      "printId": 21356,
+      "setCode": "CBB6C",
+      "collectorNumber": "09 02/07",
+      "slotText": {
+        "E0125": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。"
+      }
+    },
+    {
+      "gameplayId": "GC-000746",
+      "printId": 21357,
+      "setCode": "CBB6C",
+      "collectorNumber": "09 03/07",
+      "slotText": {
+        "E0125": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。"
+      }
+    },
+    {
+      "gameplayId": "GC-000746",
+      "printId": 21358,
+      "setCode": "CBB6C",
+      "collectorNumber": "09 04/07",
+      "slotText": {
+        "E0125": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。"
+      }
+    },
+    {
+      "gameplayId": "GC-000746",
+      "printId": 21359,
+      "setCode": "CBB6C",
+      "collectorNumber": "09 05/07",
+      "slotText": {
+        "E0125": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。"
+      }
+    },
+    {
+      "gameplayId": "GC-000746",
+      "printId": 21360,
+      "setCode": "CBB6C",
+      "collectorNumber": "09 06/07",
+      "slotText": {
+        "E0125": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。"
+      }
+    },
+    {
+      "gameplayId": "GC-000746",
+      "printId": 21361,
+      "setCode": "CBB6C",
+      "collectorNumber": "09 07/07",
+      "slotText": {
+        "E0125": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000746",
+        "definitionId": "GC-000746.v1",
+        "name": "触手百合",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0125",
+            "name": "束缚",
+            "cost": [1],
+            "damage": 50,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_retreat",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "古老的根状化石"
+      }
+    }
+  ]
+}

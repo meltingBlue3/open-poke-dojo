@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000973",
+      "printId": 12721,
+      "setCode": "CSV2C",
+      "collectorNumber": "063/128",
+      "slotText": { "E1258": "令对手的战斗宝可梦陷入【混乱】状态。" }
+    },
+    {
+      "gameplayId": "GC-000973",
+      "printId": 14028,
+      "setCode": "CSVL1C",
+      "collectorNumber": "101/049",
+      "slotText": {
+        "E1258": "令对手的战斗宝可梦陷入【混乱】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000973",
+        "definitionId": "GC-000973.v1",
+        "name": "哥德小童",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1258",
+            "name": "精神幻觉",
+            "cost": [11],
+            "damage": 20,
+            "a5Effect": [
+              { "kind": "condition", "side": "opponent", "spec": { "kind": "confusion" } }
+            ]
+          },
+          { "id": "D0485", "name": "超念力", "cost": [5, 11], "damage": 40 }
+        ],
+        "evolvesFrom": "哥德宝宝"
+      }
+    }
+  ]
+}

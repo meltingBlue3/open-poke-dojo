@@ -1,0 +1,153 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001553",
+      "printId": 17444,
+      "setCode": "CSV8C",
+      "collectorNumber": "067/207",
+      "slotText": {
+        "E0278": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。",
+        "E0329": "若希望，可选择这只宝可梦身上附着的3个能量，放回牌库并重洗牌库。在这种情况下，给对手的1只备战宝可梦，也造成120伤害。[备战宝可梦不计算弱点、抗性。]"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001553",
+      "printId": 17597,
+      "setCode": "CSV8C",
+      "collectorNumber": "220/207",
+      "slotText": {
+        "E0278": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。",
+        "E0329": "若希望，可选择这只宝可梦身上附着的3个能量，放回牌库并重洗牌库。在这种情况下，给对手的1只备战宝可梦，也造成120伤害。[备战宝可梦不计算弱点、抗性。]"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001553",
+      "printId": 17622,
+      "setCode": "CSV8C",
+      "collectorNumber": "245/207",
+      "slotText": {
+        "E0278": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。",
+        "E0329": "若希望，可选择这只宝可梦身上附着的3个能量，放回牌库并重洗牌库。在这种情况下，给对手的1只备战宝可梦，也造成120伤害。[备战宝可梦不计算弱点、抗性。]"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001553",
+      "printId": 19207,
+      "setCode": "CSVNC",
+      "collectorNumber": "017/040",
+      "slotText": {
+        "E0278": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。",
+        "E0329": "若希望，可选择这只宝可梦身上附着的3个能量，放回牌库并重洗牌库。在这种情况下，给对手的1只备战宝可梦，也造成120伤害。[备战宝可梦不计算弱点、抗性。]"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001553",
+      "printId": 19393,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "056/208",
+      "slotText": {
+        "E0278": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。",
+        "E0329": "若希望，可选择这只宝可梦身上附着的3个能量，放回牌库并重洗牌库。在这种情况下，给对手的1只备战宝可梦，也造成120伤害。[备战宝可梦不计算弱点、抗性。]"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001553",
+      "printId": 19566,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "229/208",
+      "slotText": {
+        "E0278": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。",
+        "E0329": "若希望，可选择这只宝可梦身上附着的3个能量，放回牌库并重洗牌库。在这种情况下，给对手的1只备战宝可梦，也造成120伤害。[备战宝可梦不计算弱点、抗性。]"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001553",
+      "printId": 22380,
+      "setCode": "PROMOSVEVENT06",
+      "collectorNumber": "462/SV-P",
+      "slotText": {
+        "E0278": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。",
+        "E0329": "若希望，可选择这只宝可梦身上附着的3个能量，放回牌库并重洗牌库。在这种情况下，给对手的1只备战宝可梦，也造成120伤害。[备战宝可梦不计算弱点、抗性。]"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001553",
+        "definitionId": "GC-001553.v1",
+        "name": "厄诡椪 水井面具ex",
+        "category": "pokemon",
+        "hp": 210,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": ["ex", "tera"],
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0278",
+            "name": "啜泣",
+            "cost": [11],
+            "damage": 20,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_retreat",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "E0329",
+            "name": "激流水泵",
+            "cost": [3, 11, 11],
+            "damage": 100,
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "std.optional-shuffle-source-energy",
+                "params": {
+                  "amount": 3
+                }
+              },
+              {
+                "kind": "dependent",
+                "step": 0,
+                "nodes": [
+                  {
+                    "kind": "behavior",
+                    "id": "std.attack-bench-damage",
+                    "params": {
+                      "side": "opponent",
+                      "amount": 120
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

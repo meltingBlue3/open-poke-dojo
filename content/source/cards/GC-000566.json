@@ -1,0 +1,85 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000566",
+      "printId": 14710,
+      "setCode": "CSV5C",
+      "collectorNumber": "053/129",
+      "slotText": { "E0044": "抛掷3次硬币，造成正面次数×10伤害。" }
+    },
+    {
+      "gameplayId": "GC-000566",
+      "printId": 15060,
+      "setCode": "CSVH3C",
+      "collectorNumber": "009/064",
+      "slotText": {
+        "E0044": "抛掷3次硬币，造成正面次数×10伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000566",
+      "printId": 15273,
+      "setCode": "MISSION04",
+      "collectorNumber": "077/SV-P",
+      "slotText": {
+        "E0044": "抛掷3次硬币，造成正面次数×10伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000566",
+      "printId": 15280,
+      "setCode": "MISSION04",
+      "collectorNumber": "084/SV-P",
+      "slotText": {
+        "E0044": "抛掷3次硬币，造成正面次数×10伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000566",
+      "printId": 19402,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "065/208",
+      "slotText": {
+        "E0044": "抛掷3次硬币，造成正面次数×10伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000566",
+      "printId": 20878,
+      "setCode": "CSVH5C",
+      "collectorNumber": "014/058",
+      "slotText": {
+        "E0044": "抛掷3次硬币，造成正面次数×10伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000566",
+        "definitionId": "GC-000566.v1",
+        "name": "天然雀",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0044",
+            "name": "三连突刺",
+            "cost": [5],
+            "damage": 0,
+            "coin": { "count": 3, "per": 10 }
+          }
+        ]
+      }
+    }
+  ]
+}

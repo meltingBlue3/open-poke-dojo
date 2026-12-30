@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000791",
+      "printId": 16244,
+      "setCode": "CSV7C",
+      "collectorNumber": "078/204",
+      "slotText": { "E1837": "查看对手的手牌。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000791",
+        "definitionId": "GC-000791.v1",
+        "name": "小猫怪",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1837",
+            "name": "好奇心",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "behavior", "id": "std.inspect-opposing-hand" }]
+          },
+          { "id": "D1587", "name": "劈啪作响", "cost": [4, 4], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

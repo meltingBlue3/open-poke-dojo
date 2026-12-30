@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000263",
+      "printId": 13762,
+      "setCode": "CSVH2pC",
+      "collectorNumber": "001/006"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000263",
+        "definitionId": "GC-000263.v1",
+        "name": "狗仔包",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0707", "name": "后踢", "cost": [11, 11], "damage": 20 }]
+      }
+    }
+  ]
+}

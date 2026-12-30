@@ -1,0 +1,148 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000426",
+      "printId": 15629,
+      "setCode": "CSV6C",
+      "collectorNumber": "042/128",
+      "slotText": {
+        "E0065": "在下一个对手的回合，受到这个招式影响的进化宝可梦，无法使用招式。",
+        "F0026": "如果这只宝可梦在备战区的话，则在自己的回合可以使用1次。将对手的战斗宝可梦与备战宝可梦互换（放于战斗场的宝可梦由对手选择）。然后，将这只宝可梦，以及放于其身上的所有卡牌，放于弃牌区。"
+      }
+    },
+    {
+      "gameplayId": "GC-000426",
+      "printId": 20671,
+      "setCode": "CSVM2aC",
+      "collectorNumber": "002/031",
+      "slotText": {
+        "E0065": "在下一个对手的回合，受到这个招式影响的进化宝可梦，无法使用招式。",
+        "F0026": "如果这只宝可梦在备战区的话，则在自己的回合可以使用1次。将对手的战斗宝可梦与备战宝可梦互换（放于战斗场的宝可梦由对手选择）。然后，将这只宝可梦，以及放于其身上的所有卡牌，放于弃牌区。"
+      }
+    },
+    {
+      "gameplayId": "GC-000426",
+      "printId": 20702,
+      "setCode": "CSVM2cC",
+      "collectorNumber": "002/032",
+      "slotText": {
+        "E0065": "在下一个对手的回合，受到这个招式影响的进化宝可梦，无法使用招式。",
+        "F0026": "如果这只宝可梦在备战区的话，则在自己的回合可以使用1次。将对手的战斗宝可梦与备战宝可梦互换（放于战斗场的宝可梦由对手选择）。然后，将这只宝可梦，以及放于其身上的所有卡牌，放于弃牌区。"
+      }
+    },
+    {
+      "gameplayId": "GC-000426",
+      "printId": 16094,
+      "setCode": "CSVL2C",
+      "collectorNumber": "101/052",
+      "slotText": {
+        "E0065": "在下一个对手的回合，受到这个招式影响的进化宝可梦，无法使用招式。",
+        "F0026": "如果这只宝可梦在备战区的话，则在自己的回合可以使用1次。将对手的战斗宝可梦与备战宝可梦互换（放于战斗场的宝可梦由对手选择）。然后，将这只宝可梦，以及放于其身上的所有卡牌，放于弃牌区。"
+      }
+    },
+    {
+      "gameplayId": "GC-000426",
+      "printId": 17369,
+      "setCode": "PROMOGIFT02",
+      "collectorNumber": "232/SV-P",
+      "slotText": {
+        "E0065": "在下一个对手的回合，受到这个招式影响的进化宝可梦，无法使用招式。",
+        "F0026": "如果这只宝可梦在备战区的话，则在自己的回合可以使用1次。将对手的战斗宝可梦与备战宝可梦互换（放于战斗场的宝可梦由对手选择）。然后，将这只宝可梦，以及放于其身上的所有卡牌，放于弃牌区。"
+      }
+    },
+    {
+      "gameplayId": "GC-000426",
+      "printId": 19390,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "053/208",
+      "slotText": {
+        "E0065": "在下一个对手的回合，受到这个招式影响的进化宝可梦，无法使用招式。",
+        "F0026": "如果这只宝可梦在备战区的话，则在自己的回合可以使用1次。将对手的战斗宝可梦与备战宝可梦互换（放于战斗场的宝可梦由对手选择）。然后，将这只宝可梦，以及放于其身上的所有卡牌，放于弃牌区。"
+      }
+    },
+    {
+      "gameplayId": "GC-000426",
+      "printId": 16870,
+      "setCode": "CSVM1cC",
+      "collectorNumber": "001/028",
+      "slotText": {
+        "E0065": "在下一个对手的回合，受到这个招式影响的进化宝可梦，无法使用招式。",
+        "F0026": "如果这只宝可梦在备战区的话，则在自己的回合可以使用1次。将对手的战斗宝可梦与备战宝可梦互换（放于战斗场的宝可梦由对手选择）。然后，将这只宝可梦，以及放于其身上的所有卡牌，放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000426",
+        "definitionId": "GC-000426.v1",
+        "name": "铁包袱",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 100,
+        "attribute": 3,
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0026",
+            "name": "强力吹风机",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "position": "bench",
+              "effect": [
+                {
+                  "kind": "switch_active",
+                  "side": "opponent",
+                  "target": "active",
+                  "chooser": "opponent"
+                },
+                {
+                  "kind": "dependent",
+                  "step": 0,
+                  "nodes": [
+                    {
+                      "kind": "return_pokemon",
+                      "target": "source",
+                      "destination": "discard"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0065",
+            "name": "冷却喷射",
+            "cost": [3, 11, 11],
+            "damage": 80,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1,
+                  "filter": {
+                    "basic": false
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "ruleTags": ["future"]
+      }
+    }
+  ]
+}

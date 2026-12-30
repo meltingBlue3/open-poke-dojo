@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000205",
+      "printId": 11851,
+      "setCode": "CSV1C",
+      "collectorNumber": "024/127"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000205",
+        "definitionId": "GC-000205.v1",
+        "name": "呆火鳄",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0246", "name": "啃咬", "cost": [11], "damage": 10 },
+          { "id": "D0232", "name": "烈焰", "cost": [2, 2, 11], "damage": 50 }
+        ]
+      }
+    }
+  ]
+}

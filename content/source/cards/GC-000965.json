@@ -1,0 +1,103 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000965",
+      "printId": 18686,
+      "setCode": "CSV9C",
+      "collectorNumber": "116/208",
+      "slotText": {
+        "E0285": "造成对手场上「宝可梦【ex】・V」的数量×60伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000965",
+      "printId": 19448,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "111/208",
+      "slotText": {
+        "E0285": "造成对手场上「宝可梦【ex】・V」的数量×60伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000965",
+      "printId": 20739,
+      "setCode": "MISSION9",
+      "collectorNumber": "307/SV-P",
+      "slotText": {
+        "E0285": "造成对手场上「宝可梦【ex】・V」的数量×60伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000965",
+        "definitionId": "GC-000965.v1",
+        "name": "索罗亚克",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": {
+          "attribute": 1,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0285",
+            "name": "幻影劫持",
+            "cost": [11, 11],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 60,
+              "expr": {
+                "kind": "board_count",
+                "side": "opponent",
+                "zone": "board",
+                "predicate": {
+                  "kind": "any",
+                  "predicates": [
+                    {
+                      "kind": "hasTrait",
+                      "value": "ex"
+                    },
+                    {
+                      "kind": "hasTrait",
+                      "value": "V"
+                    },
+                    {
+                      "kind": "hasTrait",
+                      "value": "VMAX"
+                    },
+                    {
+                      "kind": "hasTrait",
+                      "value": "VSTAR"
+                    },
+                    {
+                      "kind": "hasTrait",
+                      "value": "V-UNION"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "D1856",
+            "name": "利爪劈开",
+            "cost": [7, 11, 11],
+            "damage": 110
+          }
+        ],
+        "evolvesFrom": "索罗亚"
+      }
+    }
+  ]
+}

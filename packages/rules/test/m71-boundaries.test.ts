@@ -20,15 +20,15 @@ import {
   opt,
   pay,
 } from "./m71-fixture.js";
-const young = source("P163.20679"),
-  owl = source("P164.20680"),
-  retrieval = source("Y1287");
+const young = source("GC-000552"),
+  owl = source("GC-000554"),
+  retrieval = source("GC-001435");
 it.each([false, true])(
   "new Noctowl has the printed hand-evolution trigger only with Tera: %s",
   (tera) => {
     const bench = tera ? O : dummy;
     // Exactly one searchable trainer remains in the deck; 0 remains legal after inspection.
-    const support = source("Y1288");
+    const support = source("GC-001436");
     const A = [young, owl, bench, ...Array<CardDefinition>(13).fill(G), support];
     testGame(
       A,
@@ -98,7 +98,7 @@ it("Superior Energy Retrieval recovers four original basics, not the newly paid 
   );
 });
 it("Picnic Basket heals damage on both benches as well as the active Pokémon", () => {
-  const basket = source("Y1288");
+  const basket = source("GC-001436");
   const spread = basic("spread", {
     attacks: [
       {

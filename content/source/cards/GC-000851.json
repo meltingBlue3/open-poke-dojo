@@ -1,0 +1,62 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000851",
+      "printId": 14750,
+      "setCode": "CSV5C",
+      "collectorNumber": "093/129",
+      "slotText": {
+        "E1437": "抛掷3次硬币，造成正面次数×40伤害。",
+        "E2858": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000851",
+        "definitionId": "GC-000851.v1",
+        "name": "大朝北鼻",
+        "category": "pokemon",
+        "hp": 150,
+        "attribute": 8,
+        "retreat": 4,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1437",
+            "name": "三重北鼻",
+            "cost": [8, 11],
+            "damage": 0,
+            "coin": { "count": 3, "per": 40 }
+          },
+          {
+            "id": "E2858",
+            "name": "钢铁爆破",
+            "cost": [8, 8, 11],
+            "damage": 160,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "朝北鼻"
+      }
+    }
+  ]
+}

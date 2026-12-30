@@ -34,10 +34,10 @@ const bird = 13087;
 // The source's same yoren code describes a species, not interchangeable rules.
 test("CSVE1C2 exact print identities keep the different Oricorio and Dreepy lines independent", () => {
   for (const [id, key, attribute, hp] of [
-    [13084, "P741", 2, 90],
-    [13096, "P741.13096", 5, 90],
-    [13097, "P885.13097", 5, 60],
-    [13098, "P886.13098", 5, 90],
+    [13084, "GC-001178", 2, 90],
+    [13096, "GC-001179", 5, 90],
+    [13097, "GC-001328", 5, 60],
+    [13098, "GC-001330", 5, 90],
   ] as const) {
     expect(profile.content.prints[id]?.gameplayId).toBe(key);
     expect(profile.content.definitions[key]).toMatchObject({ attribute, hp });
@@ -51,8 +51,8 @@ test("CSVE1C2 exact print identities keep the different Oricorio and Dreepy line
       }
     }
   }
-  expect(profile.content.definitions.P741?.ruleTags).toContain("fusion_strike");
-  expect(profile.content.definitions["P741.13096"]?.ruleTags).toContain("fusion_strike");
+  expect(profile.content.definitions["GC-001178"]?.ruleTags).toContain("fusion_strike");
+  expect(profile.content.definitions["GC-001179"]?.ruleTags).toContain("fusion_strike");
 });
 
 test("Fennekin's search filters Supporters; candidates remain private and chosen card is revealed", () => {

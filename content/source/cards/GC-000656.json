@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000656",
+      "printId": 16772,
+      "setCode": "CSVSC",
+      "collectorNumber": "001/066",
+      "slotText": { "E0002": "从自己牌库上方抽取1张卡牌。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000656",
+        "definitionId": "GC-000656.v1",
+        "name": "时拉比",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0002",
+            "name": "招来",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 1 }]
+          },
+          { "id": "D1698", "name": "绿叶舞步", "cost": [1], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

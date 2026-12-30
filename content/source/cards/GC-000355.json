@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000355",
+      "printId": 17056,
+      "setCode": "MISSION06",
+      "collectorNumber": "159/SV-P",
+      "slotText": { "E5055": "抛掷1次硬币如果为正面，则追加造成20伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000355",
+        "definitionId": "GC-000355.v1",
+        "name": "小锻匠",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E5055",
+            "name": "狂舞挥打",
+            "cost": [5],
+            "damage": 10,
+            "coin": { "count": 1, "per": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

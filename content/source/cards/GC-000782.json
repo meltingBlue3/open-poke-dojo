@@ -1,0 +1,56 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000782",
+      "printId": 14712,
+      "setCode": "CSV5C",
+      "collectorNumber": "055/129",
+      "slotText": { "E0602": "将这只宝可梦身上附着的所有能量，以任意方式转附于备战宝可梦身上。" }
+    },
+    {
+      "gameplayId": "GC-000782",
+      "printId": 15065,
+      "setCode": "CSVH3C",
+      "collectorNumber": "014/064",
+      "slotText": {
+        "E0602": "将这只宝可梦身上附着的所有能量，以任意方式转附于备战宝可梦身上。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000782",
+        "definitionId": "GC-000782.v1",
+        "name": "代欧奇希斯",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1569", "name": "精神拳", "cost": [5], "damage": 30 },
+          {
+            "id": "E0602",
+            "name": "基因螺旋",
+            "cost": [5, 5, 5],
+            "damage": 120,
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "std.transfer-source-energy",
+                "params": { "count": "all", "spread": true }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

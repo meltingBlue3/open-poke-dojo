@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001666",
+      "printId": 20069,
+      "setCode": "CSV10C",
+      "collectorNumber": "118/222",
+      "slotText": { "E0109": "给这只宝可梦也造成10伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001666",
+        "definitionId": "GC-001666.v1",
+        "name": "派帕的原野水母",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0109",
+            "name": "小小莽撞",
+            "cost": [11],
+            "damage": 30,
+            "recoil": { "user": 10 }
+          }
+        ]
+      }
+    }
+  ]
+}

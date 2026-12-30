@@ -9,16 +9,16 @@ const pokemon = (id: string) => {
   if (c.category !== "pokemon") throw Error("expected Pokemon");
   return c;
 };
-const zacian = pokemon("Y1598"),
-  zekrom = pokemon("Y1676"),
-  reshiram = pokemon("Y1443.22806"),
-  volcanion = pokemon("Y1575"),
-  absol = pokemon("Y1202"),
-  boulder = pokemon("Y1396"),
-  victini = pokemon("Y1194"),
-  tusk = pokemon("Y1200.11910"),
-  tread = pokemon("Y1204.11925"),
-  futureTread = pokemon("Y1204.15687");
+const zacian = pokemon("GC-001674"),
+  zekrom = pokemon("GC-001715"),
+  reshiram = pokemon("GC-001550"),
+  volcanion = pokemon("GC-001659"),
+  absol = pokemon("GC-001382"),
+  boulder = pokemon("GC-001512"),
+  victini = pokemon("GC-001375"),
+  tusk = pokemon("GC-001379"),
+  tread = pokemon("GC-001383"),
+  futureTread = pokemon("GC-001384");
 const rainbow = Object.values(Energy);
 const pack: CardDefinition = {
   ...identity("four unit test energy"),
@@ -226,7 +226,7 @@ test.each([false, true])("Iron Treads compulsory switch with bench=%s", (bench) 
 });
 
 test.each(["no-tool", "decline", "discard"])("Future Iron Treads named tool: %s", (mode) => {
-  const tool = f.source("Y1374");
+  const tool = f.source("GC-001498");
   const withTool = mode !== "no-tool";
   const g = f.testGame(
     [futureTread, pack, tool],
@@ -254,15 +254,15 @@ test.each(["no-tool", "decline", "discard"])("Future Iron Treads named tool: %s"
   expect(g.s.players.B.active!.damageCounters).toBe(withTool ? 17 : 15);
 });
 
-const tea = pokemon("Y1501"),
-  hydra = pokemon("Y1500"),
-  palm = pokemon("Y1513");
+const tea = pokemon("GC-001599"),
+  hydra = pokemon("GC-001598"),
+  palm = pokemon("GC-001608");
 const evoAbility = (c: typeof hydra) =>
   ({ act: { kind: "ability", target: 0, slot: c.abilities[0]!.id } }) as const;
 test("Sinistcha transfers discard grass only, counts two counters per basic grass", () => {
   const cost = f.pay(2);
   const g = f.testGame(
-    [f.source("P1012"), tea, f.G, f.G, pack, cost],
+    [f.source("GC-000465"), tea, f.G, f.G, pack, cost],
     [f.play(cost), f.pick(2), ...opening, evolve(tea), f.attach(pack), strike(tea), f.host()],
     { tape: [order(47)] },
   );
@@ -271,18 +271,18 @@ test("Sinistcha transfers discard grass only, counts two counters per basic gras
 });
 test("Sinistcha has no counter choice when discard grass pool is empty", () => {
   const g = f.testGame(
-    [f.source("P1012"), tea, pack],
+    [f.source("GC-000465"), tea, pack],
     [...opening, evolve(tea), f.attach(pack), strike(tea)],
   );
   expect(g.s.players.B.active!.damageCounters).toBe(0);
 });
 test("Hydrapple attaches and heals the same target; ordinary hand attachment remains", () => {
   const g = f.testGame(
-    [f.source("P840.17400"), f.source("P1011.17401"), hydra, pack, f.G, f.dummy],
+    [f.source("GC-001277"), f.source("GC-000461"), hydra, pack, f.G, f.dummy],
     [
       f.pass,
       f.hit("hit"),
-      evolve(f.source("P1011.17401")),
+      evolve(f.source("GC-000461")),
       f.pass,
       f.hit("hit"),
       evolve(hydra),
@@ -302,7 +302,7 @@ test.each([true, false])(
   "Alolan Exeggutor coin branch can KO only a basic target (heads=%s)",
   (heads) => {
     const g = f.testGame(
-      [f.source("P102.11465"), palm, pack],
+      [f.source("GC-000470"), palm, pack],
       [
         ...opening,
         evolve(palm),
@@ -317,7 +317,7 @@ test.each([true, false])(
 );
 test("Alolan Exeggutor does not knock out protected basic target", () => {
   const g = f.testGame(
-    [f.source("P102.11465"), palm, pack],
+    [f.source("GC-000470"), palm, pack],
     [...opening, evolve(palm), f.attach(pack), strike(palm, 1)],
     {
       B: [basic("protected", { hp: 600, protections: { preventAttackEffects: true } })],
@@ -329,7 +329,7 @@ test("Alolan Exeggutor does not knock out protected basic target", () => {
 
 test("Sinistcha blocked counters do not return grass or shuffle (official Q&A)", () => {
   const g = f.testGame(
-    [f.source("P1012"), tea, f.G, f.G, pack, f.pay(2)],
+    [f.source("GC-000465"), tea, f.G, f.G, pack, f.pay(2)],
     [f.play(f.pay(2)), f.pick(2), ...opening, evolve(tea), f.attach(pack), strike(tea), f.host()],
     { B: [basic("protected", { hp: 600, protections: { preventAttackEffects: true } })] },
   );
@@ -339,7 +339,7 @@ test("Sinistcha blocked counters do not return grass or shuffle (official Q&A)",
 });
 test("Alolan Exeggutor can distribute any number of hand basic energy across different recipients", () => {
   const g = f.testGame(
-    [f.source("P102.11465"), palm, pack, f.G, f.L, f.dummy],
+    [f.source("GC-000470"), palm, pack, f.G, f.L, f.dummy],
     [...opening, evolve(palm), f.attach(pack), strike(palm), f.pick(2), f.host(), f.host(1)],
     { bench: { A: [5] } },
   );
@@ -349,7 +349,7 @@ test("Alolan Exeggutor can distribute any number of hand basic energy across dif
 });
 test("Alolan Exeggutor permits zero hand energy attachment", () => {
   const g = f.testGame(
-    [f.source("P102.11465"), palm, pack, f.G],
+    [f.source("GC-000470"), palm, pack, f.G],
     [...opening, evolve(palm), f.attach(pack), strike(palm), f.pick(0)],
   );
   expect(g.s.players.A.active!.attachments).toHaveLength(1);

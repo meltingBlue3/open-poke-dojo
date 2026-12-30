@@ -1,0 +1,36 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001707",
+      "printId": 20173,
+      "setCode": "CSV10C",
+      "collectorNumber": "222/222",
+      "text": "这张卡牌只能附着于「火箭队的宝可梦」身上，如果这张卡牌附着于「火箭队的宝可梦」之外的宝可梦身上的话，则将其放于弃牌区。\n\n只要这张卡牌被附着于宝可梦身上，就被视作2个【超】【恶】2种属性的能量。"
+    },
+    {
+      "gameplayId": "GC-001707",
+      "printId": 22060,
+      "setCode": "CSVH6C",
+      "collectorNumber": "054/054",
+      "text": "这张卡牌只能附着于「火箭队的宝可梦」身上，如果这张卡牌附着于「火箭队的宝可梦」之外的宝可梦身上的话，则将其放于弃牌区。\n\n只要这张卡牌被附着于宝可梦身上，就被视作2个【超】【恶】2种属性的能量。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001707",
+        "definitionId": "GC-001707.v1",
+        "name": "火箭队能量",
+        "category": "energy",
+        "basic": false,
+        "energyProfile": {
+          "units": [
+            [5, 7],
+            [5, 7]
+          ],
+          "hostPredicate": { "kind": "namePrefix", "value": "火箭队的" }
+        }
+      }
+    }
+  ]
+}

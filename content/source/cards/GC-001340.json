@@ -1,0 +1,87 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001340",
+      "printId": 11495,
+      "setCode": "151C",
+      "collectorNumber": "132/151",
+      "slotText": {
+        "F0125": "如果这只宝可梦在战斗场上的话，则仅在最初的自己的回合可以使用1次。选择自己牌库中的1张【基础】宝可梦（除「百变怪」外）。然后，将这只宝可梦，以及放于其身上的所有卡牌放于弃牌区，将被选择的宝可梦放于这只宝可梦原先的位置。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-001340",
+      "printId": 11531,
+      "setCode": "151C",
+      "collectorNumber": "168/151",
+      "slotText": {
+        "F0125": "如果这只宝可梦在战斗场上的话，则仅在最初的自己的回合可以使用1次。选择自己牌库中的1张【基础】宝可梦（除「百变怪」外）。然后，将这只宝可梦，以及放于其身上的所有卡牌放于弃牌区，将被选择的宝可梦放于这只宝可梦原先的位置。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-001340",
+      "printId": 18165,
+      "setCode": "CSVH4aC",
+      "collectorNumber": "002/023",
+      "slotText": {
+        "F0125": "如果这只宝可梦在战斗场上的话，则仅在最初的自己的回合可以使用1次。选择自己牌库中的1张【基础】宝可梦（除「百变怪」外）。然后，将这只宝可梦，以及放于其身上的所有卡牌放于弃牌区，将被选择的宝可梦放于这只宝可梦原先的位置。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-001340",
+      "printId": 20678,
+      "setCode": "CSVM2aC",
+      "collectorNumber": "009/031",
+      "slotText": {
+        "F0125": "如果这只宝可梦在战斗场上的话，则仅在最初的自己的回合可以使用1次。选择自己牌库中的1张【基础】宝可梦（除「百变怪」外）。然后，将这只宝可梦，以及放于其身上的所有卡牌放于弃牌区，将被选择的宝可梦放于这只宝可梦原先的位置。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001340",
+        "definitionId": "GC-001340.v1",
+        "name": "百变怪",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0125",
+            "name": "变身启动",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "position": "active",
+              "effect": [
+                {
+                  "kind": "behavior",
+                  "id": "std.start-transform"
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D1360",
+            "name": "粘粑粑",
+            "cost": [11],
+            "damage": 10
+          }
+        ]
+      }
+    }
+  ]
+}

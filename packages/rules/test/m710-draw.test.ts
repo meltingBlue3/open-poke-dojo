@@ -16,14 +16,14 @@ import {
 } from "./m71-fixture.js";
 import { draw, equip, field, item, opening, pad, paired, secret } from "./m710-fixture.js";
 
-const arianna = source("Y1622"),
-  atticus = source("Y1262"),
-  brassius = source("Y1293"),
-  katy = source("Y1258"),
-  falkner = source("Y1295"),
-  norman = source("Y1376"),
-  picnic = source("Y1432"),
-  drasna = source("Y1541");
+const arianna = source("GC-001694"),
+  atticus = source("GC-001421"),
+  brassius = source("GC-001441"),
+  katy = source("GC-001417"),
+  falkner = source("GC-001443"),
+  norman = source("GC-001500"),
+  picnic = source("GC-001543"),
+  drasna = source("GC-001634");
 const rocket = basic("火箭队的先锋"),
   rocket2 = basic("火箭队的队友");
 const poison = item("poison", { kind: "condition", side: "opponent", spec: { kind: "poison" } });
@@ -93,7 +93,7 @@ test.each([brassius, katy, drasna])(
     expect(g.s.current).toBe(card === katy ? "B" : "A");
   },
 );
-test.each([brassius, katy, drasna, atticus, source("Y1566"), source("Y1482")])(
+test.each([brassius, katy, drasna, atticus, source("GC-001652"), source("GC-001583")])(
   "$name is unavailable when it is the last card in hand and deck",
   (card) => {
     const thin = item(
@@ -118,7 +118,7 @@ test.each([brassius, katy, drasna, atticus, source("Y1566"), source("Y1482")])(
   },
 );
 test("Katy immediately closes the turn, including normal turn-end tool disposal", () => {
-  const turbo = source("Y1320");
+  const turbo = source("GC-001462");
   const g = paired((swap) => ({
     A: [dummy, katy, G, L, ...secret(swap), turbo],
     steps: [...opening, equip(turbo), play(katy)],
@@ -133,7 +133,7 @@ test("Katy immediately closes the turn, including normal turn-end tool disposal"
 test.each(["own", "opponent", "none"])(
   "Falkner's bonus depends on Stadium ownership: %s",
   (owner) => {
-    const beach = source("Y1327");
+    const beach = source("GC-001469");
     const g = testGame(
       [dummy, falkner, beach],
       [

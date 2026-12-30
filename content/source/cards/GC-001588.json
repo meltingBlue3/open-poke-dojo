@@ -1,0 +1,36 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001588",
+      "printId": 17577,
+      "setCode": "CSV8C",
+      "collectorNumber": "200/207",
+      "text": "选择自己的2张手牌，以任意顺序重新排列，放回牌库下方。然后，从牌库上方抽取4张卡牌。（如果无法将自己的2张手牌放回牌库的话，则无法使用这张卡牌。）|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001588",
+      "printId": 17618,
+      "setCode": "CSV8C",
+      "collectorNumber": "241/207",
+      "text": "选择自己的2张手牌，以任意顺序重新排列，放回牌库下方。然后，从牌库上方抽取4张卡牌。（如果无法将自己的2张手牌放回牌库的话，则无法使用这张卡牌。）|在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001588",
+        "definitionId": "GC-001588.v1",
+        "name": "海岱",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [
+          { "kind": "behavior", "id": "std.require-two-other-cards" },
+          { "kind": "behavior", "id": "w2.bottom-one" },
+          { "kind": "behavior", "id": "w2.bottom-one" },
+          { "kind": "draw_cards", "count": 4 }
+        ]
+      }
+    }
+  ]
+}

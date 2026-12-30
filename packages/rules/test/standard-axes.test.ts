@@ -4,13 +4,13 @@ import { attach, check, dummy, G, hit, host, pass, pick, source, testGame } from
 import { equip, evolve, field, opening, pad } from "./m710-fixture.js";
 import { battery } from "./m714-fixture.js";
 
-const fan = source("P479.18731"),
-  hall = source("Y1489");
+const fan = source("GC-000859"),
+  hall = source("GC-001589");
 test("Fan Call shares a personal opening quota and filters both HP and attribute", () => {
   const small = basic("small", { attribute: 11, hp: 100 });
   const large = basic("large", { attribute: 11, hp: 110 });
   const g = testGame(
-    [...pad([fan, fan], 14), small, large, source("P017.11380"), source("P0996"), fan],
+    [...pad([fan, fan], 14), small, large, source("GC-000044"), source("GC-000431"), fan],
     [
       { act: { kind: "ability", target: 0, slot: "F0084" } },
       check((_, g) => expect(g.prompt("A").options).toHaveLength(3)),
@@ -27,10 +27,10 @@ test.each(["A", "B", null] as const)(
   "Assault Landing consumes the attack with stadium owner %s",
   (owner) => {
     const g = testGame(
-      [fan, G, source("Y521"), hall],
+      [fan, G, source("GC-001805"), hall],
       [
         attach(G),
-        equip(source("Y521")),
+        equip(source("GC-001805")),
         ...(owner === "A" ? [field(hall)] : []),
         pass,
         ...(owner === "B" ? [field(hall)] : []),
@@ -44,8 +44,8 @@ test.each(["A", "B", null] as const)(
   },
 );
 test("two Glory Cheers stack only on the named line", () => {
-  const base = source("P0315"),
-    rose = source("P0407");
+  const base = source("GC-000073"),
+    rose = source("GC-000089");
   for (const user of [base, dummy]) {
     const g = testGame(
       [user, base, base, rose, rose, G],
@@ -62,12 +62,12 @@ test("two Glory Cheers stack only on the named line", () => {
   }
 });
 test("Super Cold consumes only hand Water, repeats, and leaves normal attachment available", () => {
-  const mid = source("P0997"),
-    final = source("P0998"),
-    water = source("Y459");
+  const mid = source("GC-000433"),
+    final = source("GC-000434"),
+    water = source("GC-001786");
   const use = { act: { kind: "ability", target: 1, slot: "F0103" } } as const;
   const g = testGame(
-    [dummy, source("P0996"), mid, final, water, water, G],
+    [dummy, source("GC-000431"), mid, final, water, water, G],
     [
       ...opening,
       evolve(mid, 1),
@@ -89,7 +89,7 @@ test("Super Cold consumes only hand Water, repeats, and leaves normal attachment
 });
 test("Volt Cyclone transfers one attached card to the bench", () => {
   const g = testGame(
-    [source("Y1392"), dummy, battery],
+    [source("GC-001510"), dummy, battery],
     [attach(battery), hit("E1491"), pick(), host()],
     { bench: { A: [1] } },
   );

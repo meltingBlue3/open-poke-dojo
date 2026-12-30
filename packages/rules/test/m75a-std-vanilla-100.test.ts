@@ -8,21 +8,21 @@ import { runCardScenario, type ScenarioStep } from "./table-scenarios.js";
 
 // Checked-in membership: the delivery manifest and external SQLite are not CI inputs.
 const ids = `
-P0032 P0063 P013.11376 P0194.12742 P0218 P032.11395 P0374
-P043.11406 P048.11411 P0532.22505 P0570 P072.11435 P081.12694 P0831
-P086.11449 P0906 P0906.12668 P0909.11225 P0909.11851 P0912.11862
-P0915.14767 P092.11455 P0921 P0928 P0935.13192 P0942 P0946.16194
-P0955 P096.11459 P0960.15626 P0965 P0969 P0971.14300 P0974
-P0974.20012 P0996 P100.13209 P116.11479 P147.11510 P147.14329 P161.20127
-P179.13211 P204.13167 P215.13244 P223.14681 P228.11848 P228.13246 P231.17481
-P246.15655 P246.16278 P278.13263 P296.12732 P320.20004 P325.12715 P396.12760
-P443.14723 P447.11901 P453.11914 P459.13171 P495.22456 P498.22800 P501.22807
-P522.22817 P527.22822 P529.22503 P540.22790 P551.11903 P554.22468 P559.22843
-P568.22845 P574.22827 P577.22495 P585.22795 P597.14751 P597.22852 P619.22838
-P624.11916 P627.22865 P629.22518 P636.17413 P669.11883 P682.18565 P692.11859
-P714.13971 P722.11833 P739.13237 P744.11283 P757.12751 P769.13223 P808.16315
-P810.17397 P840.18581 P843.11907 P848.11875 P868.17467 P878.12756 P878.17524
-Y1579 Y395.11413
+GC-000009 GC-000020 GC-000033 GC-000048 GC-000056 GC-000074 GC-000084
+GC-000095 GC-000104 GC-000112 GC-000131 GC-000152 GC-000171 GC-000183
+GC-000189 GC-000193 GC-000196 GC-000204 GC-000205 GC-000217
+GC-000227 GC-000242 GC-000248 GC-000265 GC-000283 GC-000310 GC-000318
+GC-000341 GC-000361 GC-000366 GC-000372 GC-000387 GC-000393 GC-000399
+GC-000403 GC-000431 GC-000441 GC-000493 GC-000538 GC-000539 GC-000547
+GC-000569 GC-000601 GC-000617 GC-000626 GC-000635 GC-000636 GC-000643
+GC-000648 GC-000649 GC-000673 GC-000696 GC-000722 GC-000728 GC-000787
+GC-000821 GC-000824 GC-000833 GC-000841 GC-000874 GC-000875 GC-000877
+GC-000903 GC-000908 GC-000913 GC-000922 GC-000934 GC-000939 GC-000952
+GC-000961 GC-000972 GC-000976 GC-000986 GC-001002 GC-001003 GC-001040
+GC-001048 GC-001057 GC-001060 GC-001070 GC-001115 GC-001133 GC-001137
+GC-001158 GC-001164 GC-001175 GC-001184 GC-001194 GC-001211 GC-001241
+GC-001244 GC-001279 GC-001286 GC-001292 GC-001312 GC-001321 GC-001322
+GC-001660 GC-001762
 `
   .trim()
   .split(/\s+/u);
@@ -69,7 +69,7 @@ test.each(cohort)(
 test("all 100 primary prints match the independent SQLite field projection", () => {
   const primaryPrints = cohort.flatMap((x) =>
     x.prints
-      .slice(0, x.card.gameplayId === "P0906" ? 2 : 1)
+      .slice(0, x.card.gameplayId === "GC-000193" ? 2 : 1)
       .map((print) => ({ print, card: x.card })),
   );
   expect(new Set(ids).size).toBe(99);
@@ -91,7 +91,7 @@ test("all 100 primary prints match the independent SQLite field projection", () 
       d.attacks.map((a) => [a.name, a.cost, a.damage]),
     ]);
   expect(createHash("sha256").update(JSON.stringify(rows)).digest("hex")).toBe(
-    "e0365305d54f05a215cf8f4fd5b0e0eac1bdfba8456d4c15470053df8c4cf5d4",
+    "e52ac06e7b1748d7521d97e0296a2d95b1ccada438160c4c2d663520e111ccfd",
   );
 });
 
@@ -106,10 +106,10 @@ function energy(attribute: EnergyAttributeCode): CardDefinition {
 const pass: ScenarioStep = { act: { kind: "pass" } };
 const attach: ScenarioStep = { handAct: (hand) => ({ kind: "attach", card: hand(0), target: 0 }) };
 const samples = [
-  { attacker: "P0218", defender: "P0374", slot: 0, retreat: 2, damage: 40 }, // 20 × 2
-  { attacker: "P296.12732", defender: "P0063", slot: 0, retreat: 3, damage: 10 }, // 40 − 30
-  { attacker: "P810.17397", defender: "P0374", slot: 0, retreat: 1, damage: 0 }, // resistance floor
-  { attacker: "P0906", defender: "P147.14329", slot: 1, retreat: 1, damage: 20 },
+  { attacker: "GC-000056", defender: "GC-000084", slot: 0, retreat: 2, damage: 40 }, // 20 × 2
+  { attacker: "GC-000696", defender: "GC-000020", slot: 0, retreat: 3, damage: 10 }, // 40 − 30
+  { attacker: "GC-001244", defender: "GC-000084", slot: 0, retreat: 1, damage: 0 }, // resistance floor
+  { attacker: "GC-000193", defender: "GC-000539", slot: 1, retreat: 1, damage: 20 },
 ];
 test.each(samples)("$attacker attack $slot against $defender deals $damage", (sample) => {
   const a = load(sample.attacker).card,
@@ -125,19 +125,19 @@ test.each(samples)("$attacker attack $slot against $defender deals $damage", (sa
   expect(game.s.players.B.active!.damageCounters * 10).toBe(sample.damage);
 });
 
-// All 100 source cards have retreat 1–3; P807 is an existing, unmodified external control.
+// All 100 source cards have retreat 1–3; GC-001236 is an existing, unmodified external control.
 test("existing zero-retreat Zeraora can switch to a Wave 2 bench Pokémon without paying", () => {
-  const zero = load("P807").card;
+  const zero = load("GC-001236").card;
   expect(zero.retreat).toBe(0);
   const game = runCardScenario({
     name: "zero retreat",
-    A: [zero, load("P0218").card],
-    B: [load("P0374").card],
+    A: [zero, load("GC-000056").card],
+    B: [load("GC-000084").card],
     bench: { A: [1] },
     steps: [{ act: { kind: "retreat", bench: 0, discard: [] } }],
   });
   const layer = game.s.players.A.active!.layers[0]!;
   const id = game.s.instances[layer.card]!.printId;
-  expect(game.config.content.prints[id]!.gameplayId).toBe("P0218");
+  expect(game.config.content.prints[id]!.gameplayId).toBe("GC-000056");
   expect(game.s.players.A.discard).toEqual([]);
 });

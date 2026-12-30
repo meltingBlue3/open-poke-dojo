@@ -1,0 +1,37 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000972",
+      "printId": 22827,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "038/086"
+    },
+    {
+      "gameplayId": "GC-000972",
+      "printId": 22910,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "121/086"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000972",
+        "definitionId": "GC-000972.v1",
+        "name": "哥德宝宝",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D2071", "name": "超念力", "cost": [5], "damage": 20 }]
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000298",
+      "printId": 15272,
+      "setCode": "MISSION04",
+      "collectorNumber": "076/SV-P"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000298",
+        "definitionId": "GC-000298.v1",
+        "name": "光蚪仔",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0235", "name": "踩", "cost": [11], "damage": 10 },
+          { "id": "D1587", "name": "劈啪作响", "cost": [4, 4], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

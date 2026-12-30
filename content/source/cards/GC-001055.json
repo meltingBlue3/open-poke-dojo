@@ -1,0 +1,59 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001055",
+      "printId": 12460,
+      "setCode": "CSVH1aC",
+      "collectorNumber": "002/023",
+      "slotText": {
+        "F0763": "这只宝可梦所受到的招式的伤害「-20」。",
+        "E3098": "抛掷硬币直到出现反面，追加造成正面次数×30伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-001055",
+      "printId": 13743,
+      "setCode": "CSVH2aC",
+      "collectorNumber": "005/023",
+      "slotText": {
+        "E3098": "抛掷硬币直到出现反面，追加造成正面次数×30伤害。",
+        "F0763": "这只宝可梦所受到的招式的伤害「-20」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001055",
+        "definitionId": "GC-001055.v1",
+        "name": "爆炸头水牛",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 11,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0763",
+            "name": "爆炸头防守",
+            "staticModifiers": [{ "kind": "damage_in", "scope": "self", "delta": -20 }]
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E3098",
+            "name": "伤害冲刺",
+            "cost": [11, 11],
+            "damage": 50,
+            "coin": { "count": "until_tails", "per": 30 }
+          }
+        ]
+      }
+    }
+  ]
+}

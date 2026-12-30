@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001213",
+      "printId": 18663,
+      "setCode": "CSV9C",
+      "collectorNumber": "093/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001213",
+        "definitionId": "GC-001213.v1",
+        "name": "沙丘娃",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 5,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1851", "name": "沙沫", "cost": [11, 11, 11], "damage": 50 }]
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001051",
+      "printId": 22521,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "066/086",
+      "slotText": { "E1242": "在下一个对手的回合，受到这个招式影响的宝可梦无法撤退。" }
+    },
+    {
+      "gameplayId": "GC-001051",
+      "printId": 22602,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "147/086",
+      "slotText": {
+        "E1242": "在下一个对手的回合，受到这个招式影响的宝可梦无法撤退。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001051",
+        "definitionId": "GC-001051.v1",
+        "name": "驹刀小兵",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 8,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1242",
+            "name": "穷追不舍",
+            "cost": [8],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_retreat",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

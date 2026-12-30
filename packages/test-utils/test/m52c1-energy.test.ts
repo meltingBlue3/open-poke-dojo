@@ -6,7 +6,7 @@ import { opening, currentPrompt } from "../src/index.js";
 import { config, attach, answer, active, pass, evolve, use, stadium } from "./scenarios.js";
 import { checkState } from "./dsl-composability-fixture.js";
 
-const cards = ["P035", "P036", "Y596"].map((id) => {
+const cards = ["GC-000079", "GC-000082", "GC-001834"].map((id) => {
   const raw = JSON.parse(
     readFileSync(new URL("../../../content/source/cards/" + id + ".json", import.meta.url), "utf8"),
   );
@@ -35,7 +35,7 @@ function pickAttachment(s: MatchState, print: number) {
   return answer(s, { kind: "select_cards", cards: [ref!] });
 }
 
-test("P036 triggers with empty deck, replaces no discard, and opponent draws the exact detached card", () => {
+test("GC-000082 triggers with empty deck, replaces no discard, and opponent draws the exact detached card", () => {
   const c = fixture(
     [clefairy, clefable, 30016],
     [9100, 1],
@@ -59,14 +59,14 @@ test("P036 triggers with empty deck, replaces no discard, and opponent draws the
   expect(s.players.B.hand).toContain(attachment);
 });
 
-test("P036 skips optional prompt without opposing energy", () => {
+test("GC-000082 skips optional prompt without opposing energy", () => {
   const c = fixture([clefairy, clefable, 30016], [9100], [], [{ kind: "draw_cards", count: 60 }]);
   let s = use(pass(pass(opening(c))));
   s = checkState(evolve(s, clefable));
   expect(s.next.type).toBe("action");
 });
 
-test.each([true, false])("Y596 hand attach draws only on Lightning (%s)", (lightning) => {
+test.each([true, false])("GC-001834 hand attach draws only on Lightning (%s)", (lightning) => {
   const c = fixture([lightning ? 16257 : 9100, turbo]);
   const s = opening(c);
   const next = checkState(attach(s, turbo));
@@ -74,7 +74,7 @@ test.each([true, false])("Y596 hand attach draws only on Lightning (%s)", (light
   expect(active(next).attachments).toHaveLength(1);
 });
 
-test("Y596 effect attach from hand does not count as manual attachment", () => {
+test("GC-001834 effect attach from hand does not count as manual attachment", () => {
   const c = fixture(
     [16257, turbo, 30016],
     [9100],
@@ -104,7 +104,7 @@ test("Y596 effect attach from hand does not count as manual attachment", () => {
   expect(s.players.A.deck).toHaveLength(count);
 });
 
-test.each(["deck", "discard"] as const)("Y596 attach from %s does not draw", (zone) => {
+test.each(["deck", "discard"] as const)("GC-001834 attach from %s does not draw", (zone) => {
   const nodes: EffectNode[] =
     zone === "deck"
       ? [{ kind: "attach_deck_energy", max: 1, anyEnergy: true }]
@@ -128,7 +128,7 @@ test.each(["deck", "discard"] as const)("Y596 attach from %s does not draw", (zo
   expect(s.players.A.deck).toHaveLength(count - Number(zone === "deck"));
 });
 
-test("Y596 suppressed by Stadium draws no cards", () => {
+test("GC-001834 suppressed by Stadium draws no cards", () => {
   const c = fixture([16257, turbo, 9632]);
   const s = stadium(opening(c), 9632);
   const next = checkState(attach(s, turbo));
@@ -136,7 +136,7 @@ test("Y596 suppressed by Stadium draws no cards", () => {
 });
 
 test.each([{ effect: [] }, { effect: [{ kind: "pay_discard_cost", count: 1 }] }])(
-  "Y596 rejects impossible or payment-bearing onHandAttach: %j",
+  "GC-001834 rejects impossible or payment-bearing onHandAttach: %j",
   (onHandAttach) => {
     const c = fixture([16257, turbo]);
     const d = lookup(c.content, turbo);
@@ -147,7 +147,7 @@ test.each([{ effect: [] }, { effect: [{ kind: "pay_discard_cost", count: 1 }] }]
   },
 );
 
-test("Y596 rejects capture text combined with onHandAttach", () => {
+test("GC-001834 rejects capture text combined with onHandAttach", () => {
   const c = fixture([16257, turbo]);
   const d = lookup(c.content, turbo);
   d.script = "energy.capture";

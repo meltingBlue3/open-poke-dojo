@@ -3,8 +3,8 @@ import { basic } from "./duel.js";
 import { attach, check, dummy, hit, host, pass, source, testGame } from "./m71-fixture.js";
 import { evolve, opening } from "./m710-fixture.js";
 import { battery, retreat } from "./m714-fixture.js";
-const sand = source("P769.17294"),
-  castle = source("P770.17295");
+const sand = source("GC-001212"),
+  castle = source("GC-001215");
 test.each([true, false])("Sand Attack delays the coin until opposing declaration (%s)", (heads) => {
   const g = testGame(
     [sand, battery],
@@ -30,8 +30,8 @@ test.each([true, false])("evolution or retreat clears Sand Attack (evolve=%s)", 
 test.each(["basic", "basic ex", "stage1 ex"])(
   "Armor Tail checks both stage and rule tag (%s)",
   (mode) => {
-    const giraf = source("P203.13259"),
-      far = source("Y1397"),
+    const giraf = source("GC-000597"),
+      far = source("GC-001513"),
       attacker = basic("attacker", { hp: 500, ruleTags: mode === "basic ex" ? ["ex"] : [] }),
       evolution = basic("evolved", {
         hp: 500,
@@ -58,9 +58,9 @@ test.each(["basic", "basic ex", "stage1 ex"])(
   },
 );
 test("Coating Attack prevents a basic hit then expires", () => {
-  const dip = source("P1011.18582");
+  const dip = source("GC-000463");
   const g = testGame(
-    [source("P840.18581"), dip, battery],
+    [source("GC-001279"), dip, battery],
     [
       ...opening,
       evolve(dip),
@@ -75,10 +75,10 @@ test("Coating Attack prevents a basic hit then expires", () => {
   expect(g.s.players.A.active!.damageCounters).toBe(1);
 });
 test("Dominating Echo locks special hand energy and stadium only for the next opponent turn", () => {
-  const bat = source("Y1303"),
-    hall = source("Y1489");
+  const bat = source("GC-001453"),
+    hall = source("GC-001589");
   const g = testGame(
-    [source("P714.13971"), bat, battery],
+    [source("GC-001158"), bat, battery],
     [
       ...opening,
       evolve(bat),

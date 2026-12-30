@@ -1,0 +1,127 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001410",
+      "printId": 12691,
+      "setCode": "CSV2C",
+      "collectorNumber": "033/128",
+      "slotText": {
+        "E0300": "将这只宝可梦与备战宝可梦互换。然后，对手将其战斗宝可梦与备战宝可梦互换。",
+        "E0359": "选择这只宝可梦身上附着的2个能量，放回手牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001410",
+      "printId": 12797,
+      "setCode": "CSV2C",
+      "collectorNumber": "139/128",
+      "slotText": {
+        "E0300": "将这只宝可梦与备战宝可梦互换。然后，对手将其战斗宝可梦与备战宝可梦互换。",
+        "E0359": "选择这只宝可梦身上附着的2个能量，放回手牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001410",
+      "printId": 12812,
+      "setCode": "CSV2C",
+      "collectorNumber": "154/128",
+      "slotText": {
+        "E0300": "将这只宝可梦与备战宝可梦互换。然后，对手将其战斗宝可梦与备战宝可梦互换。",
+        "E0359": "选择这只宝可梦身上附着的2个能量，放回手牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001410",
+      "printId": 12820,
+      "setCode": "CSV2C",
+      "collectorNumber": "162/128",
+      "slotText": {
+        "E0300": "将这只宝可梦与备战宝可梦互换。然后，对手将其战斗宝可梦与备战宝可梦互换。",
+        "E0359": "选择这只宝可梦身上附着的2个能量，放回手牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001410",
+      "printId": 13943,
+      "setCode": "CSVL1C",
+      "collectorNumber": "016/049",
+      "slotText": {
+        "E0300": "将这只宝可梦与备战宝可梦互换。然后，对手将其战斗宝可梦与备战宝可梦互换。",
+        "E0359": "选择这只宝可梦身上附着的2个能量，放回手牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001410",
+      "printId": 14041,
+      "setCode": "CSVL1C",
+      "collectorNumber": "114/049",
+      "slotText": {
+        "E0300": "将这只宝可梦与备战宝可梦互换。然后，对手将其战斗宝可梦与备战宝可梦互换。",
+        "E0359": "选择这只宝可梦身上附着的2个能量，放回手牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001410",
+      "printId": 15472,
+      "setCode": "CSVE2pC2",
+      "collectorNumber": "017/024",
+      "slotText": {
+        "E0300": "将这只宝可梦与备战宝可梦互换。然后，对手将其战斗宝可梦与备战宝可梦互换。",
+        "E0359": "选择这只宝可梦身上附着的2个能量，放回手牌。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001410",
+        "definitionId": "GC-001410.v1",
+        "name": "狂欢浪舞鸭ex",
+        "category": "pokemon",
+        "hp": 320,
+        "attribute": 3,
+        "retreat": 2,
+        "stage": "stage2",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0300",
+            "name": "振奋桑巴",
+            "cost": [3],
+            "damage": 60,
+            "a5Effect": [
+              { "kind": "switch_active", "side": "self", "target": "active" },
+              {
+                "kind": "switch_active",
+                "side": "opponent",
+                "target": "active",
+                "chooser": "opponent"
+              }
+            ]
+          },
+          {
+            "id": "E0359",
+            "name": "螺旋射击",
+            "cost": [3, 11],
+            "damage": 230,
+            "a5Effect": [{ "kind": "behavior", "id": "std.return-two-energy" }]
+          }
+        ],
+        "evolvesFrom": "涌跃鸭",
+        "skipFrom": "润水鸭"
+      }
+    }
+  ]
+}

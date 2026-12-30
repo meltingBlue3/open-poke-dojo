@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000774",
+      "printId": 16973,
+      "setCode": "PROMOSVEVENT01",
+      "collectorNumber": "135/SV-P",
+      "slotText": {
+        "E2159": "给对手所有的备战宝可梦，也各造成10伤害。[备战宝可梦不计算弱点、抗性。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000774",
+        "definitionId": "GC-000774.v1",
+        "name": "雷吉艾斯",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 3,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0464", "name": "冰柱", "cost": [3, 11], "damage": 30 },
+          {
+            "id": "E2159",
+            "name": "暴风雪",
+            "cost": [3, 11, 11],
+            "damage": 90,
+            "targets": { "benchDamage": 10, "all": true }
+          }
+        ]
+      }
+    }
+  ]
+}

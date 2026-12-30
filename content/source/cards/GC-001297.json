@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001297",
+      "printId": 21108,
+      "setCode": "CSVH5eC",
+      "collectorNumber": "011/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001297",
+        "definitionId": "GC-001297.v1",
+        "name": "烧火蚣",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0225", "name": "火种", "cost": [2], "damage": 10 },
+          { "id": "D1959", "name": "钩住", "cost": [11, 11, 11], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

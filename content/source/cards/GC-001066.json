@@ -1,0 +1,47 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001066",
+      "printId": 12749,
+      "setCode": "CSV2C",
+      "collectorNumber": "091/128",
+      "slotText": {
+        "E2010": "选择自己牌库中最多2张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001066",
+        "definitionId": "GC-001066.v1",
+        "name": "双首暴龙",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 7,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2010",
+            "name": "找朋友",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "search_deck", "filter": "pokemon", "max": 2, "reveal": true },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          { "id": "D1431", "name": "鲁莽头击", "cost": [7, 7, 11], "damage": 80 }
+        ],
+        "evolvesFrom": "单首龙"
+      }
+    }
+  ]
+}

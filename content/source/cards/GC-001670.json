@@ -1,0 +1,47 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001670",
+      "printId": 20091,
+      "setCode": "CSV10C",
+      "collectorNumber": "140/222",
+      "slotText": { "E2874": "如果对手的战斗宝可梦是「宝可梦【ex】」的话，则追加造成40伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001670",
+        "definitionId": "GC-001670.v1",
+        "name": "玛俐的扒手猫",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2874",
+            "name": "锋利爪",
+            "cost": [7],
+            "damage": 20,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "opponent_active_matches",
+                "predicate": { "kind": "hasTrait", "value": "ex" }
+              },
+              "then": { "kind": "const", "value": 40 }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

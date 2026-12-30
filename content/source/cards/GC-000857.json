@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000857",
+      "printId": 15056,
+      "setCode": "CSVH3C",
+      "collectorNumber": "005/064",
+      "slotText": { "E0826": "给这只宝可梦也造成40伤害。" }
+    },
+    {
+      "gameplayId": "GC-000857",
+      "printId": 15606,
+      "setCode": "CSV6C",
+      "collectorNumber": "019/128",
+      "slotText": {
+        "E0826": "给这只宝可梦也造成40伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000857",
+        "definitionId": "GC-000857.v1",
+        "name": "加热洛托姆",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0826",
+            "name": "高温冲撞",
+            "cost": [2, 2],
+            "damage": 100,
+            "recoil": { "user": 40 }
+          }
+        ]
+      }
+    }
+  ]
+}

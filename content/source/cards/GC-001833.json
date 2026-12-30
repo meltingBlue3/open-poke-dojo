@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001833",
+      "printId": 5235,
+      "setCode": "CS1.5C",
+      "collectorNumber": "052/055",
+      "text": "附着后提供1个火能量。附有此卡的火属性宝可梦的最大HP增加20点。"
+    },
+    {
+      "gameplayId": "GC-001833",
+      "printId": 5321,
+      "setCode": "CS1.5C",
+      "collectorNumber": "052/055",
+      "text": "只要这张卡牌，被附着于宝可梦身上，就会被视作1个【火】能量。\n\n身上附有这张卡牌的【火】宝可梦的最大HP增加「20」点。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001833",
+        "definitionId": "GC-001833.v1",
+        "name": "高温【火】能量",
+        "category": "energy",
+        "basic": false,
+        "energyProfile": {
+          "units": [[2]],
+          "hpBonusAttribute": 2
+        },
+        "hpBonus": 20
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001005",
+      "printId": 22854,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "065/086",
+      "slotText": { "E0950": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-10」。" }
+    },
+    {
+      "gameplayId": "GC-001005",
+      "printId": 22935,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "146/086",
+      "slotText": {
+        "E0950": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-10」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001005",
+        "definitionId": "GC-001005.v1",
+        "name": "齿轮儿",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 8,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0950",
+            "name": "坚硬齿轮",
+            "cost": [8],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "damage_in",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": -10
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

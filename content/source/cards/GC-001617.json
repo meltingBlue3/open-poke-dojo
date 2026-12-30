@@ -1,0 +1,30 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001617",
+      "printId": 18753,
+      "setCode": "CSV9C",
+      "collectorNumber": "183/208",
+      "text": "选择自己牌库中任意卡牌最多5张，放于弃牌区。并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001617",
+        "definitionId": "GC-001617.v1",
+        "name": "完美搅拌器",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "behavior",
+            "id": "std.search-discard-any"
+          }
+        ],
+        "ruleTags": ["ace_spec"]
+      }
+    }
+  ]
+}

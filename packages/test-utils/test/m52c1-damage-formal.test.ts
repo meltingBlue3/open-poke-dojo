@@ -9,7 +9,7 @@ import { checkState } from "./dsl-composability-fixture.js";
 function formal(a: number[], b: number[]) {
   const c = config(a, b);
   c.rules.granular = false;
-  for (const id of ["Y583", "Y597"]) {
+  for (const id of ["GC-001821", "GC-001835"]) {
     const raw = JSON.parse(
       readFileSync(
         new URL("../../../content/source/cards/" + id + ".json", import.meta.url),
@@ -27,7 +27,7 @@ function formal(a: number[], b: number[]) {
   return c;
 }
 
-test("formal Y597 print responds to opponent attack damage on Psychic Active", () => {
+test("formal GC-001835 print responds to opponent attack damage on Psychic Active", () => {
   let s = opening(formal([16275, 5237], [31030]));
   s = checkState(attach(s, 5237));
   s = checkState(pass(s));
@@ -36,7 +36,7 @@ test("formal Y597 print responds to opponent attack damage on Psychic Active", (
   expect(active(s, "A").damageCounters).toBe(1);
 });
 
-test("formal Y583 metallic skin and trap bite combine without overriding the attack damage", () => {
+test("formal GC-001821 metallic skin and trap bite combine without overriding the attack damage", () => {
   let s = opening(formal([5214, 8, 8], [31030]));
   expect(queryEffectiveMaxHP(s, active(s))).toBe(200);
   s = checkState(attach(s, 8));
@@ -51,7 +51,7 @@ test("formal Y583 metallic skin and trap bite combine without overriding the att
   expect(s.modifiers.some((m) => m.kind === "retaliate_counters")).toBe(false);
 });
 
-test("formal Y583 max HP decreases immediately when Metal Energy is detached", () => {
+test("formal GC-001821 max HP decreases immediately when Metal Energy is detached", () => {
   const cfg = formal([5214, 8], [31030, 30016]);
   const item = lookup(cfg.content, 30016);
   if (item.category !== "trainer") throw Error("fixture");

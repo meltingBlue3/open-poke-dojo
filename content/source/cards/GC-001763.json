@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001763",
+      "printId": 12729,
+      "setCode": "CSV2C",
+      "collectorNumber": "071/128",
+      "slotText": { "E1899": "将自己牌库上方1张卡牌放于弃牌区。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001763",
+        "definitionId": "GC-001763.v1",
+        "name": "地鼠",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1899",
+            "name": "开洞头击",
+            "cost": [6],
+            "damage": 30,
+            "a5Effect": [
+              { "kind": "behavior", "id": "resource.discard_top", "params": { "count": 1 } }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

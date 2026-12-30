@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000343",
+      "printId": 14093,
+      "setCode": "MISSION03",
+      "collectorNumber": "059/SV-P"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000343",
+        "definitionId": "GC-000343.v1",
+        "name": "飘飘雏",
+        "category": "pokemon",
+        "hp": 30,
+        "attribute": 5,
+        "retreat": 0,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1021", "name": "冲撞", "cost": [5], "damage": 10 }]
+      }
+    }
+  ]
+}

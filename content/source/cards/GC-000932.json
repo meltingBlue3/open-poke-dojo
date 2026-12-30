@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000932",
+      "printId": 18017,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "001/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000932",
+        "definitionId": "GC-000932.v1",
+        "name": "百合根娃娃",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0410", "name": "绿叶舞步", "cost": [1, 11], "damage": 30 }]
+      }
+    }
+  ]
+}

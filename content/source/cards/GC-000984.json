@@ -1,0 +1,59 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000984",
+      "printId": 22814,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "025/086",
+      "slotText": { "E0875": "抛掷1次硬币，如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。" }
+    },
+    {
+      "gameplayId": "GC-000984",
+      "printId": 22898,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "109/086",
+      "slotText": {
+        "E0875": "抛掷1次硬币，如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000984",
+        "definitionId": "GC-000984.v1",
+        "name": "多多冰",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 3,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0219", "name": "冲撞", "cost": [11, 11], "damage": 30 },
+          {
+            "id": "E0875",
+            "name": "冰冻光束",
+            "cost": [3, 11, 11],
+            "damage": 50,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  { "kind": "condition", "side": "opponent", "spec": { "kind": "paralysis" } }
+                ],
+                "tails": []
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "迷你冰"
+      }
+    }
+  ]
+}

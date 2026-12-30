@@ -1,0 +1,57 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000531",
+      "printId": 15688,
+      "setCode": "CSV6C",
+      "collectorNumber": "101/128",
+      "slotText": {
+        "E0665": "抛掷1次硬币如果为正面，则选择对手战斗宝可梦身上附着的1个能量，转附于对手的备战宝可梦身上。"
+      }
+    },
+    {
+      "gameplayId": "GC-000531",
+      "printId": 20887,
+      "setCode": "CSVH5C",
+      "collectorNumber": "026/058",
+      "slotText": {
+        "E0665": "抛掷1次硬币如果为正面，则选择对手战斗宝可梦身上附着的1个能量，转附于对手的备战宝可梦身上。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000531",
+        "definitionId": "GC-000531.v1",
+        "name": "多边兽",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0665",
+            "name": "数据排斥",
+            "cost": [11],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [{ "kind": "behavior", "id": "std.transfer-opponent-active" }],
+                "tails": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

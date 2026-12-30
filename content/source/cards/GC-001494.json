@@ -1,0 +1,137 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001494",
+      "printId": 15683,
+      "setCode": "CSV6C",
+      "collectorNumber": "096/128",
+      "slotText": {
+        "E0274": "令对手的战斗宝可梦【昏厥】。然后，给这只宝可梦造成200伤害。",
+        "E0331": "若希望，可将场上的竞技场放于弃牌区。在这种情况下，追加造成120伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001494",
+      "printId": 15731,
+      "setCode": "CSV6C",
+      "collectorNumber": "144/128",
+      "slotText": {
+        "E0274": "令对手的战斗宝可梦【昏厥】。然后，给这只宝可梦造成200伤害。",
+        "E0331": "若希望，可将场上的竞技场放于弃牌区。在这种情况下，追加造成120伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001494",
+      "printId": 15742,
+      "setCode": "CSV6C",
+      "collectorNumber": "155/128",
+      "slotText": {
+        "E0274": "令对手的战斗宝可梦【昏厥】。然后，给这只宝可梦造成200伤害。",
+        "E0331": "若希望，可将场上的竞技场放于弃牌区。在这种情况下，追加造成120伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001494",
+      "printId": 15748,
+      "setCode": "CSV6C",
+      "collectorNumber": "161/128",
+      "slotText": {
+        "E0274": "令对手的战斗宝可梦【昏厥】。然后，给这只宝可梦造成200伤害。",
+        "E0331": "若希望，可将场上的竞技场放于弃牌区。在这种情况下，追加造成120伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001494",
+      "printId": 16135,
+      "setCode": "PROMOSVML04",
+      "collectorNumber": "117/SV-P",
+      "slotText": {
+        "E0274": "令对手的战斗宝可梦【昏厥】。然后，给这只宝可梦造成200伤害。",
+        "E0331": "若希望，可将场上的竞技场放于弃牌区。在这种情况下，追加造成120伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001494",
+      "printId": 19452,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "115/208",
+      "slotText": {
+        "E0274": "令对手的战斗宝可梦【昏厥】。然后，给这只宝可梦造成200伤害。",
+        "E0331": "若希望，可将场上的竞技场放于弃牌区。在这种情况下，追加造成120伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001494",
+      "printId": 19577,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "240/208",
+      "slotText": {
+        "E0274": "令对手的战斗宝可梦【昏厥】。然后，给这只宝可梦造成200伤害。",
+        "E0331": "若希望，可将场上的竞技场放于弃牌区。在这种情况下，追加造成120伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001494",
+        "definitionId": "GC-001494.v1",
+        "name": "轰鸣月ex",
+        "category": "pokemon",
+        "hp": 230,
+        "attribute": 7,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 1,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": ["ex", "ancient"],
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0274",
+            "name": "发狂深挖",
+            "cost": [7, 7, 11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "std.knockout-defender-recoil",
+                "params": {
+                  "amount": 200
+                }
+              }
+            ]
+          },
+          {
+            "id": "E0331",
+            "name": "灾厄风暴",
+            "cost": [7, 7, 11],
+            "damage": 100,
+            "preDamageEffect": [
+              {
+                "kind": "behavior",
+                "id": "std.optional-discard-stadium"
+              }
+            ],
+            "preDamageCount": {
+              "step": 0,
+              "per": 120
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

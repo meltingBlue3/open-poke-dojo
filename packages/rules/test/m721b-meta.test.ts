@@ -26,18 +26,18 @@ const unavailable = (slot: string) =>
     expect(g.actions().some((a) => a.kind === "ability" && a.slot === slot)).toBe(false),
   );
 const evolveTo = (d: CardDefinition) => [...opening, evolve(d)];
-const frog = [mon("P656.12686"), mon("P657.16231")];
-const flame = mon("Y1556"),
-  eevee = mon("P133.11496"),
-  base = mon("P0935.18603");
-const factory = f.source("Y1633");
+const frog = [mon("GC-001093"), mon("GC-001098")];
+const flame = mon("GC-001647"),
+  eevee = mon("GC-000523"),
+  base = mon("GC-000291");
+const factory = f.source("GC-001705");
 const attack = (id: string) => [f.attach(power), f.hit(id)];
 
 it.each([true, false])("Mimic Gem checks the opposing active only, Tera=%s", (tera) => {
   const foe = (tag: boolean) =>
     basic(tag ? "crystal" : "ordinary", { ruleTags: tag ? ["ex", "tera"] : [] });
   const g = f.testGame(
-    [mon("P0778"), power],
+    [mon("GC-000161"), power],
     [
       f.attach(power),
       ...(tera
@@ -52,14 +52,14 @@ it.each([true, false])(
   "Factory remembers a Supporter played before placement, Rocket=%s",
   (rocket) => {
     const supporter = rocket
-      ? f.source("Y1622")
+      ? f.source("GC-001694")
       : ({
           ...item("visitor", { kind: "draw_cards", count: 1 }),
           subtype: "supporter" as const,
         } as CardDefinition);
     let n = 0;
     const g = f.testGame(
-      [mon("P0144"), supporter, factory],
+      [mon("GC-000036"), supporter, factory],
       [
         ...opening,
         f.play(supporter),
@@ -79,11 +79,11 @@ it.each([true, false])(
   },
 );
 it.each([true, false])("Gutsy Swing waives only its own cost with poison=%s", (poison) => {
-  const middle = mon("P0533.22506"),
-    last = mon("P0534");
+  const middle = mon("GC-000114"),
+    last = mon("GC-000115");
   const dust = item("dust", { kind: "condition", spec: { kind: "poison" }, side: "self" });
   const g = f.testGame(
-    [mon("P0532"), middle, last, dust],
+    [mon("GC-000111"), middle, last, dust],
     [
       ...evolveTo(middle),
       ...evolveTo(last),
@@ -99,9 +99,9 @@ it.each([true, false])("Gutsy Swing waives only its own cost with poison=%s", (p
   expect(g.s.players.B.active!.damageCounters).toBe(poison ? 25 : 0);
 });
 it.each([true, false])("Toxic Powder requires the attached Booster, equipped=%s", (equipped) => {
-  const tool = f.source("Y1373");
+  const tool = f.source("GC-001497");
   const g = f.testGame(
-    [mon("P0986"), tool],
+    [mon("GC-000421"), tool],
     [
       unavailable("F0106"),
       ...(equipped ? [equip(tool), ability("F0106"), unavailable("F0106")] : []),
@@ -111,7 +111,7 @@ it.each([true, false])("Toxic Powder requires the attached Booster, equipped=%s"
   expect(!!g.s.players.B.active!.conditions.poison).toBe(equipped);
 });
 it.each([true, false])("Fire Off moves a whole card supplying Fire, eligible=%s", (yes) => {
-  const knight = mon("P0936"),
+  const knight = mon("GC-000292"),
     energy = yes ? battery : f.G;
   const g = f.testGame(
     [base, knight, energy, f.dummy],
@@ -126,10 +126,10 @@ it.each([true, false])("Fire Off moves a whole card supplying Fire, eligible=%s"
   expect(g.s.players.A.active!.attachments).toHaveLength(Number(yes));
 });
 it("Clairvoyant Sense keeps the hand private until attachment and draws twice", () => {
-  const bird = mon("P178.14711"),
-    psychic = f.source("Y461");
+  const bird = mon("GC-000567"),
+    psychic = f.source("GC-001788");
   const g = paired((swap) => ({
-    A: [mon("P177.14710"), bird, psychic, f.dummy, f.G, f.L, ...secret(swap)],
+    A: [mon("GC-000566"), bird, psychic, f.dummy, f.G, f.L, ...secret(swap)],
     bench: { A: [3] },
     steps: [...evolveTo(bird), ability("F0019"), f.pick(), f.host(), unavailable("F0019")],
   }));
@@ -137,16 +137,16 @@ it("Clairvoyant Sense keeps the hand private until attachment and draws twice", 
   expect(g.s.players.A.hand).toHaveLength(7);
 });
 it("Quilava reveals the named card once, Typhlosion counts it in discard with Victini", () => {
-  const q = mon("P0156"),
-    t = mon("P0157"),
-    adventure = f.source("Y1621"),
+  const q = mon("GC-000039"),
+    t = mon("GC-000040"),
+    adventure = f.source("GC-001693"),
     cost = item("cost", {
       kind: "pay_discard_cost",
       count: 1,
       predicate: { kind: "name", value: adventure.name },
     });
   const g = f.testGame(
-    [...pad([mon("P0155"), q, t, mon("P494.18593"), cost, power]), adventure],
+    [...pad([mon("GC-000038"), q, t, mon("GC-000873"), cost, power]), adventure],
     [
       ...evolveTo(q),
       ability("F0186"),
@@ -162,10 +162,10 @@ it("Quilava reveals the named card once, Typhlosion counts it in discard with Vi
   expect(g.s.players.B.active!.damageCounters).toBe(11);
 });
 it("Spidops charges itself from discard and counts only Rocket forms", () => {
-  const spider = mon("Y1571"),
+  const spider = mon("GC-001656"),
     cost = f.pay(1);
   const g = f.testGame(
-    [mon("Y1570"), spider, cost, f.G, mon("P0144"), f.dummy, power],
+    [mon("GC-001655"), spider, cost, f.G, mon("GC-000036"), f.dummy, power],
     [
       ...evolveTo(spider),
       unavailable("F0020"),
@@ -182,19 +182,19 @@ it("Spidops charges itself from discard and counts only Rocket forms", () => {
   expect(g.s.players.B.active!.damageCounters).toBe(6);
 });
 it.each([0, 1])("Durant may decline its entry mill (%i)", (choice) => {
-  const ant = mon("Y1499");
+  const ant = mon("GC-001597");
   const g = f.testGame([f.dummy, ant], [bench(ant), f.opt(choice)]);
   expect(g.s.players.B.discard).toHaveLength(choice);
 });
 it.each([true, false])("Crustle blocks ex damage only, ex=%s", (ex) => {
-  const crab = mon("P558.19961");
-  const g = f.testGame([mon("P557.19960"), crab], [...evolveTo(crab), f.pass, f.hit("hit")], {
+  const crab = mon("GC-000948");
+  const g = f.testGame([mon("GC-000946"), crab], [...evolveTo(crab), f.pass, f.hit("hit")], {
     B: [basic("foe", { ruleTags: ex ? ["ex"] : ["V"] })],
   });
   expect(g.s.players.A.active!.damageCounters).toBe(ex ? 0 : 1);
 });
 it.each([true, false])("Rabsca shield covers only the Bench, live=%s", (live) => {
-  const beetle = mon("P0954.16197");
+  const beetle = mon("GC-000340");
   const foe = basic("spread", {
     attacks: [
       {
@@ -207,7 +207,7 @@ it.each([true, false])("Rabsca shield covers only the Bench, live=%s", (live) =>
     ],
   });
   const g = f.testGame(
-    [mon("P0953.16196"), beetle, f.dummy],
+    [mon("GC-000338"), beetle, f.dummy],
     [...opening, ...(live ? [evolve(beetle)] : []), f.pass, f.hit("spread")],
     { B: [foe], bench: { A: [2] } },
   );
@@ -226,22 +226,26 @@ it.each([true, false])("Rocket Veil protects only basic Rocket Pokemon (%s)", (r
       },
     ],
   });
-  const g = f.testGame([rocket ? mon("Y1570") : f.dummy, mon("P0144")], [f.pass, f.hit("burn")], {
-    B: [foe],
-    bench: { A: [1] },
-    tape: [false],
-  });
+  const g = f.testGame(
+    [rocket ? mon("GC-001655") : f.dummy, mon("GC-000036")],
+    [f.pass, f.hit("burn")],
+    {
+      B: [foe],
+      bench: { A: [1] },
+      tape: [false],
+    },
+  );
   expect(!!g.s.players.A.active!.conditions.burn).toBe(!rocket);
 });
 
 it.each([true, false])("Regigigas checks Tera, not just ex (%s)", (tera) => {
-  const g = f.testGame([mon("P486.19486"), power], attack("E1201"), {
+  const g = f.testGame([mon("GC-000866"), power], attack("E1201"), {
     B: [basic("foe", { hp: 600, ruleTags: tera ? ["ex", "tera"] : ["ex"] })],
   });
   expect(g.s.players.B.active!.damageCounters).toBe(tera ? 33 : 10);
 });
 it.each([true, false])("Enamorus also considers matching Benched types (%s)", (match) => {
-  const g = f.testGame([mon("P905.16270"), power], attack("E0133"), {
+  const g = f.testGame([mon("GC-001335"), power], attack("E0133"), {
     B: [basic("grass", { hp: 600, attribute: Energy.Grass }), f.dummy],
     bench: { B: match ? [1] : [] },
   });
@@ -249,7 +253,7 @@ it.each([true, false])("Enamorus also considers matching Benched types (%s)", (m
 });
 it.each([true, false])("Chi-Yu checks and removes an opposing Stadium (%s)", (present) => {
   const g = f.testGame(
-    [mon("P1004.16216"), power],
+    [mon("GC-000448"), power],
     [f.pass, ...(present ? [field(factory)] : []), f.pass, ...attack("E1804")],
     { B: [f.dummy, factory] },
   );
@@ -260,13 +264,13 @@ it.each([true, false])("Chi-Yu checks and removes an opposing Stadium (%s)", (pr
 it("Roaring Moon counts Ancient Trainers of both subtypes and ignores the cost item", () => {
   const cost = item("seed", { kind: "pay_discard_cost", count: 2 });
   const g = f.testGame(
-    [mon("P1005"), cost, f.source("Y1373"), f.source("Y1421"), power],
+    [mon("GC-000449"), cost, f.source("GC-001497"), f.source("GC-001533"), power],
     [f.play(cost), f.pick(2), ...attack("E0446")],
   );
   expect(g.s.players.B.active!.damageCounters).toBe(9);
 });
 it("Ceruledge counts discarded cards, not units, then removes all Energy", () => {
-  const knight = mon("Y1503"),
+  const knight = mon("GC-001601"),
     cost = f.pay(2);
   const g = f.testGame(
     [base, knight, cost, battery, f.G, power],
@@ -276,10 +280,10 @@ it("Ceruledge counts discarded cards, not units, then removes all Energy", () =>
   expect(g.s.players.A.active!.attachments).toHaveLength(0);
 });
 it("Darmanitan counts rival basic Energy only and hits a Benched target", () => {
-  const ape = mon("P0555"),
+  const ape = mon("GC-000120"),
     cost = f.pay(2);
   const g = f.testGame(
-    [mon("P0554"), ape, power],
+    [mon("GC-000119"), ape, power],
     [
       f.pass,
       f.play(cost),
@@ -315,7 +319,7 @@ it("Flareon attaches two to one Bench host and locks next turn", () => {
   expect(g.s.players.A.bench[0]!.attachments).toHaveLength(2);
 });
 it("Leafeon counts all rival units and heals up to 100 on each Bench host only", () => {
-  const leaf = mon("Y1555");
+  const leaf = mon("GC-001646");
   const foe = basic("spread damage", {
     hp: 600,
     attacks: [
@@ -360,7 +364,7 @@ it("Eevee caps its search by distinct available types", () => {
   expect(g.s.players.A.hand).toHaveLength(8);
 });
 it.each([true, false])("Greninja forms have distinct target and discard rules, Tera=%s", (tera) => {
-  const ninja = mon(tera ? "Y1247.16289" : "Y1247.21646");
+  const ninja = mon(tera ? "GC-001408" : "GC-001409");
   const g = f.testGame(
     [...frog, ninja, power],
     [
@@ -380,10 +384,10 @@ it.each([true, false])("Greninja forms have distinct target and discard rules, T
   expect(g.s.players.A.active!.attachments).toHaveLength(tera ? 0 : 1);
 });
 it.each([true, false])("Quilava checks only deck size, empty=%s", (empty) => {
-  const q = mon("P0156"),
+  const q = mon("GC-000039"),
     drain = f.drain("self");
   const g = f.testGame(
-    [mon("P0155"), q, drain],
+    [mon("GC-000038"), q, drain],
     [
       ...evolveTo(q),
       ...(empty ? [f.play(drain)] : [ability("F0186"), f.pick(0)]),

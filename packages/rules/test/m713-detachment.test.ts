@@ -33,7 +33,7 @@ const bonus: CardDefinition = {
   hpBonus: 30,
   script: replacement.id,
 };
-const boon = source("Y1493");
+const boon = source("GC-001594");
 const returning = (
   destination: NonNullable<Parameters<RuleOps["board"]["detach"]>[2]>,
   rival = false,

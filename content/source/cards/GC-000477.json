@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000477",
+      "printId": 17476,
+      "setCode": "CSV8C",
+      "collectorNumber": "099/207",
+      "slotText": { "E2560": "给这只宝可梦也造成10伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000477",
+        "definitionId": "GC-000477.v1",
+        "name": "卡拉卡拉",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E2560", "name": "突击", "cost": [6], "damage": 30, "recoil": { "user": 10 } }
+        ]
+      }
+    }
+  ]
+}

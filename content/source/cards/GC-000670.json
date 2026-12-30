@@ -1,0 +1,62 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000670",
+      "printId": 16178,
+      "setCode": "CSV7C",
+      "collectorNumber": "012/204",
+      "slotText": {
+        "E1405": "选择对手3只备战宝可梦。然后，将未选择的对手所有的备战宝可梦，以及放于其身上的所有卡牌，放回对手牌库并重洗牌库。",
+        "E1298": "选择这只宝可梦身上附着的1个能量，放回手牌。"
+      }
+    },
+    {
+      "gameplayId": "GC-000670",
+      "printId": 16371,
+      "setCode": "CSV7C",
+      "collectorNumber": "205/204",
+      "slotText": {
+        "E1405": "选择对手3只备战宝可梦。然后，将未选择的对手所有的备战宝可梦，以及放于其身上的所有卡牌，放回对手牌库并重洗牌库。",
+        "E1298": "选择这只宝可梦身上附着的1个能量，放回手牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000670",
+        "definitionId": "GC-000670.v1",
+        "name": "狡猾天狗",
+        "category": "pokemon",
+        "hp": 150,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "stage2",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1405",
+            "name": "驱逐龙卷风",
+            "cost": [1],
+            "damage": 0,
+            "a5Effect": [{ "kind": "behavior", "id": "std.keep-three-rival-bench" }]
+          },
+          {
+            "id": "E1298",
+            "name": "能量环",
+            "cost": [11, 11],
+            "damage": 140,
+            "a5Effect": [{ "kind": "behavior", "id": "std.return-one-energy" }]
+          }
+        ],
+        "evolvesFrom": "长鼻叶",
+        "skipFrom": "橡实果"
+      }
+    }
+  ]
+}

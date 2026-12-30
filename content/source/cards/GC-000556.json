@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000556",
+      "printId": 16171,
+      "setCode": "CSV7C",
+      "collectorNumber": "005/204"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000556",
+        "definitionId": "GC-000556.v1",
+        "name": "圆丝蛛",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0626", "name": "虫咬", "cost": [1], "damage": 20 }]
+      }
+    }
+  ]
+}

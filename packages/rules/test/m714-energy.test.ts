@@ -15,11 +15,11 @@ import {
 } from "./m71-fixture.js";
 import { evolve, field, opening } from "./m710-fixture.js";
 import { battery, bench, rivalTarget } from "./m714-fixture.js";
-const duck = source("P0912.11237"),
-  middle = source("P0913.11863"),
-  final = source("Y1248"),
-  water = source("Y459"),
-  boom = source("Y1493");
+const duck = source("GC-000215"),
+  middle = source("GC-000222"),
+  final = source("GC-001410"),
+  water = source("GC-001786"),
+  boom = source("GC-001594");
 const line = [duck, middle, final],
   build = [...opening, evolve(middle), ...opening, evolve(final)];
 test("Spiral Shot returns two physical single units without Boomerang Energy reattachment", () => {
@@ -63,8 +63,8 @@ test("Samba switches its own side first and the opponent chooses their replaceme
   expect(g.s.players.B.bench[0]!.damageCounters).toBe(6);
 });
 test("Icy Ring returns a single card and Snow Sink removes the Stadium from hand entry", () => {
-  const cat = source("P1002.18623"),
-    hall = source("Y1489");
+  const cat = source("GC-000445"),
+    hall = source("GC-001589");
   const g = testGame(
     [basic("free", { retreat: 0 }), cat, hall, battery],
     [
@@ -81,10 +81,10 @@ test("Icy Ring returns a single card and Snow Sink removes the Stadium from hand
   expect(g.s.players.A.hand).toContain("A:3");
 });
 test("Trick Cape returns the opponent's energy only to its owner", () => {
-  const mid = source("P0907.11837"),
-    cat = source("P0908.11838");
+  const mid = source("GC-000201"),
+    cat = source("GC-000202");
   const g = testGame(
-    [source("P0906"), mid, cat, G],
+    [source("GC-000193"), mid, cat, G],
     [
       pass,
       attach(boom),
@@ -104,7 +104,7 @@ test("Trick Cape returns the opponent's energy only to its owner", () => {
 });
 test.each([0, 1])("Jungle Whip returns all for a flat bonus only when chosen (%i)", (n) => {
   const g = testGame(
-    [source("P893.18584"), battery, G],
+    [source("GC-001333"), battery, G],
     [attach(battery), ...opening, attach(G), hit("E1467"), opt(n)],
   );
   expect(g.s.players.B.active!.damageCounters).toBe(n ? 16 : 8);

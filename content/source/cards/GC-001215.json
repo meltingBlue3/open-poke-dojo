@@ -1,0 +1,55 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001215",
+      "printId": 17295,
+      "setCode": "PROMOSVEVENT02",
+      "collectorNumber": "189/SV-P",
+      "slotText": {
+        "E2288": "在下一个对手的回合，受到这个招式影响的宝可梦在使用招式时，对手将抛掷1次硬币。如果为反面则那个招式失败。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001215",
+        "definitionId": "GC-001215.v1",
+        "name": "噬沙堡爷",
+        "category": "pokemon",
+        "hp": 150,
+        "attribute": 5,
+        "retreat": 4,
+        "stage": "stage1",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2288",
+            "name": "泼沙",
+            "cost": [5, 11, 11],
+            "damage": 60,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "attack_coin_flip",
+                  "scope": "entity",
+                  "value": 1,
+                  "duration": "until_end_of_opponent_next_turn"
+                }
+              }
+            ]
+          },
+          { "id": "D1740", "name": "沙尘幽魂", "cost": [5, 11, 11, 11], "damage": 150 }
+        ],
+        "evolvesFrom": "沙丘娃"
+      }
+    }
+  ]
+}

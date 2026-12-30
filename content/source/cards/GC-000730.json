@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000730",
+      "printId": 18670,
+      "setCode": "CSV9C",
+      "collectorNumber": "100/208",
+      "slotText": { "E0001": "选择自己牌库中最多2张【基础】宝可梦，放于备战区。并重洗牌库。" }
+    },
+    {
+      "gameplayId": "GC-000730",
+      "printId": 19245,
+      "setCode": "PROMOSVEVENT03",
+      "collectorNumber": "268/SV-P",
+      "slotText": {
+        "E0001": "选择自己牌库中最多2张【基础】宝可梦，放于备战区。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000730",
+        "definitionId": "GC-000730.v1",
+        "name": "大颚蚁",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0001",
+            "name": "呼朋引伴",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "search_deck", "filter": "bench_basic", "max": 2 },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          { "id": "D0718", "name": "咬住", "cost": [6, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

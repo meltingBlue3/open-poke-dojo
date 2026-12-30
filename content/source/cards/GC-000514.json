@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000514",
+      "printId": 19340,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "003/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000514",
+        "definitionId": "GC-000514.v1",
+        "name": "凯罗斯",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1883", "name": "劈开", "cost": [1, 11], "damage": 60 }]
+      }
+    }
+  ]
+}

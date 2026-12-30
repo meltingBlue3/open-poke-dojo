@@ -1,0 +1,50 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000330",
+      "printId": 12738,
+      "setCode": "CSV2C",
+      "collectorNumber": "080/128",
+      "slotText": { "E0851": "令这只宝可梦陷入【混乱】状态。" }
+    },
+    {
+      "gameplayId": "GC-000330",
+      "printId": 12793,
+      "setCode": "CSV2C",
+      "collectorNumber": "135/128",
+      "slotText": {
+        "E0851": "令这只宝可梦陷入【混乱】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000330",
+        "definitionId": "GC-000330.v1",
+        "name": "毛崖蟹",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 6,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1428", "name": "夹住", "cost": [6, 6], "damage": 50 },
+          {
+            "id": "E0851",
+            "name": "亢奋重锤",
+            "cost": [6, 6, 6],
+            "damage": 130,
+            "a5Effect": [{ "kind": "condition", "side": "self", "spec": { "kind": "confusion" } }]
+          }
+        ]
+      }
+    }
+  ]
+}

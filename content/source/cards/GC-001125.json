@@ -1,0 +1,38 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001125",
+      "printId": 19489,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "152/208",
+      "slotText": { "F0471": "这只宝可梦所受到的招式的伤害「-20」。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001125",
+        "definitionId": "GC-001125.v1",
+        "name": "多丽米亚",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0471",
+            "name": "毛皮大衣",
+            "staticModifiers": [{ "kind": "damage_in", "scope": "self", "delta": -20 }]
+          }
+        ],
+        "attacks": [{ "id": "D1898", "name": "咬住", "cost": [11, 11, 11], "damage": 80 }]
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001043",
+      "printId": 22858,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "069/086",
+      "slotText": {
+        "E1069": "这个招式的伤害不计算对手战斗宝可梦身上所附加的效果。",
+        "E1199": "抛掷1次硬币，如果为正面，则追加造成60伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-001043",
+      "printId": 22939,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "150/086",
+      "slotText": {
+        "E1069": "这个招式的伤害不计算对手战斗宝可梦身上所附加的效果。",
+        "E1199": "抛掷1次硬币，如果为正面，则追加造成60伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001043",
+        "definitionId": "GC-001043.v1",
+        "name": "赤面龙",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 10,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": null,
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1069",
+            "name": "撕裂",
+            "cost": [11],
+            "damage": 40,
+            "ignore": { "defenderEffects": true }
+          },
+          {
+            "id": "E1199",
+            "name": "猛袭",
+            "cost": [2, 3, 11],
+            "damage": 90,
+            "coin": { "count": 1, "per": 60 }
+          }
+        ]
+      }
+    }
+  ]
+}

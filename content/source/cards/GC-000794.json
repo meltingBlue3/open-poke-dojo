@@ -1,0 +1,55 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000794",
+      "printId": 16182,
+      "setCode": "CSV7C",
+      "collectorNumber": "016/204",
+      "slotText": {
+        "F0142": "当这只宝可梦，在战斗场上受到对手宝可梦的招式的伤害时，会令使用了招式的宝可梦陷入【中毒】状态。",
+        "E2174": "在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000794",
+        "definitionId": "GC-000794.v1",
+        "name": "罗丝雷朵",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [{ "id": "F0142", "name": "毒刺", "script": "std.retaliate-poison" }],
+        "attacks": [
+          {
+            "id": "E2174",
+            "name": "束缚",
+            "cost": [11, 11],
+            "damage": 70,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_retreat",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "毒蔷薇"
+      }
+    }
+  ]
+}

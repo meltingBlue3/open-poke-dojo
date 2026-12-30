@@ -1,0 +1,58 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000228",
+      "printId": 15278,
+      "setCode": "MISSION04",
+      "collectorNumber": "082/SV-P",
+      "slotText": { "E2659": "抛掷1次硬币如果为反面，则这个招式失败。" }
+    },
+    {
+      "gameplayId": "GC-000228",
+      "printId": 16042,
+      "setCode": "CSVL2C",
+      "collectorNumber": "049/052",
+      "slotText": {
+        "E2659": "抛掷1次硬币如果为反面，则这个招式失败。"
+      }
+    },
+    {
+      "gameplayId": "GC-000228",
+      "printId": 16080,
+      "setCode": "CSVL2C",
+      "collectorNumber": "087/052",
+      "slotText": {
+        "E2659": "抛掷1次硬币如果为反面，则这个招式失败。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000228",
+        "definitionId": "GC-000228.v1",
+        "name": "爱吃豚",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2659",
+            "name": "胡思乱撞",
+            "cost": [11, 11, 11],
+            "damage": 70,
+            "coin": "fail_on_tails"
+          }
+        ]
+      }
+    }
+  ]
+}

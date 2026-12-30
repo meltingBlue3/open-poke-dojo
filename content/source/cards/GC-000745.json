@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000745",
+      "printId": 17431,
+      "setCode": "CSV8C",
+      "collectorNumber": "054/207"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000745",
+        "definitionId": "GC-000745.v1",
+        "name": "龙虾小兵",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 3,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1761", "name": "夹住", "cost": [3, 3, 11], "damage": 60 }]
+      }
+    }
+  ]
+}

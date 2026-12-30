@@ -1,0 +1,106 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001335",
+      "printId": 16270,
+      "setCode": "CSV7C",
+      "collectorNumber": "104/204",
+      "slotText": {
+        "E0133": "如果自己场上，有与对手场上宝可梦相同属性的宝可梦的话，则追加造成120伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-001335",
+      "printId": 17253,
+      "setCode": "CBB4C",
+      "collectorNumber": "27 01/07",
+      "slotText": {
+        "E0133": "如果自己场上，有与对手场上宝可梦相同属性的宝可梦的话，则追加造成120伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-001335",
+      "printId": 17254,
+      "setCode": "CBB4C",
+      "collectorNumber": "27 02/07",
+      "slotText": {
+        "E0133": "如果自己场上，有与对手场上宝可梦相同属性的宝可梦的话，则追加造成120伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-001335",
+      "printId": 17255,
+      "setCode": "CBB4C",
+      "collectorNumber": "27 03/07",
+      "slotText": {
+        "E0133": "如果自己场上，有与对手场上宝可梦相同属性的宝可梦的话，则追加造成120伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-001335",
+      "printId": 17256,
+      "setCode": "CBB4C",
+      "collectorNumber": "27 04/07",
+      "slotText": {
+        "E0133": "如果自己场上，有与对手场上宝可梦相同属性的宝可梦的话，则追加造成120伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-001335",
+      "printId": 17257,
+      "setCode": "CBB4C",
+      "collectorNumber": "27 05/07",
+      "slotText": {
+        "E0133": "如果自己场上，有与对手场上宝可梦相同属性的宝可梦的话，则追加造成120伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-001335",
+      "printId": 17258,
+      "setCode": "CBB4C",
+      "collectorNumber": "27 06/07",
+      "slotText": {
+        "E0133": "如果自己场上，有与对手场上宝可梦相同属性的宝可梦的话，则追加造成120伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-001335",
+      "printId": 17259,
+      "setCode": "CBB4C",
+      "collectorNumber": "27 07/07",
+      "slotText": {
+        "E0133": "如果自己场上，有与对手场上宝可梦相同属性的宝可梦的话，则追加造成120伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001335",
+        "definitionId": "GC-001335.v1",
+        "name": "眷恋云",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1658", "name": "爱心标志", "cost": [11], "damage": 30 },
+          {
+            "id": "E0133",
+            "name": "爱的共振",
+            "cost": [5, 11, 11],
+            "damage": 80,
+            "script": "std.love-resonance"
+          }
+        ]
+      }
+    }
+  ]
+}

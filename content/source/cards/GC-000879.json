@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000879",
+      "printId": 14345,
+      "setCode": "CSV4C",
+      "collectorNumber": "106/129"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000879",
+        "definitionId": "GC-000879.v1",
+        "name": "小约克",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0961", "name": "后踢", "cost": [11], "damage": 20 }]
+      }
+    }
+  ]
+}

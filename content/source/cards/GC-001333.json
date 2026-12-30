@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001333",
+      "printId": 18584,
+      "setCode": "CSV9C",
+      "collectorNumber": "014/208",
+      "slotText": {
+        "E0354": "回复这只宝可梦「20」HP。",
+        "E1467": "若希望，可将这只宝可梦身上附着的所有能量放回手牌，追加造成80伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001333",
+        "definitionId": "GC-001333.v1",
+        "name": "萨戮德",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0354",
+            "name": "绿叶吸取",
+            "cost": [1],
+            "damage": 20,
+            "a5Effect": [{ "kind": "heal", "target": "source", "amount": 20 }]
+          },
+          {
+            "id": "E1467",
+            "name": "丛林鞭打",
+            "cost": [1, 1, 11],
+            "damage": 80,
+            "preDamageEffect": [{ "kind": "behavior", "id": "std.return-all-energy-bonus" }],
+            "preDamageCount": { "step": 0, "per": 80 }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000813",
+      "printId": 18049,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "033/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000813",
+        "definitionId": "GC-000813.v1",
+        "name": "魅力喵",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0637", "name": "钩住", "cost": [11], "damage": 20 }]
+      }
+    }
+  ]
+}

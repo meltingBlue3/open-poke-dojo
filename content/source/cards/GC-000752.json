@@ -1,0 +1,48 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000752",
+      "printId": 19255,
+      "setCode": "PROMOSVEVENT03",
+      "collectorNumber": "278/SV-P",
+      "slotText": {
+        "E2922": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不会受到招式的伤害和效果影响。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000752",
+        "definitionId": "GC-000752.v1",
+        "name": "变隐龙",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2922",
+            "name": "隐形攻击",
+            "cost": [11, 11, 11],
+            "damage": 80,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [{ "kind": "behavior", "id": "std.protect-next-attack-turn" }],
+                "tails": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000049",
+      "printId": 13965,
+      "setCode": "CSVL1C",
+      "collectorNumber": "038/049",
+      "slotText": { "E2009": "选择自己牌库中的1张竞技场，在给对手看过之后，加入手牌。并重洗牌库。" }
+    },
+    {
+      "gameplayId": "GC-000049",
+      "printId": 14004,
+      "setCode": "CSVL1C",
+      "collectorNumber": "077/049",
+      "slotText": {
+        "E2009": "选择自己牌库中的1张竞技场，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000049",
+      "printId": 14033,
+      "setCode": "CSVL1C",
+      "collectorNumber": "106/049",
+      "slotText": {
+        "E2009": "选择自己牌库中的1张竞技场，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000049",
+        "definitionId": "GC-000049.v1",
+        "name": "帕底亚 乌波",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 7,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2009",
+            "name": "找寻巢穴",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "search_deck",
+                "max": 1,
+                "filter": "trainer",
+                "predicate": { "kind": "subtype", "value": "stadium" },
+                "reveal": true
+              },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          { "id": "D1300", "name": "冲撞", "cost": [7], "damage": 10 }
+        ]
+      }
+    }
+  ]
+}

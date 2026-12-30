@@ -18,9 +18,9 @@ import {
 import { evolve, item, opening, prize, promote } from "./m710-fixture.js";
 import { battery, retreat, rivalTarget } from "./m714-fixture.js";
 
-const ghost = source("P092.17045"),
-  haunter = source("P093.17046"),
-  gengar = source("Y1434");
+const ghost = source("GC-000244"),
+  haunter = source("GC-000273"),
+  gengar = source("GC-001545");
 const build = [...opening, evolve(haunter), ...opening, evolve(gengar)];
 const protectedEnergy: CardDefinition = {
   ...identity("guard"),
@@ -83,9 +83,9 @@ test("Trick Step transfers without firing the curse; reattaching from discard is
   expect(g.s.players.B.bench[0]!.damageCounters).toBe(0);
   expect(g.s.players.B.active!.attachments).toHaveLength(1);
 });
-const valiant = source("Y1368"),
-  moth = source("P0994.15612"),
-  fire = source("Y458"),
+const valiant = source("GC-001492"),
+  moth = source("GC-000430"),
+  fire = source("GC-001785"),
   free = basic("free", { retreat: 0 });
 const swap = { kind: "switch_active", side: "self", target: "active" } as const;
 const switcher = item("switch", swap);

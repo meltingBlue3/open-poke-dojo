@@ -1,0 +1,91 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000061",
+      "printId": 11388,
+      "setCode": "151C",
+      "collectorNumber": "025/151",
+      "slotText": {
+        "E0218": "选择自己牌库中的1张「基本【雷】能量」，附着于这只宝可梦身上。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000061",
+      "printId": 11827,
+      "setCode": "151C1",
+      "collectorNumber": "170/151",
+      "slotText": {
+        "E0218": "选择自己牌库中的1张「基本【雷】能量」，附着于这只宝可梦身上。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000061",
+      "printId": 13078,
+      "setCode": "151C2",
+      "collectorNumber": "171/151",
+      "slotText": {
+        "E0218": "选择自己牌库中的1张「基本【雷】能量」，附着于这只宝可梦身上。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000061",
+      "printId": 14635,
+      "setCode": "151C3",
+      "collectorNumber": "172/151",
+      "slotText": {
+        "E0218": "选择自己牌库中的1张「基本【雷】能量」，附着于这只宝可梦身上。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000061",
+      "printId": 14636,
+      "setCode": "151C4",
+      "collectorNumber": "173/151",
+      "slotText": {
+        "E0218": "选择自己牌库中的1张「基本【雷】能量」，附着于这只宝可梦身上。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000061",
+      "printId": 16160,
+      "setCode": "PROMOSV08",
+      "collectorNumber": "090/SV-P",
+      "slotText": {
+        "E0218": "选择自己牌库中的1张「基本【雷】能量」，附着于这只宝可梦身上。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000061",
+        "definitionId": "GC-000061.v1",
+        "name": "皮卡丘",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0218",
+            "name": "充电",
+            "cost": [4],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "attach_deck_energy", "max": 1, "attribute": 4, "toSource": true },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          { "id": "D1314", "name": "皮卡拳", "cost": [4, 4, 11], "damage": 50 }
+        ]
+      }
+    }
+  ]
+}

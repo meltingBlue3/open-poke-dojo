@@ -1,0 +1,45 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000946",
+      "printId": 19960,
+      "setCode": "CSV10C",
+      "collectorNumber": "009/222",
+      "slotText": {
+        "E2736": "选择自己牌库中1张从这只宝可梦进化而来的卡牌，放于这只宝可梦身上进行进化。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000946",
+        "definitionId": "GC-000946.v1",
+        "name": "石居蟹",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2736",
+            "name": "觉醒",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "evolve_from_deck", "target": "source", "ignoreTiming": true },
+              { "kind": "shuffle_deck" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

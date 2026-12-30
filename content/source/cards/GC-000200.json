@@ -1,0 +1,123 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000200",
+      "printId": 11212,
+      "setCode": "CBB1C",
+      "collectorNumber": "02 01/08",
+      "slotText": {
+        "E0092": "将对手的战斗宝可梦与备战宝可梦互换。[放于战斗场的宝可梦由对手选择。]"
+      }
+    },
+    {
+      "gameplayId": "GC-000200",
+      "printId": 11213,
+      "setCode": "CBB1C",
+      "collectorNumber": "02 02/08",
+      "slotText": {
+        "E0092": "将对手的战斗宝可梦与备战宝可梦互换。[放于战斗场的宝可梦由对手选择。]"
+      }
+    },
+    {
+      "gameplayId": "GC-000200",
+      "printId": 11214,
+      "setCode": "CBB1C",
+      "collectorNumber": "02 03/08",
+      "slotText": {
+        "E0092": "将对手的战斗宝可梦与备战宝可梦互换。[放于战斗场的宝可梦由对手选择。]"
+      }
+    },
+    {
+      "gameplayId": "GC-000200",
+      "printId": 11215,
+      "setCode": "CBB1C",
+      "collectorNumber": "02 04/08",
+      "slotText": {
+        "E0092": "将对手的战斗宝可梦与备战宝可梦互换。[放于战斗场的宝可梦由对手选择。]"
+      }
+    },
+    {
+      "gameplayId": "GC-000200",
+      "printId": 11216,
+      "setCode": "CBB1C",
+      "collectorNumber": "02 05/08",
+      "slotText": {
+        "E0092": "将对手的战斗宝可梦与备战宝可梦互换。[放于战斗场的宝可梦由对手选择。]"
+      }
+    },
+    {
+      "gameplayId": "GC-000200",
+      "printId": 11217,
+      "setCode": "CBB1C",
+      "collectorNumber": "02 06/08",
+      "slotText": {
+        "E0092": "将对手的战斗宝可梦与备战宝可梦互换。[放于战斗场的宝可梦由对手选择。]"
+      }
+    },
+    {
+      "gameplayId": "GC-000200",
+      "printId": 11218,
+      "setCode": "CBB1C",
+      "collectorNumber": "02 07/08",
+      "slotText": {
+        "E0092": "将对手的战斗宝可梦与备战宝可梦互换。[放于战斗场的宝可梦由对手选择。]"
+      }
+    },
+    {
+      "gameplayId": "GC-000200",
+      "printId": 11219,
+      "setCode": "CBB1C",
+      "collectorNumber": "02 08/08",
+      "slotText": {
+        "E0092": "将对手的战斗宝可梦与备战宝可梦互换。[放于战斗场的宝可梦由对手选择。]"
+      }
+    },
+    {
+      "gameplayId": "GC-000200",
+      "printId": 12669,
+      "setCode": "CSV2C",
+      "collectorNumber": "011/128",
+      "slotText": {
+        "E0092": "将对手的战斗宝可梦与备战宝可梦互换。[放于战斗场的宝可梦由对手选择。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000200",
+        "definitionId": "GC-000200.v1",
+        "name": "蒂蕾喵",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0044", "name": "种子炸弹", "cost": [1], "damage": 30 },
+          {
+            "id": "E0092",
+            "name": "魔法鞭打",
+            "cost": [11, 11],
+            "damage": 50,
+            "a5Effect": [
+              {
+                "kind": "switch_active",
+                "side": "opponent",
+                "target": "active",
+                "chooser": "opponent"
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "新叶喵"
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000815",
+      "printId": 16260,
+      "setCode": "CSV7C",
+      "collectorNumber": "094/204",
+      "slotText": { "E0369": "如果对手的战斗宝可梦是【超】宝可梦的话，则追加造成30伤害。" }
+    },
+    {
+      "gameplayId": "GC-000815",
+      "printId": 16373,
+      "setCode": "CSV7C",
+      "collectorNumber": "207/204",
+      "slotText": {
+        "E0369": "如果对手的战斗宝可梦是【超】宝可梦的话，则追加造成30伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000815",
+      "printId": 17289,
+      "setCode": "PROMOSVEVENT02",
+      "collectorNumber": "183/SV-P",
+      "slotText": {
+        "E0369": "如果对手的战斗宝可梦是【超】宝可梦的话，则追加造成30伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000815",
+        "definitionId": "GC-000815.v1",
+        "name": "铜镜怪",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 5,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0369",
+            "name": "镜面攻击",
+            "cost": [5],
+            "damage": 10,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "opponent_active_matches",
+                "predicate": { "kind": "attribute", "value": 5 }
+              },
+              "then": { "kind": "const", "value": 30 }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001027",
+      "printId": 22527,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "072/086",
+      "slotText": {
+        "E1062": "如果对手的战斗宝可梦为进化宝可梦的话，则追加造成80伤害。",
+        "E0983": "如果对手的战斗宝可梦为【基础】宝可梦的话，则令其【昏厥】。"
+      }
+    },
+    {
+      "gameplayId": "GC-001027",
+      "printId": 22607,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "152/086",
+      "slotText": {
+        "E1062": "如果对手的战斗宝可梦为进化宝可梦的话，则追加造成80伤害。",
+        "E0983": "如果对手的战斗宝可梦为【基础】宝可梦的话，则令其【昏厥】。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001027",
+        "definitionId": "GC-001027.v1",
+        "name": "双斧战龙",
+        "category": "pokemon",
+        "hp": 170,
+        "attribute": 10,
+        "retreat": 3,
+        "stage": "stage2",
+        "weakness": null,
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1062",
+            "name": "挥落",
+            "cost": [11, 11],
+            "damage": 80,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "opponent_active_matches",
+                "predicate": {
+                  "kind": "basic",
+                  "value": false
+                }
+              },
+              "then": {
+                "kind": "const",
+                "value": 80
+              }
+            }
+          },
+          {
+            "id": "E0983",
+            "name": "巨斧冲撞",
+            "cost": [6, 8, 11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "std.knockout-opponent-active-basic"
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "斧牙龙",
+        "skipFrom": "牙牙"
+      }
+    }
+  ]
+}

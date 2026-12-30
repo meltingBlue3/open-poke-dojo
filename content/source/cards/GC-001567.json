@@ -1,0 +1,29 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001567",
+      "printId": 17554,
+      "setCode": "CSV8C",
+      "collectorNumber": "177/207",
+      "text": "查看自己牌库下方7张卡牌，选择其中1张宝可梦，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001567",
+        "definitionId": "GC-001567.v1",
+        "name": "黑暗球",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "behavior",
+            "id": "std.bottom-seven-pokemon"
+          }
+        ]
+      }
+    }
+  ]
+}

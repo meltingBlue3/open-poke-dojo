@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000386",
+      "printId": 16819,
+      "setCode": "CSVSC",
+      "collectorNumber": "048/066"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000386",
+        "definitionId": "GC-000386.v1",
+        "name": "摩托蜥",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1726", "name": "尾鞭", "cost": [11], "damage": 10 },
+          { "id": "D1727", "name": "高速攻击", "cost": [11, 11], "damage": 50 }
+        ]
+      }
+    }
+  ]
+}

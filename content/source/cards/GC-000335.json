@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000335",
+      "printId": 18585,
+      "setCode": "CSV9C",
+      "collectorNumber": "015/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000335",
+        "definitionId": "GC-000335.v1",
+        "name": "热辣娃",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1830", "name": "鲁莽头击", "cost": [11, 11], "damage": 20 }]
+      }
+    }
+  ]
+}

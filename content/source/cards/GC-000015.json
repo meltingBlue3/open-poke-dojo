@@ -1,0 +1,92 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000015",
+      "printId": 20080,
+      "setCode": "CSV10C",
+      "collectorNumber": "129/222",
+      "slotText": {
+        "E0423": "令对手的战斗宝可梦陷入【混乱】状态。",
+        "F0137": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，可以使用1次。给对手的1只宝可梦身上放置2个伤害指示物。"
+      }
+    },
+    {
+      "gameplayId": "GC-000015",
+      "printId": 22387,
+      "setCode": "PROMOSVEVENT06",
+      "collectorNumber": "469/SV-P",
+      "slotText": {
+        "E0423": "令对手的战斗宝可梦陷入【混乱】状态。",
+        "F0137": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，可以使用1次。给对手的1只宝可梦身上放置2个伤害指示物。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000015",
+        "definitionId": "GC-000015.v1",
+        "name": "火箭队的大嘴蝠",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0137",
+            "name": "暗中咬住",
+            "activation": {
+              "trigger": "hand_evolution",
+              "effect": [
+                {
+                  "kind": "optional",
+                  "nodes": [
+                    {
+                      "kind": "select_target",
+                      "side": "opponent",
+                      "zone": "board"
+                    },
+                    {
+                      "kind": "place_counter",
+                      "count": 2
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0423",
+            "name": "奇异之光",
+            "cost": [7],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "condition",
+                "side": "opponent",
+                "spec": {
+                  "kind": "confusion"
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "火箭队的超音蝠"
+      }
+    }
+  ]
+}

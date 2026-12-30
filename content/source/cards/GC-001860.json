@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001860",
+      "printId": 8008,
+      "setCode": "CS4bC",
+      "collectorNumber": "124/132",
+      "text": "从牌库找最多2张汇流能量，分别附给己方不同的「汇流」宝可梦，然后洗牌。"
+    },
+    {
+      "gameplayId": "GC-001860",
+      "printId": 13124,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "140/177",
+      "text": "选择自己最多2只「汇流」宝可梦，各附着1张自己牌库中的「汇流能量」。并重洗牌库。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001860",
+        "definitionId": "GC-001860.v1",
+        "name": "小菊儿的璀璨",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "attach_deck_energy",
+            "max": 2,
+            "anyEnergy": true,
+            "energyName": "汇流能量",
+            "hostTrait": "fusion_strike",
+            "distinctTargets": true
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ]
+      }
+    }
+  ]
+}

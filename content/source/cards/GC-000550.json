@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000550",
+      "printId": 16325,
+      "setCode": "CSV7C",
+      "collectorNumber": "159/204",
+      "slotText": { "E1853": "查看对手的手牌。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000550",
+        "definitionId": "GC-000550.v1",
+        "name": "咕咕",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1853",
+            "name": "寂静之翼",
+            "cost": [11, 11],
+            "damage": 20,
+            "a5Effect": [{ "kind": "behavior", "id": "std.inspect-opposing-hand" }]
+          }
+        ]
+      }
+    }
+  ]
+}

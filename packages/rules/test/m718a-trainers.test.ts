@@ -42,11 +42,11 @@ import {
   promote,
 } from "./m710-fixture.js";
 
-const ball = source("Y1466"),
-  cipher = source("Y1417"),
-  gear = source("Y287"),
-  flute = source("Y1464"),
-  box = source("Y1401");
+const ball = source("GC-001567"),
+  cipher = source("GC-001530"),
+  gear = source("GC-001736"),
+  flute = source("GC-001565"),
+  box = source("GC-001515");
 const dragon = basic("dragon", { attribute: Energy.Dragon, hp: 300 });
 const wave = basic("wave", {
   attacks: [
@@ -126,7 +126,7 @@ test("a public full bench prevents flute use before the deck is seen", () => {
 test.each([true, false])(
   "surprise bomb places effect counters on the appropriate side, heads=%s",
   (heads) => {
-    const bomb = source("Y1612");
+    const bomb = source("GC-001684");
     const g = testGame([dummy, bomb], [play(bomb), ...(heads ? [host(1)] : [])], {
       B: [dummy, dummy],
       bench: { B: [1] },
@@ -141,7 +141,7 @@ test("order box ends through checkup even if the private item search declines", 
   expect(g.s.current).toBe("B");
   expect(g.s.events.some((e) => e.type === "checkup")).toBe(true);
 });
-test.each(["Y1433", "Y1408"])(
+test.each(["GC-001544", "GC-001522"])(
   "conditional deck search can decline without leaking candidates: %s",
   (gid) => {
     const c = source(gid);
@@ -150,7 +150,7 @@ test.each(["Y1433", "Y1408"])(
   },
 );
 test("trimmer counts the paid Item outside the hand and the rival chooses first", () => {
-  const c = source("Y1405");
+  const c = source("GC-001519");
   const g = testGame(
     [dummy, c],
     [
@@ -163,9 +163,9 @@ test("trimmer counts the paid Item outside the hand and the rival chooses first"
   expect([g.s.players.A.hand.length, g.s.players.B.hand.length]).toEqual([5, 5]);
 });
 test.each([
-  ["Y1530", 2],
-  ["Y753", 1],
-  ["Y1681", 4],
+  ["GC-001623", 2],
+  ["GC-001847", 1],
+  ["GC-001718", 4],
 ] as const)("healing %s has a damage gate and precise scope", (gid, remaining) => {
   const c = source(gid);
   const g = testGame([dragon, dummy, c], [notPlayable(c), pass, hit("wave"), play(c)], {
@@ -173,23 +173,23 @@ test.each([
     bench: { A: [1] },
   });
   expect(g.s.players.A.active!.damageCounters).toBe(remaining);
-  expect(g.s.players.A.bench[0]!.damageCounters).toBe(gid === "Y1681" ? 0 : 4);
+  expect(g.s.players.A.bench[0]!.damageCounters).toBe(gid === "GC-001718" ? 0 : 4);
 });
 test("Dragon Elixir cannot heal a wounded non-Dragon", () => {
-  const c = source("Y1530");
+  const c = source("GC-001623");
   testGame([dummy, c], [pass, hit("wave"), notPlayable(c)], { B: [wave] });
 });
 test.each([true, false])(
   "comedian returns both hands before its single owner flip (%s)",
   (heads) => {
-    const c = source("Y1688");
+    const c = source("GC-001722");
     const g = testGame([dummy, c], [...opening, play(c)], { tape: [order(52), order(53), heads] });
     expect([g.s.players.A.hand.length, g.s.players.B.hand.length]).toEqual(heads ? [5, 3] : [3, 5]);
   },
 );
 test("strip equipment targets one opponent; discard one Tool and one whole special Energy", () => {
-  const c = source("Y1619"),
-    goggles = source("Y1289");
+  const c = source("GC-001691"),
+    goggles = source("GC-001437");
   const g = testGame(
     [dummy, c],
     [pass, equip(goggles), attach(special), pass, play(c), host(), pick(1), pick(1)],
@@ -199,7 +199,7 @@ test("strip equipment targets one opponent; discard one Tool and one whole speci
   expect(g.s.players.B.discard).toHaveLength(2);
 });
 test("fan responds to positive opposing attack damage, never splits multi-unit Energy", () => {
-  const c = source("Y1479");
+  const c = source("GC-001580");
   const g = testGame([dummy, c], [equip(c), pass, attach(special), hit("hit"), pick(1), host()], {
     B: [dummy, dummy, special],
     bench: { B: [1] },
@@ -208,9 +208,9 @@ test("fan responds to positive opposing attack damage, never splits multi-unit E
   expect(g.s.players.B.bench[0]!.attachments[0]?.role).toBe("special_energy");
 });
 test("goggles and balloon query the current stage under tool suppression", () => {
-  const goggles = source("Y1289"),
-    balloon = source("Y1290"),
-    tower = source("Y1491");
+  const goggles = source("GC-001437"),
+    balloon = source("GC-001438"),
+    tower = source("GC-001592");
   const first = basic("first", { weakness: { attribute: Energy.Water, factor: 2 } });
   const one = basic("one", {
     basic: false,
@@ -249,8 +249,8 @@ test("goggles and balloon query the current stage under tool suppression", () =>
   );
 });
 test("wilds applies to both sides except Fighting; replacing it removes the extra retreat cost", () => {
-  const wilds = source("Y1299"),
-    tower = source("Y1491"),
+  const wilds = source("GC-001447"),
+    tower = source("GC-001592"),
     fighting = basic("fighter", { attribute: Energy.Fighting });
   const costs = (a: number, b: number) =>
     check((s, g) => {
@@ -265,7 +265,7 @@ test("wilds applies to both sides except Fighting; replacing it removes the extr
   });
 });
 test("practice room applies only to opponent Active damage of Stage 1 attackers", () => {
-  const room = source("Y1328"),
+  const room = source("GC-001470"),
     one = basic("stage one", { ...wave, basic: false, stage: "stage1", evolvesFrom: dummy.name });
   const g = testGame([dummy, one, room], [field(room), ...opening, evolve(one), hit("wave")], {
     B: [dummy, dummy],
@@ -277,7 +277,7 @@ test("practice room applies only to opponent Active damage of Stage 1 attackers"
 });
 test("vest applies only while behind on prizes", () => {
   const weak = basic("weak", { hp: 10 }),
-    vest = source("Y1319");
+    vest = source("GC-001461");
   const g = testGame(
     [weak, dummy, vest],
     [equip(vest, 1), pass, hit("wave"), prize("B"), promote("A"), pass, hit("wave")],
@@ -286,8 +286,8 @@ test("vest applies only while behind on prizes", () => {
   expect(g.s.players.A.active!.damageCounters).toBe(8);
 });
 test("Levincia requires public basic Lightning and enforces 1..2; Cycling Road needs a nonempty deck", () => {
-  const city = source("Y1630"),
-    cycling = source("Y1380"),
+  const city = source("GC-001702"),
+    cycling = source("GC-001504"),
     discard = pay(2),
     empty = drain("self");
   testGame(
@@ -310,11 +310,11 @@ test("Levincia requires public basic Lightning and enforces 1..2; Cycling Road n
 });
 
 test("machine includes a name substring only on a Tool; Buddy matches the current opposing name", () => {
-  const machine = source("Y1433"),
-    buddy = source("Y1408"),
-    tm = source("Y1317");
+  const machine = source("GC-001544"),
+    buddy = source("GC-001522"),
+    tm = source("GC-001459");
   const fixtureTool = {
-    ...source("Y1289"),
+    ...source("GC-001437"),
     name: "复刻 招式学习器 试验",
     gameplayId: "fixture-tool" as CardDefinition["gameplayId"],
     definitionId: "fixture-tool.r1" as CardDefinition["definitionId"],

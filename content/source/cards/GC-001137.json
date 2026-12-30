@@ -1,0 +1,37 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001137",
+      "printId": 11859,
+      "setCode": "CSV1C",
+      "collectorNumber": "032/127"
+    },
+    {
+      "gameplayId": "GC-001137",
+      "printId": 14024,
+      "setCode": "CSVL1C",
+      "collectorNumber": "097/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001137",
+        "definitionId": "GC-001137.v1",
+        "name": "铁臂枪虾",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1377", "name": "夹住", "cost": [3], "damage": 10 }]
+      }
+    }
+  ]
+}

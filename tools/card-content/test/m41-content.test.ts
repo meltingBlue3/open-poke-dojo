@@ -37,8 +37,8 @@ test("M4.1 ships all three exact SQLite prints in a separate, deterministic prac
     const standard = packageM41.profiles.standard!.content;
     if (id === hollow) {
       // M7.15.2 admits the H-mark primary print to Standard alongside the M4 practice profile.
-      expect(standard.prints[id]).toMatchObject({ printId: hollow, gameplayId: "Y1547" });
-      expect(standard.definitions.Y1547).toEqual(profile.content.definitions.Y1547);
+      expect(standard.prints[id]).toMatchObject({ printId: hollow, gameplayId: "GC-001640" });
+      expect(standard.definitions["GC-001640"]).toEqual(profile.content.definitions["GC-001640"]);
     } else {
       expect(standard.prints[id]).toBeUndefined();
     }
@@ -52,11 +52,11 @@ test("M4.1 ships all three exact SQLite prints in a separate, deterministic prac
 });
 
 test("M4.1 Stadium and Radiant definitions exactly match the validated M2.3 builders", () => {
-  const d = profile.content.definitions.Y1547!;
+  const d = profile.content.definitions["GC-001640"]!;
   expect(d).toEqual(
     staticStadiumCard({
-      gameplayId: "Y1547",
-      definitionId: "T0645",
+      gameplayId: "GC-001640",
+      definitionId: "GC-001640.v1",
       name: "零之大空洞",
       staticModifiers: [
         staticMod.benchLimit({
@@ -67,7 +67,7 @@ test("M4.1 Stadium and Radiant definitions exactly match the validated M2.3 buil
       ],
     }),
   );
-  const mon = profile.content.definitions.Y1008!;
+  const mon = profile.content.definitions["GC-001337"]!;
   if (mon.category !== "pokemon") throw Error("expected Pokémon");
   expect(mon).toMatchObject({
     hp: 130,

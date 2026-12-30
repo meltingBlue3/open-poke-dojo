@@ -19,8 +19,8 @@ import {
   opt,
 } from "./m71-fixture.js";
 import type { ScenarioStep } from "./table-scenarios.js";
-const water = source("Y459"),
-  psychic = source("Y461");
+const water = source("GC-001786"),
+  psychic = source("GC-001788");
 const bench = (d: CardDefinition): ScenarioStep => ({
   handAct: (h, g) => ({ kind: "play", card: h(cardIndex(g, d)) }),
 });
@@ -43,11 +43,11 @@ test.each([0, 1])(
   "a named basic search excludes other trainers and matching evolutions, take %i",
   (n) => {
     const a = [
-      source("P0343"),
+      source("GC-000076"),
       G,
       ...Array<CardDefinition>(12).fill(G),
-      source("P0374"),
-      source("P0375"),
+      source("GC-000084"),
+      source("GC-000085"),
       dummy,
     ];
     const g = testGame(
@@ -69,12 +69,12 @@ test.each([0, 1])(
 );
 test("searching for Items can reveal a fossil and excludes both tools and supporters", () => {
   const a = [
-    source("P0179"),
+    source("GC-000046"),
     G,
     ...Array<CardDefinition>(12).fill(G),
-    source("Y1525"),
-    source("Y1291"),
-    source("Y1323"),
+    source("GC-001618"),
+    source("GC-001439"),
+    source("GC-001465"),
   ];
   const g = testGame(
     a,
@@ -91,7 +91,7 @@ test("searching for Items can reveal a fossil and excludes both tools and suppor
 });
 test("direct bench placement fills only free slots and still shuffles", () => {
   const a = [
-    source("P441.16332"),
+    source("GC-000820"),
     G,
     dummy,
     dummy,
@@ -110,7 +110,7 @@ test("direct bench placement fills only free slots and still shuffles", () => {
 });
 test("read-only scouting reveals the full hand privately and exposes no inspect event to observers", () => {
   const g = testGame(
-    [source("P519.22528"), G],
+    [source("GC-000898"), G],
     [
       attach(G),
       hit("E0064"),
@@ -121,7 +121,7 @@ test("read-only scouting reveals the full hand privately and exposes no inspect 
         return { kind: "select_cards", cards: [] };
       }),
     ],
-    { B: [dummy, source("Y1525"), source("Y1526")] },
+    { B: [dummy, source("GC-001618"), source("GC-001619")] },
   );
   expect(g.s.players.B.hand).toHaveLength(7);
   for (const o of observers.slice(1)) {
@@ -131,8 +131,8 @@ test("read-only scouting reveals the full hand privately and exposes no inspect 
   }
 });
 test.each([
-  ["Y1525", "P345.18572"],
-  ["Y1526", "P564.18614"],
+  ["GC-001618", "GC-000746"],
+  ["GC-001619", "GC-000957"],
 ])("the printed fossil %s becomes the exact Basic for %s", (parent, child) => {
   const a = source(parent),
     b = source(child);
@@ -142,7 +142,7 @@ test.each([
 test.each([true, false])(
   "fossil abilities follow stadium suppression=%s without lifting intrinsic limits",
   (mute) => {
-    const tower = source("Y1632"),
+    const tower = source("GC-001704"),
       pivot = basic("pivot", { retreat: 0 });
     const expose = (f: CardDefinition): ScenarioStep[] => [
       bench(f),
@@ -155,8 +155,8 @@ test.each([true, false])(
           ]
         : []),
     ];
-    const root = source("Y1525"),
-      cover = source("Y1526");
+    const root = source("GC-001618"),
+      cover = source("GC-001619");
     const r = testGame([pivot, root, tower], [...expose(root), pass]);
     expect(r.actions().some((a) => a.kind === "attack")).toBe(mute);
     const foe = basic("gust", {
@@ -180,10 +180,10 @@ test.each([true, false])(
   },
 );
 test("the verified Pidove line supports both normal evolution and Rare Candy", () => {
-  const a = source("P519.22528"),
-    b = source("P520.16334"),
-    c = source("P521.22530"),
-    candy = source("Y89");
+  const a = source("GC-000898"),
+    b = source("GC-000899"),
+    c = source("GC-000900"),
+    candy = source("GC-001865");
   const normal = testGame([a, b, c], [pass, pass, evolve(b), pass, pass, evolve(c)]);
   expect(normal.s.players.A.active!.layers).toHaveLength(3);
   const fast = testGame([a, c, candy], [pass, pass, evolve(c, 0, candy)]);
@@ -191,7 +191,7 @@ test("the verified Pidove line supports both normal evolution and Rare Candy", (
 });
 test.each([false, true])("Porygon transfers a whole rival Energy only on heads=%s", (heads) => {
   const g = testGame(
-    [source("P137.15688"), G],
+    [source("GC-000531"), G],
     [attach(G), pass, attach(special), pass, hit("E0665"), ...(heads ? [pick(), host()] : [])],
     { B: [dummy, dummy, special], bench: { B: [1] }, tape: [heads] },
   );
@@ -201,7 +201,7 @@ test.each([false, true])("Porygon transfers a whole rival Energy only on heads=%
 });
 test("Elgyem chooses two distinct opposing hosts and can pull a benched Energy forward", () => {
   const g = testGame(
-    [source("P605.22498"), psychic],
+    [source("GC-001014"), psychic],
     [attach(psychic), pass, attach(G, 1), pass, hit("E1240"), pick(), host()],
     { B: [dummy, dummy, G], bench: { B: [1] } },
   );
@@ -209,9 +209,9 @@ test("Elgyem chooses two distinct opposing hosts and can pull a benched Energy f
   expect(g.s.players.B.active!.damageCounters).toBe(0);
 });
 test.each([0, 1])("Toedscruel moves a rival Energy only when accepted, answer=%i", (answer) => {
-  const e = source("P0949");
+  const e = source("GC-000325");
   const g = testGame(
-    [source("P0948"), G, e],
+    [source("GC-000319"), G, e],
     [
       attach(G),
       pass,
@@ -228,14 +228,14 @@ test.each([0, 1])("Toedscruel moves a rival Energy only when accepted, answer=%i
   expect(g.s.players.B.bench[0]!.attachments).toHaveLength(answer);
 });
 test("Rocket's Zapdos gets the printed bonus only with its named special Energy", () => {
-  const e = source("Y1635");
-  const g = testGame([source("P0145"), L, e], [attach(L), pass, pass, attach(e), hit("E2417")]);
+  const e = source("GC-001707");
+  const g = testGame([source("GC-000037"), L, e], [attach(L), pass, pass, attach(e), hit("E2417")]);
   expect(g.s.players.B.active!.damageCounters).toBe(12);
 });
 test("Claydol discards every attached Energy after damage", () => {
-  const e = source("P0344");
+  const e = source("GC-000077");
   const g = testGame(
-    [source("P0343"), e, psychic, psychic, G],
+    [source("GC-000076"), e, psychic, psychic, G],
     [attach(psychic), pass, pass, evolve(e), attach(psychic), pass, pass, attach(G), hit("E3008")],
   );
   expect(g.s.players.B.active!.damageCounters).toBe(22);
@@ -243,12 +243,12 @@ test("Claydol discards every attached Energy after damage", () => {
   expect(g.s.players.A.discard.slice().sort()).toEqual(["A:2", "A:3", "A:4"]);
 });
 test("self and rival switches have different actors and endpoints", () => {
-  const first = testGame([source("P349.17433"), dummy, G], [attach(G), hit("E0539"), host()], {
+  const first = testGame([source("GC-000749"), dummy, G], [attach(G), hit("E0539"), host()], {
     bench: { A: [1] },
   });
   expect(first.s.players.A.active!.layers[0]!.card).toBe("A:1");
   const g = testGame(
-    [source("P821.13272"), G],
+    [source("GC-001256"), G],
     [
       attach(G),
       hit("E0373"),
@@ -264,9 +264,9 @@ test.each([true, false])(
   (guard) => {
     const target = basic("chosen", { protections: { preventAttackEffects: guard } });
     const active = basic("old", { protections: { preventAttackEffects: !guard } });
-    const e = source("P044.14659");
+    const e = source("GC-000097");
     const g = testGame(
-      [source("P043.14658"), e, G],
+      [source("GC-000096"), e, G],
       [attach(G), pass, pass, evolve(e), hit("E0998"), host()],
       { B: [active, target], bench: { B: [1] } },
     );
@@ -278,7 +278,7 @@ test.each([true, false])(
   (guard) => {
     const b = basic("new active", { protections: { preventAttackEffects: guard } });
     const g = testGame(
-      [source("P615.22485"), water],
+      [source("GC-001032"), water],
       [attach(water), hit("E1012"), { decide: ["A", { kind: "resolve", index: 0 }] }],
       { B: [dummy, b], bench: { B: [1] } },
     );
@@ -288,10 +288,10 @@ test.each([true, false])(
 );
 test("self and opposing mill each use the top card of the named deck", () => {
   const own = testGame(
-    [source("Y395.12729"), source("Y462")],
-    [attach(source("Y462")), hit("E1899")],
+    [source("GC-001763"), source("GC-001789")],
+    [attach(source("GC-001789")), hit("E1899")],
   );
-  const rival = testGame([source("P819.14765"), G], [attach(G), hit("E1517")]);
+  const rival = testGame([source("GC-001251"), G], [attach(G), hit("E1517")]);
   expect(own.s.players.A.discard).toEqual(["A:14"]);
   expect(rival.s.players.B.discard).toEqual(["B:13"]);
 });

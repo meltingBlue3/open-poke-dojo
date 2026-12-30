@@ -1,0 +1,38 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001738",
+      "printId": 16341,
+      "setCode": "CSV7C",
+      "collectorNumber": "175/204",
+      "text": "选择对手场上宝可梦身上附着的1个特殊能量，放于弃牌区。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "GC-001738",
+      "printId": 17636,
+      "setCode": "CSV8C",
+      "collectorNumber": "259/207",
+      "text": "选择对手场上宝可梦身上附着的1个特殊能量，放于弃牌区。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "GC-001738",
+      "printId": 19495,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "158/208",
+      "text": "选择对手场上宝可梦身上附着的1个特殊能量，放于弃牌区。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001738",
+        "definitionId": "GC-001738.v1",
+        "name": "改造之锤",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [{ "kind": "behavior", "id": "w2.enhanced" }]
+      }
+    }
+  ]
+}

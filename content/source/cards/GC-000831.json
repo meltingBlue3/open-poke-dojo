@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000831",
+      "printId": 19429,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "092/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000831",
+        "definitionId": "GC-000831.v1",
+        "name": "沙河马",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 6,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0271", "name": "撞击", "cost": [11, 11, 11], "damage": 70 }]
+      }
+    }
+  ]
+}

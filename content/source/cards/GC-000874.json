@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000874",
+      "printId": 22456,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "001/086"
+    },
+    {
+      "gameplayId": "GC-000874",
+      "printId": 22542,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "087/086"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000874",
+        "definitionId": "GC-000874.v1",
+        "name": "藤藤蛇",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0137", "name": "撞击", "cost": [1], "damage": 10 },
+          { "id": "D2043", "name": "藤鞭", "cost": [1, 1], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

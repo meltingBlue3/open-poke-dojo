@@ -1,0 +1,37 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000821",
+      "printId": 14723,
+      "setCode": "CSV5C",
+      "collectorNumber": "066/129"
+    },
+    {
+      "gameplayId": "GC-000821",
+      "printId": 19427,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "090/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000821",
+        "definitionId": "GC-000821.v1",
+        "name": "圆陆鲨",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1525", "name": "咬住", "cost": [6], "damage": 20 }]
+      }
+    }
+  ]
+}

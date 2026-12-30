@@ -1,0 +1,64 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000789",
+      "printId": 12762,
+      "setCode": "CSV2C",
+      "collectorNumber": "104/128",
+      "slotText": {
+        "E2105": "在下一个对手的回合，这只宝可梦不会受到【基础】宝可梦的招式的伤害。",
+        "E1603": "选择这只宝可梦身上附着的1个能量，放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000789",
+        "definitionId": "GC-000789.v1",
+        "name": "姆克鹰",
+        "category": "pokemon",
+        "hp": 150,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "stage2",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2105",
+            "name": "旋冲离闪",
+            "cost": [11, 11],
+            "damage": 60,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "prevent_attack_damage",
+                  "scope": "entity",
+                  "value": 1,
+                  "duration": "until_end_of_opponent_next_turn",
+                  "filter": { "attackerPredicate": { "kind": "basic", "value": true } }
+                }
+              }
+            ]
+          },
+          {
+            "id": "E1603",
+            "name": "力量爆破",
+            "cost": [11, 11, 11],
+            "damage": 180,
+            "a5Effect": [{ "kind": "discard_attached_energy", "target": "active", "count": 1 }]
+          }
+        ],
+        "evolvesFrom": "姆克鸟",
+        "skipFrom": "姆克儿"
+      }
+    }
+  ]
+}

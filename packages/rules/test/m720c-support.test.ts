@@ -26,10 +26,10 @@ import {
 } from "./m71-fixture.js";
 import type { ScenarioGame, ScenarioStep } from "./table-scenarios.js";
 
-const mela = source("Y1354");
-const fire = source("Y458");
-const castle = source("Y1628");
-const grass = source("Y1523");
+const mela = source("GC-001484");
+const fire = source("GC-001785");
+const castle = source("GC-001700");
+const grass = source("GC-001616");
 const low = basic("low HP", { hp: 20 });
 const spare = basic("spare", { hp: 400 });
 const bench = basic("reserve", { hp: 400 });
@@ -169,8 +169,8 @@ test("Mela remains playable with an empty deck after the mandatory turn draw", (
 });
 
 test("Mela's actual drawn card differs for its owner but remains hidden from all three other views", () => {
-  const hiddenX = source("Y459"),
-    hiddenY = source("Y460");
+  const hiddenX = source("GC-001786"),
+    hiddenY = source("GC-001787");
   function draw(xFirst: boolean) {
     // Both identities occur in the initial hand; the reordered private deck
     // positions therefore leave all public print ids and actions unchanged.
@@ -282,7 +282,7 @@ test("Relaxing Teagrass may return the opposing Active's single basic Energy", (
 // still requires discarding another hand card. Native DSL currently bypasses
 // that fee; the guarded SDK attach call refuses a hand attachment with a fee
 // even if the calling script has already paid it.
-const aurora = source("Y490");
+const aurora = source("GC-001799");
 const nativeTrial: CardDefinition = {
   ...identity("fee DSL probe"),
   category: "trainer",
@@ -319,7 +319,7 @@ const sdkCard: CardDefinition = {
   effect: [{ kind: "behavior", id: sdkTrial.id }],
 };
 
-test("Y1212 gap: native effect attachment of historical Aurora consumes no extra hand-card fee", () => {
+test("GC-001391 gap: native effect attachment of historical Aurora consumes no extra hand-card fee", () => {
   let hand = 0;
   testGame(
     [low, aurora, G, nativeTrial],
@@ -342,7 +342,7 @@ test("Y1212 gap: native effect attachment of historical Aurora consumes no extra
   );
 });
 
-test("Y1212 gap: SDK refuses fee-bearing hand attachment even with a paid extra fee", () => {
+test("GC-001391 gap: SDK refuses fee-bearing hand attachment even with a paid extra fee", () => {
   testGame(
     [low, aurora, G, sdkCard],
     [

@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000080",
+      "printId": 22190,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "020/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000080",
+        "definitionId": "GC-000080.v1",
+        "name": "皮皮",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D2033", "name": "月亮踢", "cost": [11, 11], "damage": 40 }]
+      }
+    }
+  ]
+}

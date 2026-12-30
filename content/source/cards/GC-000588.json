@@ -1,0 +1,125 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000588",
+      "printId": 16174,
+      "setCode": "CSV7C",
+      "collectorNumber": "008/204",
+      "slotText": {
+        "E0123": "造成对手所有宝可梦身上附着的【火】能量数量×60伤害。",
+        "E0042": "回复这只宝可梦「30」HP。"
+      }
+    },
+    {
+      "gameplayId": "GC-000588",
+      "printId": 18402,
+      "setCode": "CBB5C",
+      "collectorNumber": "06 01/07",
+      "slotText": {
+        "E0123": "造成对手所有宝可梦身上附着的【火】能量数量×60伤害。",
+        "E0042": "回复这只宝可梦「30」HP。"
+      }
+    },
+    {
+      "gameplayId": "GC-000588",
+      "printId": 18403,
+      "setCode": "CBB5C",
+      "collectorNumber": "06 02/07",
+      "slotText": {
+        "E0123": "造成对手所有宝可梦身上附着的【火】能量数量×60伤害。",
+        "E0042": "回复这只宝可梦「30」HP。"
+      }
+    },
+    {
+      "gameplayId": "GC-000588",
+      "printId": 18404,
+      "setCode": "CBB5C",
+      "collectorNumber": "06 03/07",
+      "slotText": {
+        "E0123": "造成对手所有宝可梦身上附着的【火】能量数量×60伤害。",
+        "E0042": "回复这只宝可梦「30」HP。"
+      }
+    },
+    {
+      "gameplayId": "GC-000588",
+      "printId": 18405,
+      "setCode": "CBB5C",
+      "collectorNumber": "06 04/07",
+      "slotText": {
+        "E0123": "造成对手所有宝可梦身上附着的【火】能量数量×60伤害。",
+        "E0042": "回复这只宝可梦「30」HP。"
+      }
+    },
+    {
+      "gameplayId": "GC-000588",
+      "printId": 18406,
+      "setCode": "CBB5C",
+      "collectorNumber": "06 05/07",
+      "slotText": {
+        "E0123": "造成对手所有宝可梦身上附着的【火】能量数量×60伤害。",
+        "E0042": "回复这只宝可梦「30」HP。"
+      }
+    },
+    {
+      "gameplayId": "GC-000588",
+      "printId": 18407,
+      "setCode": "CBB5C",
+      "collectorNumber": "06 06/07",
+      "slotText": {
+        "E0123": "造成对手所有宝可梦身上附着的【火】能量数量×60伤害。",
+        "E0042": "回复这只宝可梦「30」HP。"
+      }
+    },
+    {
+      "gameplayId": "GC-000588",
+      "printId": 18408,
+      "setCode": "CBB5C",
+      "collectorNumber": "06 07/07",
+      "slotText": {
+        "E0123": "造成对手所有宝可梦身上附着的【火】能量数量×60伤害。",
+        "E0042": "回复这只宝可梦「30」HP。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000588",
+        "definitionId": "GC-000588.v1",
+        "name": "向日花怪",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0123",
+            "name": "日光反射",
+            "cost": [1],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 60,
+              "expr": { "kind": "attached_energy_units", "scope": "opponent_board", "attribute": 2 }
+            }
+          },
+          {
+            "id": "E0042",
+            "name": "超级吸取",
+            "cost": [1, 11],
+            "damage": 50,
+            "a5Effect": [{ "kind": "heal", "target": "source", "amount": 30 }]
+          }
+        ],
+        "evolvesFrom": "向日种子"
+      }
+    }
+  ]
+}

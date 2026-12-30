@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000957",
+      "printId": 18614,
+      "setCode": "CSV9C",
+      "collectorNumber": "044/208",
+      "slotText": { "E2962": "将这只宝可梦与备战宝可梦互换。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000957",
+        "definitionId": "GC-000957.v1",
+        "name": "原盖海龟",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 3,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2962",
+            "name": "飞溅回转",
+            "cost": [3, 3],
+            "damage": 70,
+            "a5Effect": [{ "kind": "switch_active", "side": "self", "target": "active" }]
+          }
+        ],
+        "evolvesFrom": "古老的背盖化石"
+      }
+    }
+  ]
+}

@@ -27,8 +27,8 @@ import {
 } from "./m71-fixture.js";
 import { evolve, item, opening, paired } from "./m710-fixture.js";
 
-const yanma = source("P193.19953"),
-  yanmega = source("Y1569");
+const yanma = source("GC-000589"),
+  yanmega = source("GC-001654");
 const lead = basic("Free pivot", { retreat: 0 });
 const swap: EffectNode = { kind: "switch_active", side: "self", target: "active" };
 const doubleSwitch = item("Return-and-reenter", swap, swap);

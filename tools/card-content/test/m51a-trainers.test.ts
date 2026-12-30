@@ -61,11 +61,11 @@ function candidate(s: MatchState, print: number) {
 }
 
 test.each([
-  [recycler, "T0307.3"],
-  [palPad, "T0308.1"],
-  [tablet, "T0361"],
-  [elesa, "T0062"],
-  [fusion, "N0011"],
+  [recycler, "GC-001561.v1"],
+  [palPad, "GC-001861.v1"],
+  [tablet, "GC-001858.v1"],
+  [elesa, "GC-001860.v1"],
+  [fusion, "GC-001864.v1"],
 ] as const)("CSVE1C2 print %i reuses exactly %s", (print, id) => {
   expect(lookup(profile.content, print).definitionId).toBe(id);
 });

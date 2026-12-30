@@ -1,0 +1,48 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000078",
+      "printId": 20006,
+      "setCode": "CSV10C",
+      "collectorNumber": "055/222",
+      "slotText": {
+        "E2065": "抛掷1次硬币，如果为正面，则在下一个对手的回合，这只宝可梦不会受到招式的伤害和效果影响。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000078",
+        "definitionId": "GC-000078.v1",
+        "name": "竹兰的丑丑鱼",
+        "category": "pokemon",
+        "hp": 30,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2065",
+            "name": "摇摇游动",
+            "cost": [11],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [{ "kind": "behavior", "id": "std.protect-next-attack-turn" }],
+                "tails": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

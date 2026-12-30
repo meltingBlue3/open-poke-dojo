@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000329",
+      "printId": 15654,
+      "setCode": "CSV6C",
+      "collectorNumber": "067/128",
+      "slotText": {
+        "E1772": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害和效果影响。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000329",
+        "definitionId": "GC-000329.v1",
+        "name": "大岩蛇",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 6,
+        "retreat": 4,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1772",
+            "name": "坚硬头锤",
+            "cost": [11],
+            "damage": 20,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [{ "kind": "behavior", "id": "std.protect-next-attack-turn" }],
+                "tails": []
+              }
+            ]
+          },
+          { "id": "D1012", "name": "大地粉碎", "cost": [11, 11, 11], "damage": 80 }
+        ]
+      }
+    }
+  ]
+}

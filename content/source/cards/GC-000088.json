@@ -1,0 +1,81 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000088",
+      "printId": 19600,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "004/208",
+      "slotText": {
+        "E0737": "在下一个对手的回合，对手无法从手牌使出物品。"
+      }
+    },
+    {
+      "gameplayId": "GC-000088",
+      "printId": 20636,
+      "setCode": "CSVM2bC",
+      "collectorNumber": "001/034",
+      "slotText": {
+        "E0737": "在下一个对手的回合，对手无法从手牌使出物品。"
+      }
+    },
+    {
+      "gameplayId": "GC-000088",
+      "printId": 19341,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "004/208",
+      "slotText": {
+        "E0737": "在下一个对手的回合，对手无法从手牌使出物品。"
+      }
+    },
+    {
+      "gameplayId": "GC-000088",
+      "printId": 21950,
+      "setCode": "PROMOGIFT05",
+      "collectorNumber": "411/SV-P",
+      "slotText": {
+        "E0737": "在下一个对手的回合，对手无法从手牌使出物品。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000088",
+        "definitionId": "GC-000088.v1",
+        "name": "含羞苞",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 30,
+        "attribute": 1,
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "retreat": 0,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0737",
+            "name": "痒痒花粉",
+            "cost": [],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_play_item",
+                  "scope": "seat",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

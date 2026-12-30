@@ -1,0 +1,70 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000849",
+      "printId": 18645,
+      "setCode": "CSV9C",
+      "collectorNumber": "075/208",
+      "slotText": {
+        "F0177": "只要这只宝可梦在场上，每当对手的战斗宝可梦【昏厥】时，自己抛掷1次硬币。如果为正面，则多拿取1张奖赏卡。这个效果，无论拥有这个特性的宝可梦有多少只，都不会叠加。"
+      }
+    },
+    {
+      "gameplayId": "GC-000849",
+      "printId": 19950,
+      "setCode": "PROMO21",
+      "collectorNumber": "367/SV-P",
+      "slotText": {
+        "F0177": "只要这只宝可梦在场上，每当对手的战斗宝可梦【昏厥】时，自己抛掷1次硬币。如果为正面，则多拿取1张奖赏卡。这个效果，无论拥有这个特性的宝可梦有多少只，都不会叠加。"
+      }
+    },
+    {
+      "gameplayId": "GC-000849",
+      "printId": 22449,
+      "setCode": "PROMOGIFT06",
+      "collectorNumber": "481/SV-P",
+      "slotText": {
+        "F0177": "只要这只宝可梦在场上，每当对手的战斗宝可梦【昏厥】时，自己抛掷1次硬币。如果为正面，则多拿取1张奖赏卡。这个效果，无论拥有这个特性的宝可梦有多少只，都不会叠加。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000849",
+        "definitionId": "GC-000849.v1",
+        "name": "波克基斯",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "stage2",
+        "weakness": {
+          "attribute": 8,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0177",
+            "name": "奇迹之吻",
+            "script": "std.miracle-kiss"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D1845",
+            "name": "高速之翼",
+            "cost": [11, 11, 11],
+            "damage": 140
+          }
+        ],
+        "evolvesFrom": "波克基古",
+        "skipFrom": "波克比"
+      }
+    }
+  ]
+}

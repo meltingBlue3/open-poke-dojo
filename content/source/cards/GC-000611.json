@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000611",
+      "printId": 14289,
+      "setCode": "CSV4C",
+      "collectorNumber": "050/129",
+      "slotText": { "E2483": "给这只宝可梦也造成30伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000611",
+        "definitionId": "GC-000611.v1",
+        "name": "布鲁皇",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1519", "name": "正面对决", "cost": [5, 11], "damage": 50 },
+          {
+            "id": "E2483",
+            "name": "疯狂冲撞",
+            "cost": [5, 5, 11],
+            "damage": 160,
+            "recoil": { "user": 30 }
+          }
+        ],
+        "evolvesFrom": "布鲁"
+      }
+    }
+  ]
+}

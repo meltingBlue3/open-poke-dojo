@@ -34,8 +34,8 @@ const counters = basic("counters", {
 test.each([false, true])(
   "printed fossil only protects itself on bench; suppress=%s",
   (suppress) => {
-    const fossil = source("Y1686"),
-      tower = source("Y1632");
+    const fossil = source("GC-001720"),
+      tower = source("GC-001704");
     const mute: ScenarioStep = {
       handAct: (h, g) => ({ kind: "stadium", card: h(cardIndex(g, tower)) }),
     };
@@ -49,7 +49,7 @@ test.each([false, true])(
   },
 );
 test("opposing attack damages the fossil in the active position; its intrinsic limits remain", () => {
-  const fossil = source("Y1686");
+  const fossil = source("GC-001720");
   const g = testGame(
     [pivot, fossil],
     [
@@ -65,12 +65,12 @@ test("opposing attack damages the fossil in the active position; its intrinsic l
   expect(g.s.players.A.bench[0]!.damageCounters).toBe(2);
 });
 test("friendly recoil is damage from own Pokémon and is not blocked", () => {
-  const fossil = source("Y1686");
+  const fossil = source("GC-001720");
   const g = testGame([recoil, fossil], [bench(fossil), hit("hit")]);
   expect(g.s.players.A.bench[0]!.damageCounters).toBe(2);
 });
 test("placing counters bypasses the fossil's damage protection", () => {
-  const fossil = source("Y1686");
+  const fossil = source("GC-001720");
   const g = testGame(
     [dummy, fossil],
     [
@@ -84,7 +84,7 @@ test("placing counters bypasses the fossil's damage protection", () => {
   expect(g.s.players.A.bench[0]!.damageCounters).toBe(2);
 });
 test("opponent ability suppression also disables the fossil's passive", () => {
-  const fossil = source("Y1686");
+  const fossil = source("GC-001720");
   const muted = { ...spread, abilities: [slot("gas")] };
   const g = testGame([dummy, fossil], [bench(fossil), pass, hit("hit")], { B: [muted] });
   expect(g.s.players.A.bench[0]!.damageCounters).toBe(2);

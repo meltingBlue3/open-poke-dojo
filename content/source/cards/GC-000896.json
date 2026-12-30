@@ -1,0 +1,38 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000896",
+      "printId": 22476,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "021/086"
+    },
+    {
+      "gameplayId": "GC-000896",
+      "printId": 22561,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "106/086"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000896",
+        "definitionId": "GC-000896.v1",
+        "name": "冷水猿",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D2045", "name": "重掴", "cost": [11, 11], "damage": 70 }],
+        "evolvesFrom": "冷水猴"
+      }
+    }
+  ]
+}

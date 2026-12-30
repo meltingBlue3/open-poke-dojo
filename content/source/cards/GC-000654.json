@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000654",
+      "printId": 20057,
+      "setCode": "CSV10C",
+      "collectorNumber": "106/222",
+      "slotText": { "E2433": "给这只宝可梦也造成20伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000654",
+        "definitionId": "GC-000654.v1",
+        "name": "沙基拉斯",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2433",
+            "name": "猛撞",
+            "cost": [11, 11],
+            "damage": 60,
+            "recoil": { "user": 20 }
+          }
+        ],
+        "evolvesFrom": "幼基拉斯"
+      }
+    }
+  ]
+}

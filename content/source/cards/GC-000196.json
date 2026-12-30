@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000196",
+      "printId": 12668,
+      "setCode": "CSV2C",
+      "collectorNumber": "010/128"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000196",
+        "definitionId": "GC-000196.v1",
+        "name": "新叶喵",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0163", "name": "亮爪", "cost": [11, 11], "damage": 30 }]
+      }
+    }
+  ]
+}

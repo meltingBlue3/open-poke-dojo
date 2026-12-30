@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000930",
+      "printId": 22793,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "004/086",
+      "slotText": { "E0178": "回复这只宝可梦「10」HP。" }
+    },
+    {
+      "gameplayId": "GC-000930",
+      "printId": 22879,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "090/086",
+      "slotText": {
+        "E0178": "回复这只宝可梦「10」HP。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000930",
+        "definitionId": "GC-000930.v1",
+        "name": "木棉球",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0178",
+            "name": "吸取",
+            "cost": [1],
+            "damage": 10,
+            "a5Effect": [{ "kind": "heal", "target": "source", "amount": 10 }]
+          }
+        ]
+      }
+    }
+  ]
+}

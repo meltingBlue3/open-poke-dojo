@@ -1,0 +1,36 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001521",
+      "printId": 16347,
+      "setCode": "CSV7C",
+      "collectorNumber": "181/204",
+      "text": "选择自己牌库中的1张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001521",
+        "definitionId": "GC-001521.v1",
+        "name": "大师球",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "search_deck",
+            "filter": "pokemon",
+            "max": 1,
+            "allowZero": true,
+            "reveal": true
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ],
+        "ruleTags": ["ace_spec"]
+      }
+    }
+  ]
+}

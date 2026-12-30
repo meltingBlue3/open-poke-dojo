@@ -1,0 +1,37 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000976",
+      "printId": 22495,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "040/086"
+    },
+    {
+      "gameplayId": "GC-000976",
+      "printId": 22578,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "123/086"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000976",
+        "definitionId": "GC-000976.v1",
+        "name": "单卵细胞球",
+        "category": "pokemon",
+        "hp": 40,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0514", "name": "滚动", "cost": [11], "damage": 10 }]
+      }
+    }
+  ]
+}

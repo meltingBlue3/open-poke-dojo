@@ -1,0 +1,99 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001599",
+      "printId": 18590,
+      "setCode": "CSV9C",
+      "collectorNumber": "020/208",
+      "slotText": {
+        "E0869": "将自己弃牌区中所有「基本【草】能量」给对手查看，将其张数×2个伤害指示物，放置于对手的1只宝可梦身上。然后，将给对手查看过的能量放回牌库并重洗牌库。",
+        "E1054": "将自己所有宝可梦的HP，各回复「30」。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001599",
+      "printId": 18786,
+      "setCode": "CSV9C",
+      "collectorNumber": "216/208",
+      "slotText": {
+        "E0869": "将自己弃牌区中所有「基本【草】能量」给对手查看，将其张数×2个伤害指示物，放置于对手的1只宝可梦身上。然后，将给对手查看过的能量放回牌库并重洗牌库。",
+        "E1054": "将自己所有宝可梦的HP，各回复「30」。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001599",
+      "printId": 18813,
+      "setCode": "CSV9C",
+      "collectorNumber": "243/208",
+      "slotText": {
+        "E0869": "将自己弃牌区中所有「基本【草】能量」给对手查看，将其张数×2个伤害指示物，放置于对手的1只宝可梦身上。然后，将给对手查看过的能量放回牌库并重洗牌库。",
+        "E1054": "将自己所有宝可梦的HP，各回复「30」。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001599",
+      "printId": 19198,
+      "setCode": "CSVNC",
+      "collectorNumber": "008/040",
+      "slotText": {
+        "E0869": "将自己弃牌区中所有「基本【草】能量」给对手查看，将其张数×2个伤害指示物，放置于对手的1只宝可梦身上。然后，将给对手查看过的能量放回牌库并重洗牌库。",
+        "E1054": "将自己所有宝可梦的HP，各回复「30」。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001599",
+        "definitionId": "GC-001599.v1",
+        "name": "来悲粗茶ex",
+        "category": "pokemon",
+        "hp": 240,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0869",
+            "name": "再煮悲茶",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "std.discard-grass-counter-shuffle"
+              }
+            ]
+          },
+          {
+            "id": "E1054",
+            "name": "抹茶飞溅",
+            "cost": [1, 11],
+            "damage": 120,
+            "a5Effect": [
+              {
+                "kind": "heal",
+                "target": "own_board",
+                "amount": 30
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "斯魔茶"
+      }
+    }
+  ]
+}

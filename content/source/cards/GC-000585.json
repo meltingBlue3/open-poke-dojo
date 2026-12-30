@@ -1,0 +1,59 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000585",
+      "printId": 15073,
+      "setCode": "CSVH3C",
+      "collectorNumber": "022/064",
+      "slotText": { "E0062": "从自己牌库上方抽取1张卡牌。" }
+    },
+    {
+      "gameplayId": "GC-000585",
+      "printId": 15691,
+      "setCode": "CSV6C",
+      "collectorNumber": "104/128",
+      "slotText": {
+        "E0062": "从自己牌库上方抽取1张卡牌。"
+      }
+    },
+    {
+      "gameplayId": "GC-000585",
+      "printId": 16105,
+      "setCode": "CSVL2C",
+      "collectorNumber": "112/052",
+      "slotText": {
+        "E0062": "从自己牌库上方抽取1张卡牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000585",
+        "definitionId": "GC-000585.v1",
+        "name": "长尾怪手",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0062",
+            "name": "骗取",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 1 }]
+          },
+          { "id": "D0941", "name": "掌击", "cost": [11, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

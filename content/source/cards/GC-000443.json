@@ -1,0 +1,67 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000443",
+      "printId": 18588,
+      "setCode": "CSV9C",
+      "collectorNumber": "018/208",
+      "slotText": {
+        "E2747": "如果自己牌库的剩余张数在3张及以下的话，则给对手的2只备战宝可梦，也各造成120伤害。[备战宝可梦不计算弱点、抗性。]",
+        "E2412": "将自己牌库上方3张卡牌放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000443",
+        "definitionId": "GC-000443.v1",
+        "name": "古简蜗",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 1,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2747",
+            "name": "贪婪危机",
+            "cost": [1, 11],
+            "damage": 20,
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "std.low-deck-bench-blast"
+              }
+            ]
+          },
+          {
+            "id": "E2412",
+            "name": "牵连鞭打",
+            "cost": [1, 1, 11],
+            "damage": 130,
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "mill.deck",
+                "params": {
+                  "side": "self",
+                  "count": 3
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

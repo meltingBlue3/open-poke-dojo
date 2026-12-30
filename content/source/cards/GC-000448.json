@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000448",
+      "printId": 16216,
+      "setCode": "CSV7C",
+      "collectorNumber": "050/204",
+      "slotText": {
+        "E0069": "从自己牌库上方抽取2张卡牌。",
+        "E1804": "如果场上有竞技场的话，则追加造成60伤害。然后，将那张竞技场放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000448",
+        "definitionId": "GC-000448.v1",
+        "name": "古玉鱼",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0069",
+            "name": "吸引",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 2 }]
+          },
+          {
+            "id": "E1804",
+            "name": "大地熔化",
+            "cost": [2, 11],
+            "damage": 60,
+            "script": "std.melting-ground",
+            "a5Effect": [
+              { "kind": "remove_field_card", "targets": ["stadium"], "destination": "discard" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

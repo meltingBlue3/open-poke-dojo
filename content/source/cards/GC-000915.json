@@ -1,0 +1,114 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000915",
+      "printId": 16286,
+      "setCode": "CSV7C",
+      "collectorNumber": "120/204",
+      "slotText": { "E0085": "给这只宝可梦也造成50伤害。" }
+    },
+    {
+      "gameplayId": "GC-000915",
+      "printId": 17162,
+      "setCode": "CBB4C",
+      "collectorNumber": "14 01/07",
+      "slotText": {
+        "E0085": "给这只宝可梦也造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000915",
+      "printId": 17163,
+      "setCode": "CBB4C",
+      "collectorNumber": "14 02/07",
+      "slotText": {
+        "E0085": "给这只宝可梦也造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000915",
+      "printId": 17164,
+      "setCode": "CBB4C",
+      "collectorNumber": "14 03/07",
+      "slotText": {
+        "E0085": "给这只宝可梦也造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000915",
+      "printId": 17165,
+      "setCode": "CBB4C",
+      "collectorNumber": "14 04/07",
+      "slotText": {
+        "E0085": "给这只宝可梦也造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000915",
+      "printId": 17166,
+      "setCode": "CBB4C",
+      "collectorNumber": "14 05/07",
+      "slotText": {
+        "E0085": "给这只宝可梦也造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000915",
+      "printId": 17167,
+      "setCode": "CBB4C",
+      "collectorNumber": "14 06/07",
+      "slotText": {
+        "E0085": "给这只宝可梦也造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000915",
+      "printId": 17168,
+      "setCode": "CBB4C",
+      "collectorNumber": "14 07/07",
+      "slotText": {
+        "E0085": "给这只宝可梦也造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000915",
+      "printId": 17365,
+      "setCode": "MISSION07",
+      "collectorNumber": "228/SV-P",
+      "slotText": {
+        "E0085": "给这只宝可梦也造成50伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000915",
+        "definitionId": "GC-000915.v1",
+        "name": "龙头地鼠",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1667", "name": "泥巴射击", "cost": [11], "damage": 20 },
+          {
+            "id": "E0085",
+            "name": "疯狂冲撞",
+            "cost": [6, 6, 11],
+            "damage": 180,
+            "recoil": { "user": 50 }
+          }
+        ],
+        "evolvesFrom": "螺钉地鼠"
+      }
+    }
+  ]
+}

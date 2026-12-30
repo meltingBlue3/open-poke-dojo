@@ -68,7 +68,7 @@ const tamper = check((s, g) => {
   expect(restoreMatch(copy, g.config, g.scripts).status).not.toBe("restored");
 });
 it("Grabber privately inspects the whole opposing hand, returning only Pokémon to deck bottom", () => {
-  const t = source("Y1208");
+  const t = source("GC-001387");
   testGame(
     [dummy, t],
     [
@@ -89,7 +89,7 @@ it("Grabber privately inspects the whole opposing hand, returning only Pokémon 
   testGame([dummy, t], [play(t), privatePrompt(), pick(0)], { B: [dummy, G] });
 });
 it("Penny returns a basic and all attachments, promotes a remaining Pokémon and never removes last Pokémon", () => {
-  const t = source("Y1215");
+  const t = source("GC-001394");
   testGame([dummy, t], [pass, pass, notPlayable(t)]);
   testGame(
     [a, t, G, b],
@@ -112,7 +112,7 @@ it("Penny returns a basic and all attachments, promotes a remaining Pokémon and
   );
 });
 it("Saguaro refuses full health and heals exactly up to 50 from damaged selected hosts", () => {
-  const t = source("Y1261");
+  const t = source("GC-001420");
   const enemy = basic("saguaro attack", {
     hp: 600,
     attacks: [{ id: "hit", name: "Hit", damage: 80, cost: [] }],
@@ -134,7 +134,7 @@ it("Saguaro refuses full health and heals exactly up to 50 from damaged selected
   );
 });
 it("Giacomo chooses one special per opposing host; no basic energy or extra special on a host is discarded", () => {
-  const t = source("Y1296");
+  const t = source("GC-001444");
   testGame([a, t], [pass, pass, notPlayable(t)]);
   testGame(
     [a, t],
@@ -171,7 +171,7 @@ it("Giacomo chooses one special per opposing host; no basic energy or extra spec
   );
 });
 it("N's Plan transfers two energy cards from different bench hosts, not the active host", () => {
-  const t = source("Y1680");
+  const t = source("GC-001717");
   testGame([a, t, b], [pass, pass, notPlayable(t)], { bench: { A: [2] } });
   testGame(
     [a, t, b, c, G, special],
@@ -194,8 +194,8 @@ it("N's Plan transfers two energy cards from different bench hosts, not the acti
     { bench: { A: [2, 3] } },
   );
 });
-it("Y1326 deck reorder inspects just five, supports zero discards, rejects forged state and preserves arbitrary order", () => {
-  const t = source("Y1326");
+it("GC-001468 deck reorder inspects just five, supports zero discards, rejects forged state and preserves arbitrary order", () => {
+  const t = source("GC-001468");
   const previous: string[][] = [];
   testGame(
     [a, t, ...Array<CardDefinition>(13).fill(G), b, c, stage1],
@@ -223,7 +223,7 @@ it("Y1326 deck reorder inspects just five, supports zero discards, rejects forge
   );
 });
 it("Erika privately inspects the opponent hand, benches only a basic and swaps that exact host", () => {
-  const t = source("Y1257");
+  const t = source("GC-001416");
   testGame(
     [a, t],
     [
@@ -250,7 +250,7 @@ it("Erika privately inspects the opponent hand, benches only a basic and swaps t
 it.each([1, 2])(
   "Saguaro can choose %i from two damaged hosts and never double-heals a host",
   (n) => {
-    const t = source("Y1261");
+    const t = source("GC-001420");
     const enemy = basic("saguaro spread", {
       hp: 600,
       attacks: [
@@ -276,7 +276,7 @@ it.each([1, 2])(
   },
 );
 it.each([1, 2])("N's Plan can select %i energies attached to the same bench host", (n) => {
-  const t = source("Y1680");
+  const t = source("GC-001717");
   testGame(
     [a, t, b, G, special],
     [
@@ -295,11 +295,11 @@ it.each([1, 2])("N's Plan can select %i energies attached to the same bench host
   );
 });
 it("N's Plan rejects active-only energy", () => {
-  const t = source("Y1680");
+  const t = source("GC-001717");
   testGame([a, t, b, G], [attach(G), pass, pass, notPlayable(t)], { bench: { A: [2] } });
 });
-it("Y1326 chooses any subset of five to discard and reorders the remaining top cards only", () => {
-  const t = source("Y1326");
+it("GC-001468 chooses any subset of five to discard and reorders the remaining top cards only", () => {
+  const t = source("GC-001468");
   const before: string[][] = [];
   testGame(
     [a, t, ...Array<CardDefinition>(13).fill(G), b, c, stage1],
@@ -326,7 +326,7 @@ it("Y1326 chooses any subset of five to discard and reorders the remaining top c
   );
 });
 it("Penny refuses evolved active and only offers the available basic bench Pokémon", () => {
-  const t = source("Y1215");
+  const t = source("GC-001394");
   testGame(
     [b, t, c, stage1],
     [

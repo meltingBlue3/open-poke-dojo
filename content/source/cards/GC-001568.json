@@ -1,0 +1,30 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001568",
+      "printId": 17555,
+      "setCode": "CSV8C",
+      "collectorNumber": "178/207",
+      "text": "令对手的战斗宝可梦陷入【灼伤】和【混乱】状态。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001568",
+        "definitionId": "GC-001568.v1",
+        "name": "危险光线",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "behavior",
+            "id": "std.burn-confuse-opponent-active"
+          }
+        ],
+        "ruleTags": ["ace_spec"]
+      }
+    }
+  ]
+}

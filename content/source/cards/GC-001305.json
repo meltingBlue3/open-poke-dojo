@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001305",
+      "printId": 16979,
+      "setCode": "PROMOSVEVENT01",
+      "collectorNumber": "141/SV-P"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001305",
+        "definitionId": "GC-001305.v1",
+        "name": "捣蛋小妖",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1729", "name": "重掴", "cost": [5], "damage": 20 }]
+      }
+    }
+  ]
+}

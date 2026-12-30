@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001201",
+      "printId": 13174,
+      "setCode": "CSV3C",
+      "collectorNumber": "011/130",
+      "slotText": { "E2700": "将自己所有宝可梦的HP，各回复「30」。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001201",
+        "definitionId": "GC-001201.v1",
+        "name": "甜舞妮",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2700",
+            "name": "芳香治疗",
+            "cost": [1],
+            "damage": 0,
+            "a5Effect": [{ "kind": "heal", "target": "own_board", "amount": 30 }]
+          },
+          { "id": "D1447", "name": "飞叶快刀", "cost": [1, 1], "damage": 60 }
+        ],
+        "evolvesFrom": "甜竹竹"
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001691",
+      "printId": 20156,
+      "setCode": "CSV10C",
+      "collectorNumber": "205/222",
+      "text": "选择对手的1只宝可梦，将放于那只宝可梦身上的「宝可梦道具」和「特殊能量」各1张放于弃牌区。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001691",
+      "printId": 20204,
+      "setCode": "CSV10C",
+      "collectorNumber": "253/222",
+      "text": "选择对手的1只宝可梦，将放于那只宝可梦身上的「宝可梦道具」和「特殊能量」各1张放于弃牌区。|在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001691",
+        "definitionId": "GC-001691.v1",
+        "name": "可怕的哥哥",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "behavior",
+            "id": "std.detach-one-each"
+          }
+        ]
+      }
+    }
+  ]
+}

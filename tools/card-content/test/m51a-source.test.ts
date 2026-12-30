@@ -70,16 +70,70 @@ const inventory = [
   [13128, "风暴山脉", "Y871", "166/177", "E", "trainer", null, ["T"]],
   [13129, "汇流能量", "Y873", "175/177", "E", "energy", null, ["N"]],
 ] as const;
+// Canonical owners in the same print order as the frozen, independently hashed Bronze inventory.
+const canonicalOwners = [
+  "GC-001033",
+  "GC-001035",
+  "GC-001090",
+  "GC-001091",
+  "GC-001092",
+  "GC-001178",
+  "GC-001319",
+  "GC-001336",
+  "GC-000535",
+  "GC-000568",
+  "GC-000571",
+  "GC-000797",
+  "GC-001236",
+  "GC-001334",
+  "GC-001088",
+  "GC-001126",
+  "GC-001128",
+  "GC-001179",
+  "GC-001328",
+  "GC-001330",
+  "GC-001331",
+  "GC-001878",
+  "GC-001883",
+  "GC-001855",
+  "GC-000823",
+  "GC-000828",
+  "GC-001314",
+  "GC-000058",
+  "GC-001368",
+  "GC-001853",
+  "GC-000759",
+  "GC-001320",
+  "GC-000737",
+  "GC-000733",
+  "GC-001223",
+  "GC-001250",
+  "GC-001554",
+  "GC-001561",
+  "GC-001385",
+  "GC-001880",
+  "GC-001861",
+  "GC-001358",
+  "GC-001858",
+  "GC-001872",
+  "GC-001859",
+  "GC-001860",
+  "GC-001342",
+  "GC-001355",
+  "GC-001862",
+  "GC-001863",
+  "GC-001864",
+];
 const reusedDefinitions = [
-  [13084, "P741.v1"],
-  [13085, "P875.v1"],
-  [13093, "P648.v1"],
-  [13108, "Y820.v1"],
-  [13116, "T0307.3"],
-  [13119, "T0308.1"],
-  [13121, "T0361"],
-  [13124, "T0062"],
-  [13129, "N0011"],
+  [13084, "GC-001178.v1"],
+  [13085, "GC-001319.v1"],
+  [13093, "GC-001088.v1"],
+  [13108, "GC-001853.v1"],
+  [13116, "GC-001561.v1"],
+  [13119, "GC-001861.v1"],
+  [13121, "GC-001858.v1"],
+  [13124, "GC-001860.v1"],
+  [13129, "GC-001864.v1"],
 ] as const;
 const digests = {
   printIdsSha256: "81be0f70755f4711dc412d7ace5f98efb840dc23f6e1c9f1826821f0b22132cd",
@@ -112,9 +166,9 @@ test("authored CSVE1C2 faces match the pinned source identities and nine reused 
   for (const face of faces) {
     const evidence = inventory.find(([id]) => id === face.printId);
     expect(evidence, String(face.printId)).toBeDefined();
-    const [, name, yoren, number, , category] = evidence!;
+    const [, name, , number, , category] = evidence!;
     expect(face.collectorNumber).toBe(number);
-    expect(face.gameplayId === yoren || face.gameplayId.startsWith(yoren + ".")).toBe(true);
+    expect(face.gameplayId).toBe(canonicalOwners[inventory.indexOf(evidence!)]);
     expect(
       authored.revisions.some(
         ({ definition }) =>

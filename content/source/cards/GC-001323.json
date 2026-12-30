@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001323",
+      "printId": 21135,
+      "setCode": "CSVH5eC",
+      "collectorNumber": "038/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001323",
+        "definitionId": "GC-001323.v1",
+        "name": "铜象",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 8,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1974", "name": "滚动", "cost": [8, 8, 11], "damage": 80 }]
+      }
+    }
+  ]
+}

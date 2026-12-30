@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000578",
+      "printId": 18034,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "018/049",
+      "slotText": { "E2312": "抛掷硬币直到出现反面，造成正面次数×10伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000578",
+        "definitionId": "GC-000578.v1",
+        "name": "玛力露",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2312",
+            "name": "滚球",
+            "cost": [11],
+            "damage": 0,
+            "coin": { "count": "until_tails", "per": 10 }
+          },
+          { "id": "D1813", "name": "魔法射击", "cost": [5, 11, 11], "damage": 40 }
+        ]
+      }
+    }
+  ]
+}

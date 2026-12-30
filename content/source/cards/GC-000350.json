@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000350",
+      "printId": 16797,
+      "setCode": "CSVSC",
+      "collectorNumber": "026/066"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000350",
+        "definitionId": "GC-000350.v1",
+        "name": "超能艳鸵",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1711", "name": "精神闪光", "cost": [5], "damage": 50 }],
+        "evolvesFrom": "飘飘雏"
+      }
+    }
+  ]
+}

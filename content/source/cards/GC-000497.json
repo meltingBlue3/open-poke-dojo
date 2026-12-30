@@ -1,0 +1,56 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000497",
+      "printId": 17425,
+      "setCode": "CSV8C",
+      "collectorNumber": "048/207",
+      "slotText": {
+        "E0454": "选择自己牌库中最多3张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000497",
+      "printId": 19236,
+      "setCode": "PROMOSVEVENT03",
+      "collectorNumber": "259/SV-P",
+      "slotText": {
+        "E0454": "选择自己牌库中最多3张宝可梦，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000497",
+        "definitionId": "GC-000497.v1",
+        "name": "海刺龙",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0454",
+            "name": "援军",
+            "cost": [3],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "search_deck", "filter": "pokemon", "max": 3, "reveal": true },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          { "id": "D1757", "name": "锐利之鳍", "cost": [11, 11], "damage": 40 }
+        ],
+        "evolvesFrom": "墨海马"
+      }
+    }
+  ]
+}

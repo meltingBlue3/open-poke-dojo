@@ -1,0 +1,62 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000415",
+      "printId": 17456,
+      "setCode": "CSV8C",
+      "collectorNumber": "079/207",
+      "slotText": {
+        "E1470": "造成自己场上【1阶进化】宝可梦数量×40伤害。",
+        "E1460": "令对手的战斗宝可梦陷入【混乱】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000415",
+        "definitionId": "GC-000415.v1",
+        "name": "奇麒麟",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1470",
+            "name": "中级轰鸣",
+            "cost": [11, 11],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 40,
+              "expr": {
+                "kind": "board_count",
+                "side": "self",
+                "zone": "board",
+                "predicate": { "kind": "stage", "value": "stage1" }
+              }
+            }
+          },
+          {
+            "id": "E1460",
+            "name": "不祥念波",
+            "cost": [5, 11, 11],
+            "damage": 80,
+            "a5Effect": [
+              { "kind": "condition", "side": "opponent", "spec": { "kind": "confusion" } }
+            ]
+          }
+        ],
+        "evolvesFrom": "麒麟奇"
+      }
+    }
+  ]
+}

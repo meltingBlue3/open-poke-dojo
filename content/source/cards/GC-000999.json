@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000999",
+      "printId": 22819,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "030/086",
+      "slotText": { "E0858": "抛掷1次硬币，如果为反面，则这个招式失败。" }
+    },
+    {
+      "gameplayId": "GC-000999",
+      "printId": 22902,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "113/086",
+      "slotText": {
+        "E0858": "抛掷1次硬币，如果为反面，则这个招式失败。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000999",
+        "definitionId": "GC-000999.v1",
+        "name": "电电虫",
+        "category": "pokemon",
+        "hp": 40,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E0858", "name": "偷袭", "cost": [4], "damage": 30, "coin": "fail_on_tails" }
+        ]
+      }
+    }
+  ]
+}

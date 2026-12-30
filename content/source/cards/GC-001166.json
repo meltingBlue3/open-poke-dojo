@@ -1,0 +1,50 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001166",
+      "printId": 11834,
+      "setCode": "CSV1C",
+      "collectorNumber": "007/127",
+      "slotText": { "E0582": "给对手的1只备战宝可梦，也造成20伤害。[备战宝可梦不计算弱点、抗性。]" }
+    },
+    {
+      "gameplayId": "GC-001166",
+      "printId": 18189,
+      "setCode": "CSVH4C",
+      "collectorNumber": "002/059",
+      "slotText": {
+        "E0582": "给对手的1只备战宝可梦，也造成20伤害。[备战宝可梦不计算弱点、抗性。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001166",
+        "definitionId": "GC-001166.v1",
+        "name": "投羽枭",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0582",
+            "name": "刺穿",
+            "cost": [1, 11],
+            "damage": 40,
+            "targets": { "benchDamage": 20, "count": 1 }
+          }
+        ],
+        "evolvesFrom": "木木枭"
+      }
+    }
+  ]
+}

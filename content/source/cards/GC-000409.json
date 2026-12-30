@@ -1,0 +1,140 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000409",
+      "printId": 17537,
+      "setCode": "CSV8C",
+      "collectorNumber": "160/207",
+      "slotText": {
+        "F0009": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。查看自己牌库上方6张卡牌，选择其中1张支援者，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000409",
+      "printId": 20643,
+      "setCode": "CSVM2bC",
+      "collectorNumber": "008/034",
+      "slotText": {
+        "F0009": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。查看自己牌库上方6张卡牌，选择其中1张支援者，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000409",
+      "printId": 18556,
+      "setCode": "CBB5C",
+      "collectorNumber": "28 01/07",
+      "slotText": {
+        "F0009": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。查看自己牌库上方6张卡牌，选择其中1张支援者，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000409",
+      "printId": 18557,
+      "setCode": "CBB5C",
+      "collectorNumber": "28 02/07",
+      "slotText": {
+        "F0009": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。查看自己牌库上方6张卡牌，选择其中1张支援者，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000409",
+      "printId": 18558,
+      "setCode": "CBB5C",
+      "collectorNumber": "28 03/07",
+      "slotText": {
+        "F0009": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。查看自己牌库上方6张卡牌，选择其中1张支援者，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000409",
+      "printId": 18559,
+      "setCode": "CBB5C",
+      "collectorNumber": "28 04/07",
+      "slotText": {
+        "F0009": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。查看自己牌库上方6张卡牌，选择其中1张支援者，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000409",
+      "printId": 18560,
+      "setCode": "CBB5C",
+      "collectorNumber": "28 05/07",
+      "slotText": {
+        "F0009": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。查看自己牌库上方6张卡牌，选择其中1张支援者，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000409",
+      "printId": 18561,
+      "setCode": "CBB5C",
+      "collectorNumber": "28 06/07",
+      "slotText": {
+        "F0009": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。查看自己牌库上方6张卡牌，选择其中1张支援者，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000409",
+      "printId": 18562,
+      "setCode": "CBB5C",
+      "collectorNumber": "28 07/07",
+      "slotText": {
+        "F0009": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。查看自己牌库上方6张卡牌，选择其中1张支援者，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000409",
+      "printId": 19472,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "135/208",
+      "slotText": {
+        "F0009": "如果这只宝可梦在战斗场上的话，则在自己的回合可以使用1次。查看自己牌库上方6张卡牌，选择其中1张支援者，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000409",
+        "definitionId": "GC-000409.v1",
+        "name": "米立龙",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 70,
+        "attribute": 10,
+        "weakness": null,
+        "resistance": null,
+        "retreat": 1,
+        "abilities": [
+          {
+            "id": "F0009",
+            "name": "揽客",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "position": "active",
+              "effect": [
+                {
+                  "kind": "look_top",
+                  "count": 6,
+                  "filter": "supporter"
+                },
+                {
+                  "kind": "shuffle_deck"
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D1795",
+            "name": "冲浪",
+            "cost": [2, 3],
+            "damage": 50
+          }
+        ]
+      }
+    }
+  ]
+}

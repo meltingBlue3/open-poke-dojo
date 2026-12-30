@@ -10,11 +10,11 @@ import { rulesPosition } from "../src/index.js";
 import { basic } from "./duel.js";
 import { source, check, testGame, pass, hit, cardIndex } from "./m71-fixture.js";
 import type { ScenarioStep } from "./table-scenarios.js";
-const rescue = source("Y1411"),
-  band = source("Y1210"),
-  tower = source("Y1491"),
-  charm = source("Y1211"),
-  hq = source("Y1381");
+const rescue = source("GC-001525"),
+  band = source("GC-001389"),
+  tower = source("GC-001592"),
+  charm = source("GC-001390"),
+  hq = source("GC-001505");
 const tool = (c: CardDefinition, target = 0): ScenarioStep => ({
   handAct: (hand, g) => ({ kind: "tool", card: hand(cardIndex(g, c)), target }),
 });
@@ -97,9 +97,9 @@ it("Defiance Band adds no damage at tied prizes or ahead", () => {
   );
 });
 it("Headquarters charges both basics, not the evolved host; replacement removes the surcharge", () => {
-  const bud = source("P0406"),
-    dreepy = source("P885"),
-    drakloak = source("P886");
+  const bud = source("GC-000088"),
+    dreepy = source("GC-001327"),
+    drakloak = source("GC-001329");
   const costs = (added: boolean, evolved: boolean) =>
     check((s, g) => {
       const p = rulesPosition(s, g.scripts);

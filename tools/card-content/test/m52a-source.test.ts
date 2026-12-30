@@ -150,11 +150,15 @@ test.skipIf(!sourcePath)(
       (p) => p.setCode === "CS1.5C" && profile.content.prints[p.printId],
     );
     expect(faces).toHaveLength(140);
+    // Independent print -> Bronze source family -> permanent Silver owner crosswalk.
+    const owners = [...faces]
+      .sort((a, b) => a.printId - b.printId)
+      .map((p) => [p.printId, snapshot.recordById.get(p.printId)!.row.yoren_code, p.gameplayId]);
+    expect(digest(owners)).toBe("2bed043b6a16a847396c46ca213504245437ab93695450a7211cdb453fc7e56e");
     for (const face of faces) {
       const raw = snapshot.recordById.get(face.printId)!;
       const { rawName, baseFacts, trainer, rawSlots } = cleanSinglePrint(raw);
       const def = profile.content.definitions[face.gameplayId]!;
-      expect(face.gameplayId).toBe(raw.row.yoren_code);
       expect(face.collectorNumber).toBe(raw.parsedDetail?.["collectionNumber"]);
       expect(def.name).toBe(rawName);
       expect(def.category).toBe(baseFacts.printedCategory);

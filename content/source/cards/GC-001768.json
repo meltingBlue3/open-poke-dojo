@@ -1,0 +1,114 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001768",
+      "printId": 17540,
+      "setCode": "CSV8C",
+      "collectorNumber": "163/207",
+      "slotText": { "E0063": "抛掷3次硬币，造成正面次数×50伤害。" }
+    },
+    {
+      "gameplayId": "GC-001768",
+      "printId": 20741,
+      "setCode": "MISSION9",
+      "collectorNumber": "309/SV-P",
+      "slotText": {
+        "E0063": "抛掷3次硬币，造成正面次数×50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-001768",
+      "printId": 21306,
+      "setCode": "CBB6C",
+      "collectorNumber": "02 01/07",
+      "slotText": {
+        "E0063": "抛掷3次硬币，造成正面次数×50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-001768",
+      "printId": 21307,
+      "setCode": "CBB6C",
+      "collectorNumber": "02 02/07",
+      "slotText": {
+        "E0063": "抛掷3次硬币，造成正面次数×50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-001768",
+      "printId": 21308,
+      "setCode": "CBB6C",
+      "collectorNumber": "02 03/07",
+      "slotText": {
+        "E0063": "抛掷3次硬币，造成正面次数×50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-001768",
+      "printId": 21309,
+      "setCode": "CBB6C",
+      "collectorNumber": "02 04/07",
+      "slotText": {
+        "E0063": "抛掷3次硬币，造成正面次数×50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-001768",
+      "printId": 21310,
+      "setCode": "CBB6C",
+      "collectorNumber": "02 05/07",
+      "slotText": {
+        "E0063": "抛掷3次硬币，造成正面次数×50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-001768",
+      "printId": 21311,
+      "setCode": "CBB6C",
+      "collectorNumber": "02 06/07",
+      "slotText": {
+        "E0063": "抛掷3次硬币，造成正面次数×50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-001768",
+      "printId": 21312,
+      "setCode": "CBB6C",
+      "collectorNumber": "02 07/07",
+      "slotText": {
+        "E0063": "抛掷3次硬币，造成正面次数×50伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001768",
+        "definitionId": "GC-001768.v1",
+        "name": "猫老大",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0063",
+            "name": "乱抓",
+            "cost": [11, 11],
+            "damage": 0,
+            "coin": { "count": 3, "per": 50 }
+          },
+          { "id": "D1261", "name": "利爪挥砍", "cost": [11, 11, 11], "damage": 100 }
+        ],
+        "evolvesFrom": "喵喵"
+      }
+    }
+  ]
+}

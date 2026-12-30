@@ -1,5 +1,5 @@
 {
-  "reviewSha256": "26782e25ec205e1cbb80fad3f7d6b4fdc3fd50906234692f0b8995c963dc8426",
+  "reviewSha256": "3588c2ce764a39f779aec7c96ff4a3996d469d57788c09c673a015c239d1c03c",
   "receipt": {
     "version": 1,
     "use": "practice_product_facts",
@@ -50,10 +50,10 @@
         "locator": "39 reviewed same-number groups (all 78 registered prints) plus the three CS5DC period witnesses. Exact catalog rows; no physical release or treatment inference."
       }
     },
-    "registrySha256": "d1f9bb126bb5ebf20bf9a9723ca3661d8bde8b476034668bad861c40480049d9",
+    "registrySha256": "f0d926e6afe305ebdaa9516182acf46970e185f0297b9260833ad088f72d3c2c",
     "correctionSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "diagnosticsSha256": "4bbb4abf598febf669186de841b2affc043fd862a1d89ee665519f0d2d8b1fc3",
-    "factsSha256": "20a2765615e7dc36cf89483a5e225274addea8a0a17ebfdfc17bcb24011e30cb",
+    "factsSha256": "9bc60bfd64ac649917ef3c670de19113052035c3b6d398580f6e8f4febd06940",
     "equivalentGroups": [
       [5186, 5280],
       [5187, 5281],
@@ -133,7 +133,7 @@
     "CSVL2C": "4595001f0ad890dfefb8d15d76568f3b143b36f22a5c23a6b2ff4e239f94534a"
   },
   "previous": {
-    "reviewSha256": "4ca302dcfcf9e1c1f05c9d66520a14e1c2180ee7c06f144f087cfb2f21ddffda",
+    "reviewSha256": "552a8aea54c61d088880d8f7eaebcf9721668e0418cc469f4c804f3f5c30fca0",
     "receipt": {
       "version": 1,
       "use": "practice_product_facts",
@@ -496,10 +496,10 @@
           "locator": "Registered roster prints, retained CSV3C 16129 and dated one-hop witnesses only; exact single-release product rows in confirmed batch, not physical release evidence."
         }
       },
-      "registrySha256": "962f97cf1b7054462cbe72b92e741bf556bd538d87aa16bcbec508919d655140",
+      "registrySha256": "0e986b29220be5341d852fdbfc1a6737ff6a68df0f5951d499df609cc7401c27",
       "correctionSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "diagnosticsSha256": "4b5cc9fd8ea290d6fe8112561831830a1ba364348f55fd5dc850b163bd309779",
-      "factsSha256": "5cd67193058e43470bf90f8805da89fe43b336c849504c06cf67b738343647d5",
+      "factsSha256": "aba5445e2fd7b1c5afd164467c487c469f600add6020311977aa07b74abd84a7",
       "registered": 166,
       "generated": 166,
       "practiceProductJoined": 166
@@ -509,6 +509,6 @@
       5211, 5212, 5213, 5215, 5216, 5217, 5218, 5219, 5220, 5221, 5222, 5225, 5227, 5228, 5230,
       5231, 5232, 5233, 5234, 5235, 5236, 5237, 5238, 12785
     ],
-    "retainedFactsSha256": "62dd10edceb5ecc37ac0777a54786bd053deef0b2a924901227b6f8fbb5d74c8"
+    "retainedFactsSha256": "2d906f95258ec468072e9c4109eaeaafcb57762dbc5ef65e09dd1123231415a7"
   }
 }

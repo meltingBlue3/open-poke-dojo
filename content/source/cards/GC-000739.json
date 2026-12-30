@@ -1,0 +1,52 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000739",
+      "printId": 13268,
+      "setCode": "CSV3C",
+      "collectorNumber": "105/130",
+      "slotText": {
+        "E1014": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。然后，给新出场的宝可梦造成30伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000739",
+      "printId": 13742,
+      "setCode": "CSVH2aC",
+      "collectorNumber": "004/023",
+      "slotText": {
+        "E1014": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。然后，给新出场的宝可梦造成30伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000739",
+        "definitionId": "GC-000739.v1",
+        "name": "猫鼬斩",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 11,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1014",
+            "name": "强行拖出",
+            "cost": [11, 11],
+            "damage": 30,
+            "preDamageSwitch": "self"
+          },
+          { "id": "D1487", "name": "利爪挥砍", "cost": [11, 11, 11], "damage": 80 }
+        ]
+      }
+    }
+  ]
+}

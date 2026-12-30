@@ -10,23 +10,23 @@ const poke = (id: string) => {
   if (c.category !== "pokemon") throw Error("expected Pokemon");
   return c;
 };
-const corner = poke("Y1452"),
-  pika = poke("Y1223.18624"),
-  hooh = poke("Y1574"),
-  dog = poke("Y1453"),
-  gouge = poke("Y1387"),
-  wo = poke("Y1273"),
-  chi = poke("Y1275"),
-  shocks = poke("Y1369"),
-  roo = poke("Y1188"),
-  zap = poke("Y1190"),
-  monkey = poke("Y1454"),
-  frog = poke("Y1247"),
-  toad = poke("Y1580"),
-  milo = poke("Y1446"),
-  smith = poke("Y1198"),
-  metal = poke("Y1285"),
-  canine = poke("Y1274");
+const corner = poke("GC-001555"),
+  pika = poke("GC-001398"),
+  hooh = poke("GC-001658"),
+  dog = poke("GC-001556"),
+  gouge = poke("GC-001508"),
+  wo = poke("GC-001429"),
+  chi = poke("GC-001431"),
+  shocks = poke("GC-001493"),
+  roo = poke("GC-001370"),
+  zap = poke("GC-001371"),
+  monkey = poke("GC-001557"),
+  frog = poke("GC-001407"),
+  toad = poke("GC-001661"),
+  milo = poke("GC-001552"),
+  smith = poke("GC-001378"),
+  metal = poke("GC-001434"),
+  canine = poke("GC-001430");
 const rainbow = Object.values(Energy);
 const pack: CardDefinition = {
   ...identity("four units"),
@@ -34,9 +34,9 @@ const pack: CardDefinition = {
   basic: false,
   energyProfile: { units: [rainbow, rainbow, rainbow, rainbow] },
 };
-const fire = f.source("Y458"),
-  light = f.source("Y460"),
-  dark = f.source("Y463");
+const fire = f.source("GC-001785"),
+  light = f.source("GC-001787"),
+  dark = f.source("GC-001790");
 const ab = (c: typeof corner, t = 0) =>
   ({ act: { kind: "ability", slot: c.abilities[0]!.id, target: t } }) as const;
 const attack = (c: typeof corner, i = 0) =>
@@ -243,7 +243,7 @@ test.each(["empty", "damaged", "tera"] as const)(
 test.each([false, true])(
   "Munkidori prize reduction from real opponent attack damage; ally=%s",
   (ally) => {
-    const b = [monkey, ally ? poke("Y1456") : f.dummy];
+    const b = [monkey, ally ? poke("GC-001559") : f.dummy];
     f.testGame([strong], [f.hit("hit"), killCheck, prizes(ally ? 1 : 2)], {
       B: b,
       bench: { B: [1] },
@@ -251,7 +251,7 @@ test.each([false, true])(
   },
 );
 test("Iono evolves from the named Tadbulb and attaches twice without spending normal attachment", () => {
-  const base = f.source("Y1579"),
+  const base = f.source("GC-001660"),
     g = f.testGame(
       [base, toad, light, light, pack, f.dummy],
       [...opening, evolve(toad), ...stream(), ...stream(), ...fired(toad), f.pass, noAttack],
@@ -269,7 +269,7 @@ test.each([false, true])(
       tera,
     );
     const g = f.testGame(
-      [f.source("P349.17433"), milo],
+      [f.source("GC-000749"), milo],
       [...opening, evolve(milo), f.pass, f.hit("hit")],
       {
         B: [hitSleep],
@@ -281,9 +281,9 @@ test.each([false, true])(
 );
 test("Greninja's actual two-step evolution, bench hit and conditional active bonus", () => {
   const g = f.testGame(
-    [f.source("P656.12686"), f.source("P657.12687"), frog, pack, seedActive],
+    [f.source("GC-001093"), f.source("GC-001097"), frog, pack, seedActive],
     [
-      ...start2(f.source("P657.12687"), frog),
+      ...start2(f.source("GC-001097"), frog),
       attack(frog),
       f.host(1),
       f.pass,
@@ -299,15 +299,15 @@ test("Greninja's actual two-step evolution, bench hit and conditional active bon
 test("Tinkaton counts current hand and pierces defender effects", () => {
   const target = basic("wall", { hp: 900, protections: { preventAttackDamage: true } });
   const g = f.testGame(
-    [f.source("P0957"), f.source("P0958"), smith, pack],
-    [...start2(f.source("P0958"), smith), attack(smith), f.pass, attack(smith, 1)],
+    [f.source("GC-000351"), f.source("GC-000356"), smith, pack],
+    [...start2(f.source("GC-000356"), smith), attack(smith), f.pass, attack(smith, 1)],
     { B: [target] },
   );
   expect(g.s.players.B.active!.damageCounters).toBe(14);
 });
 test("Melmetal counts valid Metal units and can fail its optional deck search", () => {
   const g = f.testGame(
-    [f.source("P808.13255"), metal, pack],
+    [f.source("GC-001240"), metal, pack],
     [...opening, evolve(metal), ...fired(metal), f.pick(0), f.pass, attack(metal, 1)],
     { tape: [order(45)] },
   );
@@ -315,7 +315,7 @@ test("Melmetal counts valid Metal units and can fail its optional deck search", 
 });
 test("Arcanine spends an entire multi-Fire-unit card once", () => {
   const g = f.testGame(
-    [f.source("P058.13059"), canine, pack],
+    [f.source("GC-000132"), canine, pack],
     [...opening, evolve(canine), ...fired(canine, 1), f.pick(1)],
   );
   expect(g.s.players.A.active!.attachments).toHaveLength(0);
@@ -338,7 +338,7 @@ test("Magnetic Absorption accepts exactly four remaining prizes and attaches to 
   const sacrifice = basic("two prizes", { hp: 10, prizes: 2 }),
     discard = item("pay basic fighting", { kind: "pay_discard_cost", count: 1, filter: "energy" });
   const g = f.testGame(
-    [sacrifice, f.dummy, shocks, f.source("Y462"), discard],
+    [sacrifice, f.dummy, shocks, f.source("GC-001789"), discard],
     [
       f.play(discard),
       f.pick(1),
@@ -356,7 +356,7 @@ test("Magnetic Absorption accepts exactly four remaining prizes and attaches to 
   expect(g.s.players.A.bench[0]!.attachments).toHaveLength(1);
 });
 test("KOs by counters do not reduce the prize with Pecharunt in play", () => {
-  const rival = poke("Y1456"),
+  const rival = poke("GC-001559"),
     counter = probe("counter KO", 0, [aim("board"), counters(21)]);
   f.testGame([counter], [f.hit("hit"), f.host(), prizes(2)], {
     B: [monkey, rival],
@@ -382,9 +382,9 @@ test("Ho-Oh heals all allies including the bench, not the opposing side", () => 
 });
 test("Tinkaton's hammer reads the hand at declaration, not an earlier cached value", () => {
   const g = f.testGame(
-    [f.source("P0957"), f.source("P0958"), smith, pack],
+    [f.source("GC-000351"), f.source("GC-000356"), smith, pack],
     [
-      ...start2(f.source("P0958"), smith),
+      ...start2(f.source("GC-000356"), smith),
       f.check((s) => expect(s.players.A.hand).toHaveLength(6)),
       attack(smith),
     ],
@@ -393,7 +393,7 @@ test("Tinkaton's hammer reads the hand at declaration, not an earlier cached val
 });
 test("Arcanine adds damage per own counter", () => {
   const g = f.testGame(
-    [f.source("P058.13059"), canine, pack],
+    [f.source("GC-000132"), canine, pack],
     [f.pass, f.hit("hit"), evolve(canine), ...fired(canine)],
   );
   expect(g.s.players.B.active!.damageCounters).toBe(4);

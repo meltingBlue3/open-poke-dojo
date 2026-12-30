@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000811",
+      "printId": 19483,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "146/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000811",
+        "definitionId": "GC-000811.v1",
+        "name": "卷卷耳",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0303", "name": "踢飞", "cost": [11], "damage": 20 }]
+      }
+    }
+  ]
+}

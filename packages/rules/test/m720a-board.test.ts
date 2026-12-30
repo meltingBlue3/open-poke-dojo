@@ -14,18 +14,18 @@ const gold: CardDefinition = {
   basic: false,
   energyProfile: { units: Array.from({ length: 4 }, () => Object.values(Energy)) },
 };
-const fish = mon("P0978.11868"),
-  weasel = mon("P419.12685"),
-  dun = mon("P0982.13262"),
-  bell = mon("P358.17363"),
-  abra = mon("P0063.17450"),
-  syl = mon("P700.17464"),
-  blimp = mon("P426.21881"),
-  bat = mon("P528.22823"),
-  oct = mon("P224.21111"),
-  king = mon("P199.19369");
-const cyclone = f.source("Y1470"),
-  water = f.source("Y459");
+const fish = mon("GC-000410"),
+  weasel = mon("GC-000801"),
+  dun = mon("GC-000417"),
+  bell = mon("GC-000758"),
+  abra = mon("GC-000021"),
+  syl = mon("GC-001143"),
+  blimp = mon("GC-000810"),
+  bat = mon("GC-000909"),
+  oct = mon("GC-000629"),
+  king = mon("GC-000594");
+const cyclone = f.source("GC-001572"),
+  water = f.source("GC-001786");
 const hit = (c: typeof fish, i = 0) => f.hit(c.attacks[i]!.id);
 const from = (id: string) => f.source(id);
 
@@ -51,7 +51,7 @@ test.each([true, false])(
   "Floatzel's coin applies to the opposing Active group only: %s",
   (face) => {
     const g = f.testGame(
-      [from("P418.12684"), weasel, gold],
+      [from("GC-000798"), weasel, gold],
       [f.attach(gold), f.pass, f.attach(f.G), f.pass, evolve(weasel), hit(weasel)],
       { B: [f.dummy, f.dummy, f.G], bench: { B: [1] }, tape: [face] },
     );
@@ -62,7 +62,7 @@ test.each([true, false])(
 );
 test("Dudunsparce inflicts Paralysis and shuffles both layers and Energy once", () => {
   const g = f.testGame(
-    [from("P206.16327"), dun, gold, f.dummy],
+    [from("GC-000606"), dun, gold, f.dummy],
     [f.attach(gold), ...opening, evolve(dun), hit(dun, 1)],
     { bench: { A: [3] }, tape: [order(48)] },
   );
@@ -96,7 +96,7 @@ test.each([true, false])(
   "Sylveon returns only the opponent's chosen Benched group on heads=%s",
   (face) => {
     const g = f.testGame(
-      [from("P133.14095"), syl, gold],
+      [from("GC-000524"), syl, gold],
       [
         f.attach(gold),
         f.pass,
@@ -115,7 +115,7 @@ test.each([true, false])(
 );
 test("ACE SPEC Scoop Up Cyclone returns evolution, Basic and attached card", () => {
   const g = f.testGame(
-    [f.dummy, from("P425.21880"), blimp, gold, cyclone],
+    [f.dummy, from("GC-000808"), blimp, gold, cyclone],
     [f.attach(gold, 1), ...opening, evolve(blimp, 1), f.play(cyclone), f.host(1)],
     { bench: { A: [1] } },
   );
@@ -125,7 +125,7 @@ test("ACE SPEC Scoop Up Cyclone returns evolution, Basic and attached card", () 
 });
 test("Drifblim returns its own two layers after damage, without a KO", () => {
   const g = f.testGame(
-    [from("P425.21880"), blimp, gold, f.dummy],
+    [from("GC-000808"), blimp, gold, f.dummy],
     [f.attach(gold), ...opening, evolve(blimp), hit(blimp, 1)],
     { bench: { A: [3] } },
   );
@@ -135,7 +135,7 @@ test("Drifblim returns its own two layers after damage, without a KO", () => {
 });
 test("Swoobat returns only the selected own Benched ally", () => {
   const g = f.testGame(
-    [from("P527.22822"), bat, gold, f.dummy],
+    [from("GC-000908"), bat, gold, f.dummy],
     [f.attach(gold), ...opening, evolve(bat), hit(bat), f.host()],
     { bench: { A: [3] } },
   );
@@ -146,7 +146,7 @@ test("Swoobat returns only the selected own Benched ally", () => {
 });
 test.each([false, true])("Octillery: optional opposing Energy returns whole, choice=%s", (yes) => {
   const g = f.testGame(
-    [from("P223.21110"), oct, gold],
+    [from("GC-000627"), oct, gold],
     [
       f.attach(gold),
       f.pass,
@@ -165,7 +165,7 @@ test.each([false, true])("Octillery: optional opposing Energy returns whole, cho
 });
 test.each([0, 2])("Octillery multiplies only heads before first tails: %i", (heads) => {
   const g = f.testGame(
-    [from("P223.21110"), oct, gold],
+    [from("GC-000627"), oct, gold],
     [f.attach(gold), ...opening, evolve(oct), hit(oct, 1)],
     { tape: [...Array<boolean>(heads).fill(true), false] },
   );
@@ -176,7 +176,7 @@ test.each([false, true])(
   (multi) => {
     const e = multi ? gold : f.G;
     const g = f.testGame(
-      [from("P079.19368"), king, gold],
+      [from("GC-000168"), king, gold],
       [
         f.attach(gold),
         f.pass,

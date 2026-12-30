@@ -1,0 +1,50 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000646",
+      "printId": 19377,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "040/208",
+      "slotText": { "E0556": "给对手的1只备战宝可梦，也造成30伤害。[备战宝可梦不计算弱点、抗性。]" }
+    },
+    {
+      "gameplayId": "GC-000646",
+      "printId": 21112,
+      "setCode": "CSVH5eC",
+      "collectorNumber": "015/049",
+      "slotText": {
+        "E0556": "给对手的1只备战宝可梦，也造成30伤害。[备战宝可梦不计算弱点、抗性。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000646",
+        "definitionId": "GC-000646.v1",
+        "name": "水君",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0556",
+            "name": "飞驰",
+            "cost": [11, 11],
+            "damage": 30,
+            "targets": { "benchDamage": 30, "count": 1 }
+          },
+          { "id": "D1887", "name": "极光束", "cost": [3, 3, 11], "damage": 100 }
+        ]
+      }
+    }
+  ]
+}

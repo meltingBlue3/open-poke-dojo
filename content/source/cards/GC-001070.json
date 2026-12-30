@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001070",
+      "printId": 17413,
+      "setCode": "CSV8C",
+      "collectorNumber": "036/207"
+    },
+    {
+      "gameplayId": "GC-001070",
+      "printId": 17585,
+      "setCode": "CSV8C",
+      "collectorNumber": "208/207"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001070",
+        "definitionId": "GC-001070.v1",
+        "name": "燃烧虫",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0088", "name": "冲撞", "cost": [11], "damage": 10 },
+          { "id": "D1753", "name": "吐火", "cost": [2, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

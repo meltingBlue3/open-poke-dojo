@@ -1,0 +1,77 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001249",
+      "printId": 18493,
+      "setCode": "CBB5C",
+      "collectorNumber": "19 01/07"
+    },
+    {
+      "gameplayId": "GC-001249",
+      "printId": 18494,
+      "setCode": "CBB5C",
+      "collectorNumber": "19 02/07"
+    },
+    {
+      "gameplayId": "GC-001249",
+      "printId": 18495,
+      "setCode": "CBB5C",
+      "collectorNumber": "19 03/07"
+    },
+    {
+      "gameplayId": "GC-001249",
+      "printId": 18496,
+      "setCode": "CBB5C",
+      "collectorNumber": "19 04/07"
+    },
+    {
+      "gameplayId": "GC-001249",
+      "printId": 18497,
+      "setCode": "CBB5C",
+      "collectorNumber": "19 05/07"
+    },
+    {
+      "gameplayId": "GC-001249",
+      "printId": 18498,
+      "setCode": "CBB5C",
+      "collectorNumber": "19 06/07"
+    },
+    {
+      "gameplayId": "GC-001249",
+      "printId": 18499,
+      "setCode": "CBB5C",
+      "collectorNumber": "19 07/07"
+    },
+    {
+      "gameplayId": "GC-001249",
+      "printId": 18598,
+      "setCode": "CSV9C",
+      "collectorNumber": "028/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001249",
+        "definitionId": "GC-001249.v1",
+        "name": "腾蹴小将",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1825", "name": "下盘踢", "cost": [2], "damage": 30 },
+          { "id": "D1826", "name": "烈焰", "cost": [2, 11, 11], "damage": 60 }
+        ],
+        "evolvesFrom": "炎兔儿"
+      }
+    }
+  ]
+}

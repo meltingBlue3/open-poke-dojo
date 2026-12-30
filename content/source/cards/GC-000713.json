@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000713",
+      "printId": 16283,
+      "setCode": "CSV7C",
+      "collectorNumber": "117/204"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000713",
+        "definitionId": "GC-000713.v1",
+        "name": "恰雷姆",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1663", "name": "下盘踢", "cost": [6], "damage": 40 },
+          { "id": "D1664", "name": "飞膝踢", "cost": [11, 11, 11], "damage": 110 }
+        ],
+        "evolvesFrom": "玛沙那"
+      }
+    }
+  ]
+}

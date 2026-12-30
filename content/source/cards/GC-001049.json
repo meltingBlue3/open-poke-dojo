@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001049",
+      "printId": 14753,
+      "setCode": "CSV5C",
+      "collectorNumber": "096/129",
+      "slotText": { "E1436": "抛掷3次硬币，造成正面次数×10伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001049",
+        "definitionId": "GC-001049.v1",
+        "name": "驹刀小兵",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 8,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1436",
+            "name": "三重利刃",
+            "cost": [8],
+            "damage": 0,
+            "coin": { "count": 3, "per": 10 }
+          }
+        ]
+      }
+    }
+  ]
+}

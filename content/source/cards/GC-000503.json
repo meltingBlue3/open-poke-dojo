@@ -1,0 +1,69 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000503",
+      "printId": 11483,
+      "setCode": "151C",
+      "collectorNumber": "120/151",
+      "slotText": {
+        "E0379": "这个招式的伤害，不计算弱点、抗性以及对手战斗宝可梦身上所附加的效果。"
+      }
+    },
+    {
+      "gameplayId": "GC-000503",
+      "printId": 11529,
+      "setCode": "151C",
+      "collectorNumber": "166/151",
+      "slotText": {
+        "E0379": "这个招式的伤害，不计算弱点、抗性以及对手战斗宝可梦身上所附加的效果。"
+      }
+    },
+    {
+      "gameplayId": "GC-000503",
+      "printId": 13562,
+      "setCode": "CSVH2C",
+      "collectorNumber": "002/058",
+      "slotText": {
+        "E0379": "这个招式的伤害，不计算弱点、抗性以及对手战斗宝可梦身上所附加的效果。"
+      }
+    },
+    {
+      "gameplayId": "GC-000503",
+      "printId": 21497,
+      "setCode": "PROMO21",
+      "collectorNumber": "424/SV-P",
+      "slotText": {
+        "E0379": "这个招式的伤害，不计算弱点、抗性以及对手战斗宝可梦身上所附加的效果。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000503",
+        "definitionId": "GC-000503.v1",
+        "name": "海星星",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0379",
+            "name": "高速星星",
+            "cost": [3, 11],
+            "damage": 30,
+            "ignore": { "defenderEffects": true, "weakness": true, "resistance": true }
+          }
+        ]
+      }
+    }
+  ]
+}

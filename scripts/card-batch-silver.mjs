@@ -90,7 +90,7 @@ function catalog(db, locale) {
     .prepare("SELECT legacy_opd_id, canonical_id FROM silver_legacy_opd_aliases")
     .iterate())
     bind(row.legacy_opd_id, identities.get(row.canonical_id));
-  return { identities, resolve: (id) => legacy.get(id) };
+  return { identities, resolve: (id) => identities.get(id) ?? legacy.get(id) };
 }
 
 export function readSilver(v) {

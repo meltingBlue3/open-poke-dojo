@@ -1,0 +1,150 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001789",
+      "printId": 12656,
+      "setCode": "CSVH1C",
+      "collectorNumber": "FIG",
+      "productAliases": ["CSVE1C", "CSVE1C1", "CSVE1C2"]
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 3579,
+      "setCode": "CSMAC",
+      "collectorNumber": "FIG"
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 15,
+      "setCode": "CS1DC",
+      "collectorNumber": "FIG",
+      "productAliases": ["CS3DC", "CSAC"]
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 23337,
+      "setCode": "PROMOENG",
+      "collectorNumber": "FIG"
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 13160,
+      "setCode": "PROMOSV02",
+      "collectorNumber": "LIG"
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 13733,
+      "setCode": "CSVH2C",
+      "collectorNumber": "FIG"
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 13734,
+      "setCode": "CSVH2C",
+      "collectorNumber": "FIG"
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 14058,
+      "setCode": "CSVL1C",
+      "collectorNumber": "131/049"
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 15299,
+      "setCode": "PROMOSVML02",
+      "collectorNumber": "LIG"
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 15439,
+      "setCode": "CBB3C",
+      "collectorNumber": "20 01/06"
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 15442,
+      "setCode": "CBB3C",
+      "collectorNumber": "20 04/06"
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 15459,
+      "setCode": "PROMOSVML03",
+      "collectorNumber": "LIG"
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 16130,
+      "setCode": "CSVL2C",
+      "collectorNumber": "137/052"
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 16150,
+      "setCode": "PROMOSVML04",
+      "collectorNumber": "LIG"
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 16867,
+      "setCode": "CSVSC",
+      "collectorNumber": "FIG"
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 18014,
+      "setCode": "CSVH4pC",
+      "collectorNumber": "FIG"
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 18363,
+      "setCode": "CSVH4C",
+      "collectorNumber": "FIG"
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 18364,
+      "setCode": "CSVH4C",
+      "collectorNumber": "FIG"
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 22142,
+      "setCode": "CSVH6C",
+      "collectorNumber": "FIG"
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 22147,
+      "setCode": "CSVH6C",
+      "collectorNumber": "FIG"
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 22348,
+      "setCode": "CSVH6pC",
+      "collectorNumber": "FIG"
+    },
+    {
+      "gameplayId": "GC-001789",
+      "printId": 23344,
+      "setCode": "PROMOENG",
+      "collectorNumber": "FIG"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001789",
+        "definitionId": "GC-001789.v1",
+        "name": "基本斗能量",
+        "category": "energy",
+        "basic": true,
+        "provides": [6]
+      }
+    }
+  ]
+}

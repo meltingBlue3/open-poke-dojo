@@ -1,0 +1,29 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001565",
+      "printId": 17552,
+      "setCode": "CSV8C",
+      "collectorNumber": "175/207",
+      "text": "将对手牌库上方5张卡牌翻到正面，选择其中任意数量的【基础】宝可梦，放于对手的备战区。将剩余的卡牌放回牌库并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001565",
+        "definitionId": "GC-001565.v1",
+        "name": "配乐之笛",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "behavior",
+            "id": "std.reveal-opposing-bench"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -18,11 +18,11 @@ import {
 import { equip, evolve, item, pad, promote } from "./m710-fixture.js";
 import { battery, bench } from "./m714-fixture.js";
 import type { ScenarioStep } from "./table-scenarios.js";
-const last = source("Y1359"),
-  ambush = source("Y1321"),
-  crown = source("Y1395"),
-  turtle = source("Y1516"),
-  mew = source("Y1584");
+const last = source("GC-001488"),
+  ambush = source("GC-001463"),
+  crown = source("GC-001511"),
+  turtle = source("GC-001609"),
+  mew = source("GC-001664");
 const gas = slot("gas");
 test("Ambush filters undamaged targets and the tool expires", () => {
   const hurt = item(
@@ -99,7 +99,7 @@ test.each([false, true])("Walking Wake pierces only with a live ability (%s)", (
   });
   const poison = item("poison", { kind: "condition", side: "opponent", spec: { kind: "poison" } });
   const g = testGame(
-    [source("Y1389"), battery, poison],
+    [source("GC-001509"), battery, poison],
     [play(poison), attach(battery), hit("E0283")],
     { B: [wall] },
   );
@@ -112,7 +112,7 @@ test.each([0, 1])(
     const g = testGame(
       [crown, crown, battery],
       [attach(battery), hit("E0405"), host(), host(target)],
-      { B: [wall, turtle, source("P490")], bench: { A: [1], B: [1, 2] } },
+      { B: [wall, turtle, source("GC-000869")], bench: { A: [1], B: [1, 2] } },
     );
     expect(g.s.players.B.active!.damageCounters).toBe(5);
     expect(g.s.players.B.bench[target]!.damageCounters).toBe(5);
@@ -120,7 +120,7 @@ test.each([0, 1])(
 );
 test("two Cobalt Commands stack on a different Future attacker and Laser Blade locks the next turn", () => {
   const g = testGame(
-    [source("Y1368"), crown, crown, battery],
+    [source("GC-001492"), crown, crown, battery],
     [
       attach(battery),
       hit("E0370"),
@@ -178,8 +178,8 @@ test.each(["basic", "colorless", "evolved"])(
   },
 );
 test("three Rockets block declaration, four allow it and double Rocket Energy counts as one card", () => {
-  const rocket = source("P0023"),
-    energy = source("Y1635");
+  const rocket = source("GC-000006"),
+    energy = source("GC-001707");
   const g = testGame(
     [mew, rocket, rocket, rocket, battery, energy],
     [

@@ -1,0 +1,54 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000846",
+      "printId": 16168,
+      "setCode": "CSV7C",
+      "collectorNumber": "002/204",
+      "slotText": {
+        "F0399": "这只宝可梦所受到的招式的伤害「-30」。",
+        "E2730": "这个招式的伤害，会被减少相当于这只宝可梦身上放置的伤害指示物数量×10的数值。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000846",
+        "definitionId": "GC-000846.v1",
+        "name": "巨蔓藤",
+        "category": "pokemon",
+        "hp": 150,
+        "attribute": 1,
+        "retreat": 4,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0399",
+            "name": "密林之躯",
+            "staticModifiers": [{ "kind": "damage_in", "scope": "self", "delta": -30 }]
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E2730",
+            "name": "覆盖",
+            "cost": [1, 11, 11],
+            "damage": 150,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": -10,
+              "expr": { "kind": "damage_counters", "scope": "self" }
+            }
+          }
+        ],
+        "evolvesFrom": "蔓藤怪"
+      }
+    }
+  ]
+}

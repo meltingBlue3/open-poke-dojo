@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001308",
+      "printId": 18693,
+      "setCode": "CSV9C",
+      "collectorNumber": "123/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001308",
+        "definitionId": "GC-001308.v1",
+        "name": "诈唬魔",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1861", "name": "重掴", "cost": [11, 11], "damage": 40 },
+          { "id": "D1862", "name": "暗之牙", "cost": [7, 11, 11], "damage": 70 }
+        ],
+        "evolvesFrom": "捣蛋小妖"
+      }
+    }
+  ]
+}

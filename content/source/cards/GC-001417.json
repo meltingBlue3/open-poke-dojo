@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001417",
+      "printId": 12777,
+      "setCode": "CSV2C",
+      "collectorNumber": "119/128",
+      "text": "如果使用了这张卡牌的话，则自己的回合结束。\n\n将自己的手牌全部放回牌库并重洗牌库。然后，从牌库上方抽取8张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001417",
+      "printId": 12804,
+      "setCode": "CSV2C",
+      "collectorNumber": "146/128",
+      "text": "如果使用了这张卡牌的话，则自己的回合结束。\n\n将自己的手牌全部放回牌库并重洗牌库。然后，从牌库上方抽取8张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001417",
+        "definitionId": "GC-001417.v1",
+        "name": "阿枫",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "hand_or_deck",
+        "effect": [
+          { "kind": "move_hand", "count": "all", "destination": "deck" },
+          { "kind": "draw_cards", "count": 8 },
+          { "kind": "behavior", "id": "std.end-turn-after-supporter" }
+        ]
+      }
+    }
+  ]
+}

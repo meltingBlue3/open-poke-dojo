@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000967",
+      "printId": 22210,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "040/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000967",
+        "definitionId": "GC-000967.v1",
+        "name": "泡沫栗鼠",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1371", "name": "巴掌", "cost": [11], "damage": 20 }]
+      }
+    }
+  ]
+}
