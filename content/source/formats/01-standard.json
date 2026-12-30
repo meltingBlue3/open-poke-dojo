@@ -2606,6 +2606,188 @@
         "setCode": "30th-P-03",
         "source": "wishlab-std-meta-m722a",
         "printRanges": ["21290"]
+      },
+      {
+        "setCode": "CSV9.5C",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["19341,19415,19419,19432,19468,19475,19539,19579,19581"]
+      },
+      {
+        "setCode": "PROMOGIFT05",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["21950"]
+      },
+      {
+        "setCode": "CSVM1bC",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["16909"]
+      },
+      {
+        "setCode": "CSV8C",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["17458,17560"]
+      },
+      {
+        "setCode": "CSV2C",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["12718,12770"]
+      },
+      {
+        "setCode": "CSVH5C",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": [
+          "20843,20849,20896,20900,20908,20912..20913,20917,20924,20930,21028..21041,21043,21045..21050,21052..21074,21253..21266"
+        ]
+      },
+      {
+        "setCode": "CSVH1aC",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["12474..12475"]
+      },
+      {
+        "setCode": "CSV1C",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["11949..11950,11975..11976"]
+      },
+      {
+        "setCode": "CBB3C",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["15350,15439..15440,15442..15443"]
+      },
+      {
+        "setCode": "PROMOSV02",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["13147..13155,13160..13162"]
+      },
+      {
+        "setCode": "PROMOSVML02",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["15286..15294,15299..15301"]
+      },
+      {
+        "setCode": "PROMOSVML03",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["15446..15454,15459..15461"]
+      },
+      {
+        "setCode": "PROMOSVML04",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["16137..16145,16150..16152"]
+      },
+      {
+        "setCode": "PROMO_26HL",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["21280..21287"]
+      },
+      {
+        "setCode": "CSVH4aC",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["18178"]
+      },
+      {
+        "setCode": "CSV4C",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["14328,14383,14395,14401"]
+      },
+      {
+        "setCode": "PROMOGIFT02",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["17374..17375"]
+      },
+      {
+        "setCode": "CSV7C",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["16320,16393,16410,16422"]
+      },
+      {
+        "setCode": "CSVNC",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["19203"]
+      },
+      {
+        "setCode": "CSVE1C1",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["12583"]
+      },
+      {
+        "setCode": "30thDC",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["21835,21839,21848"]
+      },
+      {
+        "setCode": "PROMOSV01",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["13143..13145"]
+      },
+      {
+        "setCode": "PROMOSV03",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["13922..13926"]
+      },
+      {
+        "setCode": "CBB1C",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["11312,11315"]
+      },
+      {
+        "setCode": "CSVL1C",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["14053,14058,14060"]
+      },
+      {
+        "setCode": "CSVL2C",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["16125,16130,16132"]
+      },
+      {
+        "setCode": "CSVSC",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["16862,16867,16869"]
+      },
+      {
+        "setCode": "CSVH4pC",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["18009,18014,18016"]
+      },
+      {
+        "setCode": "CSVH4C",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["18355..18356,18358,18360,18362..18366"]
+      },
+      {
+        "setCode": "CSVH6C",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["22140,22142,22144..22145,22147"]
+      },
+      {
+        "setCode": "CSVH6pC",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["22344,22348..22349"]
+      },
+      {
+        "setCode": "PROMOENG",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["23331,23339..23345"]
+      },
+      {
+        "setCode": "CSVH3C",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["15235..15239"]
+      },
+      {
+        "setCode": "CSVH2C",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["13732..13734,13736..13738"]
+      },
+      {
+        "setCode": "CSVH4eC",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["18063..18065"]
+      },
+      {
+        "setCode": "MISSION07",
+        "source": "wishlab-std-silver-m2b",
+        "printRanges": ["17368"]
       }
     ]
   }

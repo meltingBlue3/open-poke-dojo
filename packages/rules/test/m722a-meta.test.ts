@@ -163,7 +163,7 @@ it.each([0, 3])("private drill search %i", (n) => {
   expect(g.s.players.A.discard).toHaveLength(n);
 });
 it.each([true, false])("refill pays one energy, coin %s", (heads) => {
-  const engine = source("P0966.13917"),
+  const engine = source("P0966"),
     cost = pay(2);
   const g = testGame(
     [basic("噗隆隆"), engine, power, cost, G, G, L],
@@ -173,7 +173,7 @@ it.each([true, false])("refill pays one energy, coin %s", (heads) => {
       pick(2),
       ...opening,
       evolve(engine),
-      ability("F0822"),
+      ability("F0158"),
       pick(),
       check((s) => expect(s.players.A.hand).toHaveLength(6)),
       hit("E0232"),

@@ -303,7 +303,13 @@ it("the 14 resolved definitions and 56 unique prints match the independent SQLit
     ),
   };
   expect(findScriptResolutionErrors(bundle, undefined, DEFAULT_RULE_SCRIPTS)).toEqual([]);
+  // M7.22b adds one Vengeful Punch. Keep all prints in the script audit and the original 56 in the digest.
+  const silver = members.filter(({ print }) => print.printId === 18178);
+  expect(silver).toMatchObject([
+    { print: { gameplayId: "Y1291", setCode: "CSVH4aC", collectorNumber: "015/023" } },
+  ]);
   const proj = members
+    .filter(({ print }) => print.printId !== 18178)
     .sort((a, b) => a.print.printId - b.print.printId)
     .map(({ def, print: p }) => [
       p.printId,

@@ -35,6 +35,15 @@
       "slotText": {
         "E0246": "选择自己弃牌区中最多3张「夜巡灵」，放于备战区。"
       }
+    },
+    {
+      "gameplayId": "P355",
+      "printId": 17458,
+      "setCode": "CSV8C",
+      "collectorNumber": "081/207",
+      "slotText": {
+        "E0246": "选择自己弃牌区中最多3张「夜巡灵」，放于备战区。"
+      }
     }
   ],
   "revisions": [

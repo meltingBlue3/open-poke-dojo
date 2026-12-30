@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { packageBodySchema } from "../../cards/src/index.js";
+import { cohortShard, evidenceOwner } from "./helpers/silver-cohorts.js";
 import { findScriptResolutionErrors } from "@open-poke-dojo/engine";
 import { DEFAULT_RULE_SCRIPTS } from "../src/index.js";
 
@@ -71,9 +71,8 @@ const evidence = read("docs/specs/battle-rules/data/09-rule-coverage.json") as {
 };
 const slots = new Map([...evidence.rows, ...evidence.noText].map((x) => [x.id, x]));
 const printed = new Map(evidence.printIndex.map(([id, , , s]) => [id, s]));
-const schema = packageBodySchema.pick({ prints: true, revisions: true });
-const cohort = ids.map((gid) => {
-  const file = schema.parse(read("content/source/cards/" + gid + ".json"));
+const cohort = ids.map((legacy) => {
+  const { gid, ...file } = cohortShard(legacy);
   return { gid, def: file.revisions[0]!.definition, prints: file.prints, primary: file.prints[0]! };
 });
 const digest = (raw: unknown) => createHash("sha256").update(JSON.stringify(raw)).digest("hex");
@@ -96,8 +95,10 @@ test.each(cohort)(
     expect(def.ruleTags).toEqual([]);
     expect(def.prizes).toBe(1);
     expect(def.abilities).toEqual([]);
+    const sourceIds = printed.get(primary.printId)!.filter((id) => /^[DE]/u.test(id));
+    // The old matrix reports a 20-damage Seed Bomb. Only 13055 was corrected to 10.
     expect(def.attacks.map((a) => a.id)).toEqual(
-      printed.get(primary.printId)?.filter((id) => /^[DE]/u.test(id)),
+      sourceIds.map((id) => (primary.printId === 13055 && id === "D1439" ? "D0630" : id)),
     );
     for (const a of def.attacks) {
       const slot = slots.get(a.id)!;
@@ -137,7 +138,7 @@ test("the 260 Pokémon match the independent seven-column extract and visually c
                 d.attacks.map((a) => [
                   a.name,
                   a.cost,
-                  slots.get(a.id)!.dmg,
+                  slots.get(p.printId === 13055 && a.id === "D0630" ? "D1439" : a.id)!.dmg,
                   p.slotText?.[a.id] ?? "none",
                 ]),
               ],
@@ -159,7 +160,7 @@ test("each of the 521 prints agrees with the SQLite projection and every executa
     const body = def.category === "pokemon" ? def : def.asPokemon!;
     return [
       p.printId,
-      p.gameplayId,
+      evidenceOwner(p),
       p.setCode,
       p.collectorNumber,
       p.text ?? null,

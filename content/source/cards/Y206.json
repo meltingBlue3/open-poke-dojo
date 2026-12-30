@@ -55,6 +55,27 @@
       "setCode": "PROMOENG",
       "collectorNumber": "360/SV-P",
       "text": "抛掷1次硬币如果为正面，则选择对手的1只备战宝可梦，将其与战斗宝可梦互换。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "Y206",
+      "printId": 17374,
+      "setCode": "PROMOGIFT02",
+      "collectorNumber": "237/SV-P",
+      "text": "‌抛掷1次硬币如果为正面，则选择对手的1只备战宝可梦，将其与战斗宝可梦互换。|‌在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "Y206",
+      "printId": 20917,
+      "setCode": "CSVH5C",
+      "collectorNumber": "045/058",
+      "text": "抛掷1次硬币如果为正面，则选择对手的1只备战宝可梦，将其与战斗宝可梦互换。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "Y206",
+      "printId": 21839,
+      "setCode": "30thDC",
+      "collectorNumber": "033/040",
+      "text": "抛掷1次硬币，如果为正面，则选择对手的1只备战宝可梦，将其与战斗宝可梦互换。|在自己的回合可以使用任意张物品卡。"
     }
   ],
   "revisions": [

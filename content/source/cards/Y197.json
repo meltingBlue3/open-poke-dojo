@@ -55,6 +55,27 @@
       "setCode": "CSVH5C",
       "collectorNumber": "038/058",
       "text": "查看自己牌库上方7张卡牌，选择其中1张宝可梦，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "Y197",
+      "printId": 13143,
+      "setCode": "PROMOSV01",
+      "collectorNumber": "SV-P",
+      "text": "查看自己牌库上方7张卡牌。选择其中1张宝可梦，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。\n\n\n在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "Y197",
+      "printId": 13144,
+      "setCode": "PROMOSV01",
+      "collectorNumber": "SV-P",
+      "text": "查看自己牌库上方7张卡牌。选择其中1张宝可梦，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。\n\n\n在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "Y197",
+      "printId": 13145,
+      "setCode": "PROMOSV01",
+      "collectorNumber": "SV-P",
+      "text": "查看自己牌库上方7张卡牌。选择其中1张宝可梦，在给对手看过之后，加入手牌。将剩余的卡牌放回牌库并重洗牌库。\n\n\n在自己的回合可以使用任意张物品卡。"
     }
   ],
   "revisions": [

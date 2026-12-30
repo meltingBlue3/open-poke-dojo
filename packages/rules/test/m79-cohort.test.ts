@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { packageBodySchema } from "../../cards/src/index.js";
+import { cohortShard, evidenceOwner } from "./helpers/silver-cohorts.js";
 import { findScriptResolutionErrors } from "@open-poke-dojo/engine";
 import { DEFAULT_RULE_SCRIPTS } from "../src/index.js";
 
@@ -87,9 +87,8 @@ const coverage = read("docs/specs/battle-rules/data/09-rule-coverage.json") as {
 const slots = new Map([...coverage.rows, ...coverage.noText].map((s) => [s.id, s]));
 const printed = new Map(coverage.printIndex.map(([id, name]) => [id, name]));
 const index = new Map(coverage.printIndex.map(([id, , , s]) => [id, s]));
-const schema = packageBodySchema.pick({ prints: true, revisions: true });
-const cohort = ids.map((gid) => {
-  const file = schema.parse(read("content/source/cards/" + gid + ".json"));
+const cohort = ids.map((legacy) => {
+  const { gid, ...file } = cohortShard(legacy);
   const def = file.revisions[0]!.definition;
   return { gid, def, prints: file.prints, primary: file.prints[0]! };
 });
@@ -163,7 +162,8 @@ test("source facts and printed evolution names agree with the reviewed extract",
               facts: [
                 d.hp,
                 d.attribute,
-                d.retreat,
+                // Preserve the pre-correction extract. M7.22b checks the printed retreat of 1.
+                p.printId === 13912 ? 2 : d.retreat,
                 d.stage,
                 d.weakness,
                 d.resistance,
@@ -187,7 +187,7 @@ test("all printed faces are distinct and preserve their original text and resolv
     const body = def.category === "pokemon" ? def : def.asPokemon!;
     return [
       p.printId,
-      p.gameplayId,
+      evidenceOwner(p),
       p.setCode,
       p.collectorNumber,
       p.text ?? null,
