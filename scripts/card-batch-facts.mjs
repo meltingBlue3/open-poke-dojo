@@ -157,14 +157,18 @@ function trainerMatch(rec, d) {
   return null;
 }
 
+function energyMatch(rec, d) {
+  if (!["1", "2"].includes(rec.d.energyType) || d.basic !== (rec.d.energyType === "1"))
+    return "energy_subtype";
+  if (rec.canonicalId && d.basic && !same(d.provides, [rec.facts.attribute])) return "attribute";
+  if (rec.canonicalId && (rec.attacks.length || rec.features.length)) return "energy_slots";
+  return null;
+}
 export function sameDefinition(rec, d) {
   if (!rec.valid || !rec.number || d.category !== rec.category || d.name !== rec.name)
     return "identity_or_category";
   if (d.category === "trainer") return trainerMatch(rec, d);
-  if (d.category === "energy")
-    return ["1", "2"].includes(rec.d.energyType) && d.basic === (rec.d.energyType === "1")
-      ? null
-      : "energy_subtype";
+  if (d.category === "energy") return energyMatch(rec, d);
   const f = rec.facts;
   if (d.basic !== (f.stage === "basic") || !f.stage) return "basic/stage";
   for (const key of Object.keys(f)) if (!same(f[key], d[key] ?? null)) return key;
@@ -177,6 +181,9 @@ export function sameDefinition(rec, d) {
   )
     return "abilities";
   if (rec.attacks.length !== d.attacks.length) return "attacks.length";
+  return rec.canonicalId ? canonicalAttacks(rec, d) : bronzeAttacks(rec, d);
+}
+function bronzeAttacks(rec, d) {
   for (const [i, a] of rec.attacks.entries()) {
     const attack = d.attacks[i],
       damage = String(a.abilityDamage);
@@ -202,9 +209,25 @@ export function sameDefinition(rec, d) {
   }
   return null;
 }
+// Silver has already adjudicated gameplay equivalence. A printed multiplier is not
+// necessarily the engine's base damage; do not reverse-engineer effects from prose.
+function canonicalAttacks(rec, d) {
+  for (const [i, a] of rec.attacks.entries()) {
+    const slot = d.attacks[i];
+    if (
+      a.abilityName !== slot.name ||
+      (a.abilityCost != null && !same(cost(a.abilityCost), slot.cost))
+    )
+      return "attacks.name/cost";
+    const damage = /^(\d+)[+-]?$/u.exec(a.abilityDamage);
+    if (damage && Number(damage[1]) !== slot.damage) return "attacks.damage";
+  }
+  return null;
+}
 export function printFor(r, gid, slotText = {}) {
   const p = { gameplayId: gid, printId: r.id, setCode: r.set, collectorNumber: r.number };
   if (Object.keys(slotText).length) p.slotText = slotText;
-  if (r.d.ruleText) p.text = r.d.ruleText;
+  const text = r.canonicalId ? r.rawText : r.d.ruleText;
+  if (text) p.text = text;
   return p;
 }
