@@ -31,7 +31,7 @@ if ((Get-FileHash $silver).Hash -ne $hash) { throw 'Silver digest mismatch' }
 (Get-Item $silver).IsReadOnly = $true
 ```
 
-[只读适配器](../../scripts/card-batch-silver.mjs)以 `readOnly` 和 `query_only` 读取，要求 `user_version` 与 `silver_meta.schemaVersion` 都为 2，检查身份、旧编号别名、语言变体、代表印刷与镜面表。默认语言为 `zh-CN`。重印和分桶的默认标记为 G/H/I，扫描当前标准须显式传入 `--regs 'G,H,I,J'`。
+[只读适配器](../../scripts/card-batch-silver.mjs)以 `readOnly` 和 `query_only` 读取，要求 `user_version` 与 `silver_meta.schemaVersion` 都为 3，检查身份、语言变体、代表印刷与镜面表，并拒绝残留旧编号桥接结构。默认语言为 `zh-CN`。重印和分桶的默认标记为 G/H/I，扫描当前标准须显式传入 `--regs 'G,H,I,J'`。
 
 ## 找出可复用印刷
 
@@ -43,7 +43,7 @@ $scan = @('--silver', $silver, '--regs', 'G,H,I,J')
 node scripts/card-batch-reprints.mjs @scan --dry-run --out-report $plan
 ```
 
-逐分片用完整 `gameplayId` 查主表和别名表。只有 `is_provisional = 0` 的正式 GC 主分片可接收印刷。先处理 `alias_shards_detected` 中的旧分片，核实预组、历史包及证据引用，保留原 `printId` 和卡面编号。脚本不会自动删除旧分片或向别名再写一份。旧编号迁移与新增印刷分开复核，迁移后先复算锁，核对预组和各历史赛制，再重新预演。
+逐分片用完整永久 `gameplayId`（`GC-XXXXXX`）查正式身份表。只有 `is_provisional = 0` 的正式 GC 分片可接收印刷；未在 Silver 登记或仍沿用旧编号的分片记为 `unmapped_identity` 并保持原样，脚本不会自动改名或删除旧分片。
 
 候选仅来自 `silver_prints`，按标记筛选并排除已登记的印刷号。镜面由上游划分，同商品同号仍可能有不同代表印刷。单修订分片须通过品类、子类、名称、HP、阶段、属性、弱抗、撤退及槽位结构核对。玩法匹配使用规范字段，展示保留各印刷的 `raw_text` 与 `raw_slots_json` 中的原文。写入前统一预检，既有修订区字节须保持不变。
 
