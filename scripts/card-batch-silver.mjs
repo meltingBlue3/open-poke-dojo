@@ -5,25 +5,34 @@ import { DatabaseSync } from "node:sqlite";
 import { csv, databasePath } from "./card-batch-io.mjs";
 
 function checkSchema(db) {
-  if (db.prepare("PRAGMA user_version").get().user_version !== 2)
-    throw Error("Expected Silver user_version 2");
+  if (db.prepare("PRAGMA user_version").get().user_version !== 3)
+    throw Error("Expected Silver user_version 3");
   const tables = new Set(
     db
       .prepare("SELECT name FROM sqlite_schema WHERE type='table'")
       .all()
       .map((t) => t.name),
   );
+  if (tables.has("silver_legacy_opd_aliases"))
+    throw Error("Retired Silver table present: silver_legacy_opd_aliases");
   for (const name of [
     "silver_meta",
     "silver_identities",
-    "silver_legacy_opd_aliases",
     "silver_locale_variants",
     "silver_prints",
     "silver_mirrors",
   ])
     if (!tables.has(name)) throw Error("Missing Silver table: " + name);
+  const identityColumns = new Set(
+    db
+      .prepare("PRAGMA table_info(silver_identities)")
+      .all()
+      .map((c) => c.name),
+  );
+  if (identityColumns.has("legacy_opd_id"))
+    throw Error("Retired Silver column present: silver_identities.legacy_opd_id");
   const version = db.prepare("SELECT value FROM silver_meta WHERE key='schemaVersion'").get();
-  if (String(version?.value) !== "2") throw Error("Expected Silver schemaVersion 2");
+  if (String(version?.value) !== "3") throw Error("Expected Silver schemaVersion 3");
 }
 
 function defense(json, resistance) {
@@ -48,7 +57,6 @@ function variant(row) {
     row.stage === "v_evolution" ? ruleTags.find((t) => t === "vstar" || t === "vmax") : row.stage;
   return {
     canonicalId: row.canonical_id,
-    legacyId: row.legacy_opd_id,
     provisional: row.is_provisional === 1,
     category: row.category,
     subtype: row.subtype,
@@ -70,12 +78,7 @@ function variant(row) {
 
 // A single in-memory index per invocation keeps all lookups on the same read transaction.
 function catalog(db, locale) {
-  const identities = new Map(),
-    legacy = new Map();
-  function bind(id, card) {
-    if (!card || legacy.has(id)) throw Error("Invalid or ambiguous Silver legacy_opd_id: " + id);
-    legacy.set(id, card);
-  }
+  const identities = new Map();
   const query = db.prepare(
     "SELECT i.*, v.canonical_name, v.canonical_body, v.slots_json FROM silver_identities i " +
       "LEFT JOIN silver_locale_variants v ON v.canonical_id=i.canonical_id AND v.locale=?",
@@ -85,13 +88,8 @@ function catalog(db, locale) {
     if (identities.has(card.canonicalId))
       throw Error("Duplicate Silver identity: " + card.canonicalId);
     identities.set(card.canonicalId, card);
-    if (card.legacyId) bind(card.legacyId, card);
   }
-  for (const row of db
-    .prepare("SELECT legacy_opd_id, canonical_id FROM silver_legacy_opd_aliases")
-    .iterate())
-    bind(row.legacy_opd_id, identities.get(row.canonical_id));
-  return { identities, resolve: (id) => identities.get(id) ?? legacy.get(id) };
+  return { identities, resolve: (id) => identities.get(id) };
 }
 
 export function readSilver(v) {
@@ -149,9 +147,8 @@ export function silverRecord(card, print) {
     facts,
     name,
     provisional: card.provisional,
-    legacyId: card.legacyId,
     ruleTags: card.ruleTags,
-    gid: print.gid ?? card.legacyId,
+    gid: print.gid,
     valid: !!name && !!print.set && isCardPrintId(print.id),
     trainer: category === "trainer" ? { subtype, conflicts: [], body } : undefined,
     d: {

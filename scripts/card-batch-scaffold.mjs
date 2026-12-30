@@ -248,7 +248,6 @@ function assignGameplay(sourceCards, byId) {
     const sig = identityKey(r);
     const base = occupied.get(r.gid) ?? [baseline.get(r.gid)];
     const gid =
-      r.legacyId ??
       owners.get(sig) ??
       (base.includes(sig)
         ? r.gid
