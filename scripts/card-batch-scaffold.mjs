@@ -9,8 +9,10 @@ import {
   read,
   csv,
   formatted,
+  guardReports,
   write,
 } from "./card-batch-io.mjs";
+import { readSilver, silverRecords } from "./card-batch-silver.mjs";
 import { parseRow, signature, printFor, cost } from "./card-batch-facts.mjs";
 import { abilityTemplate, attackTemplate } from "./card-batch-templates.mjs";
 import { freezeRawRecord } from "../tools/card-import/dist/snapshot-record.js";
@@ -71,13 +73,19 @@ function lookupSlots() {
 }
 // Coverage merges ASCII and full-width commas. Keep the individual print verbatim.
 const slotTextKey = (text) => text?.replaceAll("，", ",");
-function candidate(r, gid, defs, catalog) {
-  const sh = cleanSinglePrint(freezeRawRecord(r.reviewedRaw ?? r.raw)),
-    todo = [],
-    slotText = {};
+function ruleEvidence(r, todo) {
+  if (r.canonicalId) {
+    if (r.provisional) todo.push("unreviewed Silver identity");
+    if (
+      r.d.skills.length ||
+      r.ruleTags.some((tag) => !["ex", "tera", "ancient", "future"].includes(tag))
+    )
+      todo.push("special class requires review");
+    return r.ruleTags;
+  }
+  const sh = cleanSinglePrint(freezeRawRecord(r.reviewedRaw ?? r.raw));
   const why = sh.findings.filter((f) => f.severity === "blocking_print").map((f) => f.code);
   todo.push(...why);
-  if (!r.valid || !r.number) todo.push("missing identity/collector number");
   const ruleTags = sh.ruleSignals.map((s) => tags[s.id] ?? "TODO_MANUAL");
   if (ruleTags.includes("TODO_MANUAL") || r.d.skills?.length) todo.push("unhandled rule or power");
   if (r.d.specialCard?.split(",").includes("6") && !ruleTags.includes("tera"))
@@ -87,6 +95,11 @@ function candidate(r, gid, defs, catalog) {
     (r.d.pokemonType && r.d.pokemonType !== "11")
   )
     todo.push("special class requires review");
+  return ruleTags;
+}
+function draftDefinition(r, gid, defs, todo) {
+  if (!r.valid || !r.number) todo.push("missing identity/collector number");
+  const ruleTags = ruleEvidence(r, todo);
   if (
     r.category !== "pokemon" ||
     r.d.ruleText ||
@@ -119,7 +132,9 @@ function candidate(r, gid, defs, catalog) {
     if (bases.size === 1) def.skipFrom = [...bases][0];
     else todo.push("unverified skipFrom");
   }
-  const slots = catalog.get(r.id);
+  return def;
+}
+function draftAbilities(r, slots, def, slotText, todo) {
   for (const [i, a] of r.features.entries()) {
     const t = abilityTemplate(a),
       pinned = slots?.abilities[i];
@@ -128,8 +143,10 @@ function candidate(r, gid, defs, catalog) {
       continue;
     }
     def.abilities.push({ id: pinned.id, name: a.featureName, ...t.fields });
-    slotText[pinned.id] = a.featureDesc;
+    slotText[pinned.id] = r.rawSlots?.cardFeatureItemList?.[i]?.featureDesc ?? a.featureDesc;
   }
+}
+function draftAttacks(r, slots, def, slotText, todo) {
   for (const [i, a] of r.attacks.entries()) {
     const t = attackTemplate(a),
       pinned = slots?.attacks[i],
@@ -147,8 +164,17 @@ function candidate(r, gid, defs, catalog) {
       cost: cost(a.abilityCost),
       ...(t?.fields ?? { TODO_MANUAL: a.abilityText }),
     });
-    if (a.abilityText !== "none") slotText[id] = a.abilityText;
+    const text = r.rawSlots?.abilityItemList?.[i]?.abilityText ?? a.abilityText;
+    if (text && text !== "none") slotText[id] = text;
   }
+}
+function candidate(r, gid, defs, catalog) {
+  const todo = [],
+    slotText = {};
+  const def = draftDefinition(r, gid, defs, todo),
+    slots = catalog.get(r.id);
+  draftAbilities(r, slots, def, slotText, todo);
+  draftAttacks(r, slots, def, slotText, todo);
   const draft = { prints: [printFor(r, gid, slotText)], revisions: [{ definition: def }] };
   const checked = schema.safeParse(draft);
   if (!checked.success)
@@ -157,6 +183,9 @@ function candidate(r, gid, defs, catalog) {
     ? {
         TODO_MANUAL: [...new Set(todo)],
         evidence: {
+          ...(r.canonicalId
+            ? { source_row_sha256: r.sourceRowSha256, rawSlots: r.rawSlots, rawText: r.rawText }
+            : {}),
           attacks: r.attacks,
           features: r.features,
           skills: r.d.skills,
@@ -196,36 +225,48 @@ function skeleton(path, entries) {
     ';\n\nfor (const { printId, name, scenario } of cases) {\n  const label = name + " (print " + printId + ")";\n  if (scenario) test(label, () => { runCardScenario(scenario); });\n  else test.todo(label);\n}\n'
   );
 }
-export async function scaffold(v) {
-  const source = sourcePath(v),
-    all = rows(v).map(parseRow),
-    byId = new Map(all.map((r) => [r.id, r]));
-  const sourceCards = shards(source),
-    defs = sourceCards.flatMap((s) => s.revisions.map((r) => r.definition));
+const identityKey = (r) => r.canonicalId ?? signature(r);
+function assignGameplay(sourceCards, byId) {
   const occupied = new Map(
     sourceCards.map((s) => [
       s.revisions[0].definition.gameplayId,
       s.prints
         .map((p) => byId.get(p.printId))
         .filter(Boolean)
-        .map(signature),
+        .map(identityKey),
     ]),
   );
-  const catalog = lookupSlots(),
-    baseline = new Map(),
+  const baseline = new Map(),
     owners = new Map();
-  for (const r of all) if (!baseline.has(r.gid)) baseline.set(r.gid, signature(r));
+  for (const r of byId.values()) if (!baseline.has(r.gid)) baseline.set(r.gid, identityKey(r));
   for (const [gid, sigs] of occupied) for (const sig of sigs) owners.set(sig, gid);
+  return (r) => {
+    const { id } = r;
+    if (typeof r.gid !== "string" || !/^[a-zA-Z0-9_-]+$/u.test(r.gid))
+      throw Error("Unsafe source identity: " + id);
+    const sig = identityKey(r);
+    const base = occupied.get(r.gid) ?? [baseline.get(r.gid)];
+    const gid = r.legacyId ?? owners.get(sig) ?? (base.includes(sig) ? r.gid : r.gid + "." + r.id);
+    if (!/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*$/u.test(gid) || gid.startsWith("PROV-"))
+      throw Error("Unsafe gameplay identity: " + id);
+    owners.set(sig, gid);
+    return gid;
+  };
+}
+export async function scaffold(v) {
+  const silver = v.silver === undefined ? null : readSilver(v),
+    all = silver ? silverRecords(silver) : rows(v).map(parseRow),
+    byId = new Map(all.map((r) => [r.id, r]));
+  const sourceCards = shards(sourcePath(v)),
+    defs = sourceCards.flatMap((s) => s.revisions.map((r) => r.definition));
+  const catalog = lookupSlots(),
+    assign = assignGameplay(sourceCards, byId);
   const result = [],
     writes = [];
   for (const id of ids(v)) {
     const r = byId.get(id);
     if (!r) throw Error("Missing print " + id);
-    if (!/^[a-zA-Z0-9_-]+$/u.test(r.gid)) throw Error("Unsafe source identity: " + id);
-    const sig = signature(r);
-    const base = occupied.get(r.gid) ?? [baseline.get(r.gid)];
-    const gid = owners.get(sig) ?? (base.includes(sig) ? r.gid : r.gid + "." + r.id);
-    owners.set(sig, gid);
+    const gid = assign(r);
     const data = candidate(r, gid, defs, catalog);
     const path = resolve(
       v.out ?? "artifacts/batch-drafts",
@@ -243,6 +284,11 @@ export async function scaffold(v) {
   }
   if (v["with-test"]) writes.push([resolve(v["with-test"]), skeleton(v["with-test"], result)]);
   if (v.write) {
+    if (silver)
+      guardReports(
+        v,
+        writes.map(([path]) => path),
+      );
     if (
       writes.some(([p]) => existsSync(p)) ||
       new Set(writes.map(([p]) => p.toLowerCase())).size !== writes.length
@@ -251,11 +297,17 @@ export async function scaffold(v) {
     for (const [p, b] of writes) write(p, b, "wx");
   }
   return {
+    ...(silver ? { silver_sha256: silver.sha256 } : {}),
     mode: v.write ? "write" : "dry-run",
     manual: result.filter((x) => x.data.TODO_MANUAL).map((x) => x.printId),
     candidates: result,
   };
 }
 cli(import.meta.url, () =>
-  scaffold(options(["source", "db", "ids", "manifest", "out", "with-test"], ["dry-run", "write"])),
+  scaffold(
+    options(
+      ["source", "db", "silver", "ids", "manifest", "out", "with-test"],
+      ["dry-run", "write"],
+    ),
+  ),
 );

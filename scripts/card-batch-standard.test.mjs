@@ -319,7 +319,21 @@ if (process.env.OPD_M52A_SOURCE_SQLITE) {
     const data = rows({ db: process.env.OPD_M52A_SOURCE_SQLITE });
     const before = projection(data);
     const reviewed = data.map(parseRow).filter((r) => r.review);
-    expect(reviewed).toHaveLength(29);
+    // Keep the 29 M7.9 reviews separate from the four later M7.21 B0 corrections.
+    const b0 = reviewed.filter((r) => ["printed-badge", "ex-footer"].includes(r.review));
+    expect(reviewed.filter((r) => !b0.includes(r))).toHaveLength(29);
+    expect(
+      b0.map((r) => [
+        r.id,
+        r.review,
+        r.review === "printed-badge" ? r.d.specialCard : r.d.ruleText,
+      ]),
+    ).toEqual([
+      [16870, "printed-badge", "8"],
+      [16908, "printed-badge", "7"],
+      [16936, "printed-badge", "6"],
+      [19337, "ex-footer", "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"],
+    ]);
     const embedded = reviewed.filter((r) => r.review === "embedded-ability");
     expect(embedded).toHaveLength(12);
     expect(new Set(embedded.map(signature)).size).toBe(3);

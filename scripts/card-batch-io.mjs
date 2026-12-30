@@ -41,7 +41,12 @@ export function shards(source) {
       return { file, ...read(file) };
     });
 }
-const databasePath = (v) => v.db ?? process.env.OPD_BATCH_SQLITE ?? process.env.OPD_SOURCE_SQLITE;
+export function databasePath(v) {
+  if (v.silver !== undefined && v.db !== undefined) throw Error("Choose --silver or --db");
+  const path = v.silver ?? v.db ?? process.env.OPD_BATCH_SQLITE ?? process.env.OPD_SOURCE_SQLITE;
+  if (!path) throw Error("Pass --silver or --db, or set OPD_BATCH_SQLITE");
+  return path;
+}
 function physical(p) {
   const x = resolve(p);
   return existsSync(x) ? realpathSync.native(x) : join(physical(dirname(x)), basename(x));
@@ -66,7 +71,6 @@ export function guardReports(v, paths) {
 }
 export function rows(values) {
   const path = databasePath(values);
-  if (!path) throw Error("Pass --db <cards.sqlite3> or set OPD_BATCH_SQLITE");
   const url = pathToFileURL(resolve(path));
   url.search = "?mode=ro&immutable=1";
   const db = new DatabaseSync(url.href, { readOnly: true });
