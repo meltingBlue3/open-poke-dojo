@@ -1,6 +1,7 @@
 import { createBrowseCatalog, parseBrowseIndex } from "./catalog/browse.js";
 import type { FastifyInstance } from "fastify";
 import { httpServer, runtimePolicy } from "./http/runtime.js";
+import { createRateLimiter, type RateLimitOptions } from "./http/rate-limit.js";
 import cors from "@fastify/cors";
 import type { ContentProvider } from "./content.js";
 import { createDatabase, type DatabaseOptions, type DojoDatabase } from "@open-poke-dojo/database";
@@ -14,6 +15,7 @@ export interface DojoServerOptions extends Options, DatabaseOptions {
   db?: DojoDatabase;
   provider?: ContentProvider;
   browseIndex?: Uint8Array;
+  rateLimit?: RateLimitOptions | false;
 }
 export interface DojoServer {
   provider: ContentProvider;
@@ -32,8 +34,15 @@ export async function createDojoServer(options: DojoServerOptions = {}): Promise
     options.browseIndex === undefined ? undefined : parseBrowseIndex(options.browseIndex),
   );
   // The coordinator lives for the life of the server; do not retain the raw index bytes with its options.
-  const { db: injectedDb, provider: _selected, browseIndex: _consumed, ...runtime } = options;
+  const {
+    db: injectedDb,
+    provider: _selected,
+    browseIndex: _consumed,
+    rateLimit,
+    ...runtime
+  } = options;
   const policy = runtimePolicy(process.env);
+  const limiter = createRateLimiter(policy.production, rateLimit);
   const db = injectedDb ?? (await createDatabase(runtime));
   await db.ensureSchema();
   const app = httpServer(policy.production);
@@ -55,9 +64,15 @@ export async function createDojoServer(options: DojoServerOptions = {}): Promise
       provider,
     ),
     rooms = new Rooms(store, game);
+  await auth.purgeExpiredSessions();
+  const sessionCleanup = setInterval(
+    () => void auth.purgeExpiredSessions().catch(() => {}),
+    3_600_000,
+  );
+  sessionCleanup.unref();
   await game.recoverAllActive();
   bind(io, auth, presence, store, game, rooms);
-  routes(app, db, auth, store, io, game, rooms, browse);
+  routes(app, db, auth, store, io, game, rooms, browse, limiter);
   return {
     provider,
     app,
@@ -66,6 +81,7 @@ export async function createDojoServer(options: DojoServerOptions = {}): Promise
     coordinator: game,
     listen: (port: number, host = "127.0.0.1") => app.listen({ port, host }),
     async close() {
+      clearInterval(sessionCleanup);
       await game.close();
       await io.close();
       await app.close();

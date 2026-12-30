@@ -80,7 +80,11 @@ if (phase === "before") {
   } finally {
     ws.close();
   }
-  const { token, profile } = await api("auth/guest", {});
+  const smokeEmail = `smoke-${Date.now()}@dojo.example`;
+  const { token, profile } = await api("auth/register", {
+    email: smokeEmail,
+    password: "smoke-password-123",
+  });
   const { cards, format, name } = content.presets[0];
   const { id: deckId, revision } = await api("decks", { cards, format, name }, token);
   const pick = { deckId, revision };

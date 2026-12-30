@@ -8,6 +8,8 @@ import { dojoQueryClient, useDeckProfiles } from "./services/queries";
 import { useDojoStore } from "./services/dojoStore";
 import { BattleSessionContext } from "./services/battleSession";
 import { AppShell } from "./components/AppShell";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { useAppRouting } from "./hooks/useAppRouting";
 import { LoginScreen } from "./screens/LoginScreen";
 import { OnboardScreen } from "./screens/OnboardScreen";
 import { HomeScreen } from "./screens/HomeScreen";
@@ -89,16 +91,21 @@ function RouteView() {
 export function App() {
   const speed = useDojoStore((s) => s.account.settings.animationSpeed);
   const initializeSession = useDojoStore((s) => s.initializeSession);
+  const setRoute = useDojoStore((s) => s.setRoute);
 
   useEffect(() => {
     void initializeSession();
   }, [initializeSession]);
 
+  useAppRouting();
+
   return (
     <QueryClientProvider client={dojoQueryClient}>
       <MotionConfig reducedMotion={speed === "fast" ? "always" : "user"}>
         <AppShell>
-          <RouteView />
+          <ErrorBoundary onResetToHome={() => setRoute("home")}>
+            <RouteView />
+          </ErrorBoundary>
         </AppShell>
       </MotionConfig>
     </QueryClientProvider>

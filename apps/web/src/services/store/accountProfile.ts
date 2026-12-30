@@ -158,6 +158,7 @@ export function createAccountProfile(ctx: StoreContext) {
     setBattleSidebarCollapsed: createSetBattleSidebarCollapsed(ctx),
     openProfile: createOpenProfile(ctx),
     setRoute: createSetRoute(ctx),
+    setPendingRoomCode: (pendingRoomCode: string | null) => ctx.set({ pendingRoomCode }),
     setLobbyMode: createSetLobbyMode(ctx),
     openLobbyWithMode: createOpenLobbyWithMode(ctx),
     setZoomCard: createSetZoomCard(ctx),

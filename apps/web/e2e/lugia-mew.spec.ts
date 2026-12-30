@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { registerTrainer } from "./auth";
 import { completePreMatchToBattle } from "./board";
 
 test.use({ baseURL: "http://127.0.0.1:4176" });
@@ -58,11 +59,7 @@ test("historic Lugia and Fusion Mew imports summon Archeops and copy a bench att
   isMobile,
 }) => {
   test.setTimeout(120_000);
-  await page.goto("/");
-  await page.getByTestId("guest-entry-btn").click();
-  await page.getByTestId("onboard-nickname-input").fill("历史试牌员");
-  await page.getByTestId("onboard-finish-btn").click();
-  await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
+  await registerTrainer(page, "历史试牌员");
   await page.getByTestId("nav-decks").click();
   const lugia = await importList(page, "lugia-vstar-historic", "洛奇亚");
   const mew = await importList(page, "fusion-mew-historic", "汇流梦幻");

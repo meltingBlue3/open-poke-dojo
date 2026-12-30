@@ -50,6 +50,19 @@ export function httpServer(production: boolean, stream?: FastifyLoggerOptions["s
         }
       : false,
   });
+  app.addHook("onSend", async (_req, reply, payload) => {
+    reply
+      .header("X-Content-Type-Options", "nosniff")
+      .header("X-Frame-Options", "DENY")
+      .header("Referrer-Policy", "strict-origin-when-cross-origin")
+      .header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+      .header("Cross-Origin-Resource-Policy", "same-site")
+      .header("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
+    if (production) {
+      reply.header("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    }
+    return payload;
+  });
   app.setErrorHandler((err, _, reply) => {
     const status =
       err instanceof Error && ["DECK_CHANGED", "START_CONFLICT"].includes(err.message)
@@ -57,7 +70,9 @@ export function httpServer(production: boolean, stream?: FastifyLoggerOptions["s
         : err instanceof z.ZodError
           ? 400
           : ((err as { statusCode?: number }).statusCode ?? 500);
-    reply.code(status).send({ error: status === 401 ? "Unauthorized" : "Request refused" });
+    const error =
+      status === 429 ? "Too many requests" : status === 401 ? "Unauthorized" : "Request refused";
+    reply.code(status).send({ error });
   });
   if (production) {
     app.addHook("onResponse", async (req, res) => {

@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { expect, test as base, type Locator, type Page } from "@playwright/test";
 import { createServer } from "vite";
 import type { DeckRecord } from "@open-poke-dojo/protocol";
+import { registerTrainer } from "./auth";
 import { completePreMatchToBattle } from "./board";
 
 const webRoot = fileURLToPath(new URL("..", import.meta.url));
@@ -159,11 +160,7 @@ export async function startSoloMirror(
   deck: Pick<DeckRecord, "name" | "format" | "cards">,
   nickname: string,
 ) {
-  await page.goto(url);
-  await page.getByTestId("guest-entry-btn").click();
-  await page.getByTestId("onboard-nickname-input").fill(nickname);
-  await page.getByTestId("onboard-finish-btn").click();
-  await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
+  await registerTrainer(page, nickname, url);
   const deckId = await page.evaluate(async (body) => {
     const raw = localStorage.getItem("open-poke-dojo-client-package");
     const token = raw

@@ -8,6 +8,19 @@ import { useIsMobile } from "../../hooks/useViewport";
 import { deckPrintIds } from "../../utils/deckHelpers";
 import { catalog } from "../../services/catalog";
 
+function usePendingRoomCode(initial: string | undefined, showToast: (msg: string) => void) {
+  const pendingRoomCode = useDojoStore((s) => s.pendingRoomCode);
+  const setPendingRoomCode = useDojoStore((s) => s.setPendingRoomCode);
+  const [joinCode, setJoinCode] = useState<string>(initial ?? pendingRoomCode ?? "");
+  useEffect(() => {
+    if (!pendingRoomCode) return;
+    setJoinCode(pendingRoomCode);
+    setPendingRoomCode(null);
+    showToast(`已填入好友房号 ${pendingRoomCode}，可点击加入或观战`);
+  }, [pendingRoomCode, setPendingRoomCode, showToast]);
+  return [joinCode, setJoinCode] as const;
+}
+
 export function useLobbyInputs() {
   const isMobile = useIsMobile();
   const account = useDojoStore((s) => s.account);
@@ -60,7 +73,7 @@ export function useLobbyInputs() {
   const [selectedB, setDeckBId] = useState(resume?.deckBId);
   const [soloPreviewSlot, setSoloPreviewSlot] = useState<"A" | "B">(resume?.slot ?? "A");
   const [aiDifficulty, setAiDifficulty] = useState<Difficulty>(resume?.aiDifficulty ?? "tactical");
-  const [joinCode, setJoinCode] = useState<string>(resume?.joinCode ?? "");
+  const [joinCode, setJoinCode] = usePendingRoomCode(resume?.joinCode, showToast);
   const [allowSpectators, setAllowSpectators] = useState<boolean>(
     resume?.allowSpectators ?? account.settings.allowSpectate,
   );

@@ -22,6 +22,18 @@ export function FriendRoomCode({
       >
         <UiIcon name="copy" size={14} /> 复制
       </button>
+      <button
+        type="button"
+        className="lobby-room-copy-btn"
+        data-testid="copy-room-link-btn"
+        onClick={() => {
+          const shareUrl = `${window.location.origin}/play?room=${encodeURIComponent(activeRoom.roomCode)}`;
+          navigator.clipboard?.writeText(shareUrl).catch(() => undefined);
+          showToast(`已复制好友房邀请链接（${activeRoom.roomCode}）`);
+        }}
+      >
+        <UiIcon name="share" size={14} /> 链接
+      </button>
     </div>
   );
 }

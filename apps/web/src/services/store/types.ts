@@ -200,11 +200,15 @@ export const VALID_COINS = new Set<string>(COIN_OPTIONS.map((c) => c.id));
 
 export const PAUSED_RULING_MESSAGE =
   "触发待裁定规则，对局已安全暂停在最后一次已提交状态（不会判负）。";
+export type RealtimeStatus = "idle" | "connected" | "reconnecting" | "offline";
+
 export interface DojoStoreState {
   route: AppRoute;
   lobbyMode: MatchMode;
   authToken: string | null;
   serverOnline: boolean;
+  realtimeStatus: RealtimeStatus;
+  pendingRoomCode: string | null;
   sessionInitialized: boolean;
   onlineMatchId: string | null;
   activeRoom: ServerFriendRoom | null;
@@ -260,6 +264,7 @@ export interface DojoStoreState {
   profileEntry: { section: "settings" | "history"; match?: MatchHistoryRecord } | null;
   openProfile: (section: "settings" | "history", match?: MatchHistoryRecord) => void;
   setRoute: (route: AppRoute) => void;
+  setPendingRoomCode: (code: string | null) => void;
   setLobbyMode: (mode: MatchMode) => void;
   openLobbyWithMode: (mode: MatchMode) => void;
   setZoomCard: (card: CardPresentation | null) => void;
@@ -270,7 +275,11 @@ export interface DojoStoreState {
   // Auth & onboarding
   loginWithAccount: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   registerAccount: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
-  loginAsGuest: () => Promise<{ ok: boolean; error?: string }>;
+  changePassword: (
+    currentPassword: string,
+    newPassword: string,
+  ) => Promise<{ ok: boolean; error?: string }>;
+  deleteAccount: (password: string) => Promise<{ ok: boolean; error?: string }>;
   completeOnboarding: (nickname: string, avatar: AvatarAttribute) => Promise<void>;
   logout: () => void;
   updateProfile: (

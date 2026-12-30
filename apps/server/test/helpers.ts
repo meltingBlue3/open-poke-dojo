@@ -49,8 +49,19 @@ export function once<T = unknown>(s: Socket, event: string) {
     });
   });
 }
+export async function registerTestUser(server: DojoServer) {
+  const email = `trainer-${randomUUID()}@dojo.example`;
+  const password = "test-password-123";
+  const res = await api(server)("auth/register", { email, password }, "POST", 201);
+  return { ...res, email, password } as {
+    token: string;
+    profile: { trainerId: string; nickname: string; avatar: string; onboarded: boolean };
+    email: string;
+    password: string;
+  };
+}
 export async function player(server: DojoServer, url: string, token?: string): Promise<Player> {
-  const key: string = token ?? (await api(server)("auth/guest", {}, "POST", 201)).token;
+  const key: string = token ?? (await registerTestUser(server)).token;
   const socket = io(url, { transports: ["websocket"], auth: { token: key }, reconnection: false });
   await once(socket, "connect");
   const request = api(server, key);

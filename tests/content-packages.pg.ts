@@ -22,7 +22,7 @@ import { packageProvider } from "../apps/server/src/content.js";
 import { authService, Presence } from "../apps/server/src/sessions/auth.js";
 import { platform } from "../apps/server/src/persistence/platform.js";
 import { sample } from "../apps/server/test/sample.js";
-import { api, seedDeck } from "../apps/server/test/helpers.js";
+import { api, registerTestUser, seedDeck } from "../apps/server/test/helpers.js";
 import { owner, play } from "../apps/server/test/mirror.js";
 
 let pg: Awaited<ReturnType<typeof temporaryPostgres>>, left: DojoDatabase, right: DojoDatabase;
@@ -273,7 +273,7 @@ test("the real Standard pairing recovers Ultra Ball payment and private search f
     readFileSync(new URL("../content/packages/cn-standard-7.2-c.json", import.meta.url)),
   );
   const one = await host(left, { provider });
-  const { token } = await api(one)("auth/guest", {}, "POST", 201);
+  const { token } = await registerTestUser(one);
   const client = api(one, token);
   const rosters = await Promise.all(provider.presets.map((preset) => seedDeck(client, preset)));
   function pick(name: string) {
@@ -346,7 +346,7 @@ test("CSV3C recovers private Prize inspection and its exchange on hosts without 
     readFileSync(new URL("../content/packages/cn-multi-7.3-a.json", import.meta.url)),
   );
   const one = await host(left, { provider, nextMatchSeed: () => 282632 });
-  const { token } = await api(one)("auth/guest", {}, "POST", 201);
+  const { token } = await registerTestUser(one);
   const client = api(one, token);
   async function pick(id: string) {
     const d = await seedDeck(
@@ -425,7 +425,7 @@ test("TAG TEAM history resumes the exact private Tag Call choice on another Post
     readFileSync(new URL("../content/packages/cn-multi-7.3-c.json", import.meta.url)),
   );
   const one = await host(left, { provider, nextMatchSeed: () => 232262 });
-  const { token } = await api(one)("auth/guest", {}, "POST", 201);
+  const { token } = await registerTestUser(one);
   const client = api(one, token);
   async function pick(id: string) {
     const saved = await seedDeck(
@@ -505,7 +505,7 @@ test("A–D historical practice restores Jirachi's private top-five choice from 
   onTestFinished(async () => {
     if (!closed) await one.close();
   });
-  const { token } = await api(one)("auth/guest", {}, "POST", 201);
+  const { token } = await registerTestUser(one);
   const client = api(one, token);
   async function pick(id: string) {
     const saved = await seedDeck(
@@ -630,7 +630,7 @@ test("mounted source-policy era-cs6ac-cs6bc recovers cleanly from PostgreSQL acr
     if (!closed) await one.close();
   });
 
-  const { token } = await api(one)("auth/guest", {}, "POST", 201);
+  const { token } = await registerTestUser(one);
   const client = api(one, token);
   async function pick(id: string) {
     const saved = await seedDeck(

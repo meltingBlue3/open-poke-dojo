@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { registerTrainer } from "./auth";
 
 // Real package-d server and 21,696 generated discovery-only prints, never private source data.
 test.use({ baseURL: "http://127.0.0.1:4176" });
@@ -38,11 +39,7 @@ test("large catalog pages, searches, and admits only playable print IDs to a dra
         }),
     );
   });
-  await page.goto("/");
-  await page.getByTestId("guest-entry-btn").click();
-  await page.getByTestId("onboard-nickname-input").fill("分页练习员");
-  await page.getByTestId("onboard-finish-btn").click();
-  await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
+  await registerTrainer(page, "分页练习员");
   expect(urls).toEqual([]);
   // Materialize a real empty draft first so that "cannot add" is not just "no deck selected".
   await page.getByTestId("home-create-deck-btn").click();

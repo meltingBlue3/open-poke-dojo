@@ -7,7 +7,7 @@ import {
 } from "@open-poke-dojo/protocol";
 import { createDojoServer } from "../src/app.js";
 import { packageProvider } from "../src/content.js";
-import { api } from "./helpers.js";
+import { api, registerTestUser } from "./helpers.js";
 
 test("all seven practice lists import, save, validate and start under their live API format", async () => {
   const provider = packageProvider(
@@ -17,7 +17,7 @@ test("all seven practice lists import, save, validate and start under their live
   try {
     const pub = api(server);
     const { catalogNamespace, contentVersion, formats }: PublicCatalog = await pub("catalog");
-    const { token } = await pub("auth/guest", {}, "POST", 201);
+    const { token } = await registerTestUser(server);
     const player = api(server, token);
     expect(formats).toEqual(["standard", "era-csv3c", "era-lugia-mew"]);
     expect(provider.presets).toHaveLength(7);

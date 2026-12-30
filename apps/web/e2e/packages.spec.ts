@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { registerTrainer } from "./auth";
 import { completePreMatchToBattle } from "./board";
 test.use({ baseURL: "http://127.0.0.1:4174" });
 const SAMPLE_PLAIN_DECK = {
@@ -16,11 +17,7 @@ async function enter(page: Page) {
       JSON.stringify({ state: { authToken: "wrong", decks: [{ name: "历史验证卡组" }] } }),
     ),
   );
-  await page.goto("/");
-  await page.getByTestId("guest-entry-btn").click();
-  await page.getByTestId("onboard-nickname-input").fill("卡组测试员");
-  await page.getByTestId("onboard-finish-btn").click();
-  await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
+  await registerTrainer(page, "卡组测试员");
   await expect(page.getByTestId("home-empty-decks-card")).toBeVisible();
   await expect(page.getByText("历史验证卡组")).toHaveCount(0);
   const deckId = await page.evaluate(async (deck) => {

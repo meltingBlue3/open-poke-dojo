@@ -13,6 +13,8 @@ export function initialState() {
     lobbyMode: "online_matchmaking" as const,
     authToken: null,
     serverOnline: false,
+    realtimeStatus: "idle" as const,
+    pendingRoomCode: null,
     sessionInitialized: false,
     onlineMatchId: null,
     activeRoom: null,

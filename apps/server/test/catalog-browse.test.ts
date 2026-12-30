@@ -6,7 +6,7 @@ import { encodeDeckShare, type CatalogPrintSummary } from "@open-poke-dojo/proto
 import { createDojoServer } from "../src/app.js";
 import { createBrowseCatalog, parseBrowseIndex } from "../src/catalog/browse.js";
 import { packageProvider, verificationProvider } from "../src/content.js";
-import { api } from "./helpers.js";
+import { api, registerTestUser } from "./helpers.js";
 import { sample } from "./sample.js";
 
 const row = (printId: string): CatalogPrintSummary => ({
@@ -166,7 +166,7 @@ test("discovery never materializes an entire face catalog; only looked-up or fro
     expect(face.mock.calls).toEqual([["cn:209"], ["cn:881"]]);
     face.mockClear();
     await pub("catalog/formats/standard", undefined, "GET", 404);
-    const player = api(s, (await pub("auth/guest", {}, "POST", 201)).token);
+    const player = api(s, (await registerTestUser(s)).token);
     const { format, cards, name } = provider.presets[0]!;
     const scope = {
       catalogNamespace: "package" as const,

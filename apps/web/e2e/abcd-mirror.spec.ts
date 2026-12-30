@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { registerTrainer } from "./auth";
 import { completePreMatchToBattle } from "./board";
 
 const era = "era-blacephalon-adpz-abcd";
@@ -68,10 +69,7 @@ test("A–D practice imports Blacephalon and ADPZ, resumes Stellar Wish and reve
   // The ordinary package server's seed 232262 deals A Blacephalon and Heat
   // Factory, B Jirachi and Escape Board, and Quick Ball among B's top five.
   // A does not shuffle before drawing Fire Energy on its third turn.
-  await page.goto("/");
-  await page.getByTestId("guest-entry-btn").click();
-  await page.getByTestId("onboard-nickname-input").fill("早期历史试牌");
-  await page.getByTestId("onboard-finish-btn").click();
+  await registerTrainer(page, "早期历史试牌");
   await page.getByTestId("nav-decks").click();
   const blacephalon = await importList(
     page,

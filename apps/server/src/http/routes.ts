@@ -1,6 +1,8 @@
 import { sql, type DojoDatabase } from "@open-poke-dojo/database";
 import { DeckListError } from "@open-poke-dojo/cards/client";
 import type { BrowseCatalog } from "../catalog/browse.js";
+import { authRoutes, bearerToken } from "./auth-routes.js";
+import type { RateLimiter } from "./rate-limit.js";
 import { catalogRoutes } from "./catalog.js";
 import { readiness } from "./readiness.js";
 import { verify } from "../rooms/recovery.js";
@@ -23,9 +25,9 @@ export function routes(
   game: Coordinator,
   rooms: Rooms,
   browse: BrowseCatalog,
+  limiter: RateLimiter,
 ) {
-  const me = (r: FastifyRequest) =>
-    auth.resolve(/^Bearer (.+)$/i.exec(r.headers.authorization ?? "")?.[1]);
+  const me = (r: FastifyRequest) => auth.resolve(bearerToken(r));
   const param = (r: FastifyRequest, key = "id") =>
     P.Id.parse((r.params as Record<string, string>)[key]);
   const target = z.strictObject({ toTrainerId: P.TrainerIdSchema });
@@ -45,17 +47,7 @@ export function routes(
     if (!(await ready())) return reply.code(503).send({ ok: false });
     return { ok: true, driver: db.driver };
   });
-  app.post("/api/auth/register", async (r, res) => {
-    res.code(201);
-    return auth.register(P.RegisterRequestSchema.parse(r.body));
-  });
-  app.post("/api/auth/login", async (r) => auth.login(P.LoginRequestSchema.parse(r.body)));
-  app.post("/api/auth/guest", async (r, res) => {
-    P.GuestRequestSchema.parse(r.body ?? {});
-    res.code(201);
-    return auth.register();
-  });
-  app.get("/api/auth/me", async (r) => ({ profile: (await me(r)).profile }));
+  authRoutes(app, auth, io, game, limiter);
   app.post("/api/onboarding/step1", async (r) =>
     store.update(await me(r), { ...P.OnboardingStep1RequestSchema.parse(r.body), onboarded: true }),
   );
@@ -124,7 +116,9 @@ export function routes(
     return store.friend(P.TrainerIdSchema.parse((r.query as { trainerId: string }).trainerId));
   });
   app.post("/api/friends/request", async (r, res) => {
-    const request = await store.send((await me(r)).trainerId, target.parse(r.body).toTrainerId);
+    const user = await me(r);
+    limiter.check("friendRequest", user.userId, res);
+    const request = await store.send(user.trainerId, target.parse(r.body).toTrainerId);
     io.to(personal(request.to)).emit("friend:request", request);
     res.code(201);
     return request;

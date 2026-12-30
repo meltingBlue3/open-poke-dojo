@@ -160,7 +160,6 @@ function LoginAuthFields({
   onToggleForgot,
   onChangeEmail,
   onChangePassword,
-  onGuestEntry,
   onOAuthEntry,
 }: {
   tab: "login" | "register";
@@ -173,7 +172,6 @@ function LoginAuthFields({
   onToggleForgot: (next: boolean) => void;
   onChangeEmail: (val: string) => void;
   onChangePassword: (val: string) => void;
-  onGuestEntry: () => void;
   onOAuthEntry: (provider: "GitHub" | "Google") => void;
 }) {
   const submitLabel = forgotMode ? "发送重置链接" : tab === "register" ? "创建账号" : "进入道馆";
@@ -209,7 +207,7 @@ function LoginAuthFields({
           aria-label="邮箱"
           type="email"
           autoComplete="email"
-          placeholder="邮箱 / 训练家 ID"
+          placeholder="邮箱地址"
           value={email}
           onChange={(e) => onChangeEmail(e.target.value)}
         />
@@ -254,17 +252,6 @@ function LoginAuthFields({
       {!forgotMode && (
         <>
           <div className="auth-div">或</div>
-          <button
-            type="button"
-            className="login-guest-btn"
-            data-testid="guest-entry-btn"
-            disabled={submitting}
-            onClick={onGuestEntry}
-          >
-            <UiIcon name="guest" size={17} />
-            <span>游客免注册进馆</span>
-          </button>
-
           <div className="login-oauth-pair">
             <button
               type="button"
@@ -297,7 +284,6 @@ export function LoginScreen() {
   const isMobile = useIsMobile();
   const loginWithAccount = useDojoStore((s) => s.loginWithAccount);
   const registerAccount = useDojoStore((s) => s.registerAccount);
-  const loginAsGuest = useDojoStore((s) => s.loginAsGuest);
   const showToast = useDojoStore((s) => s.showToast);
 
   const [tab, setTab] = useState<"login" | "register">("login");
@@ -338,17 +324,6 @@ export function LoginScreen() {
     }
   };
 
-  const handleGuest = async () => {
-    if (submitting) return;
-    setAuthError(null);
-    setSubmitting(true);
-    try {
-      await loginAsGuest();
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   const fields = (
     <LoginAuthFields
       tab={tab}
@@ -364,7 +339,6 @@ export function LoginScreen() {
       onToggleForgot={setForgotMode}
       onChangeEmail={setEmail}
       onChangePassword={setPassword}
-      onGuestEntry={() => void handleGuest()}
       onOAuthEntry={(provider) => showToast(`${provider} 账号登录即将开放`)}
     />
   );

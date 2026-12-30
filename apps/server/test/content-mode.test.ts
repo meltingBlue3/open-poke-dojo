@@ -8,7 +8,7 @@ import { packageProvider, verificationProvider } from "../src/content.js";
 import { Queue } from "../src/matchmaking/queue.js";
 import { platform } from "../src/persistence/platform.js";
 import { authService, Presence } from "../src/sessions/auth.js";
-import { api, seedDeck } from "./helpers.js";
+import { api, registerTestUser, seedDeck } from "./helpers.js";
 import { sample } from "./sample.js";
 import { play } from "./mirror.js";
 
@@ -30,7 +30,7 @@ test("one API isolates catalogs, checks revisions and admits just the selected d
     const catalog = await publicApi("catalog");
     expect(catalog).toMatchObject({ catalogNamespace: "package", contentVersion: "sample-1" });
     expect(JSON.stringify(catalog)).not.toMatch(/"effect"|definitionId|unresolvedCombinations/);
-    const { token } = await publicApi("auth/guest", {}, "POST", 201);
+    const { token } = await registerTestUser(server);
     const owner = api(server, token);
     expect(await owner("decks")).toEqual([]);
     const templates = [...server.provider.presets].sort((x, y) => x.cards.length - y.cards.length);
@@ -57,7 +57,7 @@ test("one API isolates catalogs, checks revisions and admits just the selected d
     expect(row.contentDigest).toHaveLength(64);
     expect(Object.keys(row.openingSnapshot.config.content.prints)).toHaveLength(a.cards.length);
     expect(row.openingSnapshot.config.decks.A).toHaveLength(60);
-    const other = api(server, (await publicApi("auth/guest", {}, "POST", 201)).token);
+    const other = api(server, (await registerTestUser(server)).token);
     await other("matches/" + matchId + "/view?as=B", undefined, "GET", 403);
     await other("matches/" + matchId + "/commands?as=A", {}, "POST", 403);
     await other("matches/mirror", start, "POST", 404);
@@ -102,7 +102,7 @@ test("one API isolates catalogs, checks revisions and admits just the selected d
 test("pending combinations stop only the affected pair", async () => {
   const server = await createDojoServer({ provider: sample("pending", false, true) });
   try {
-    const owner = api(server, (await api(server)("auth/guest", {}, "POST", 201)).token);
+    const owner = api(server, (await registerTestUser(server)).token);
     const templates = [...server.provider.presets].sort((x, y) => x.cards.length - y.cards.length);
     const a = await seedDeck(owner, templates[0]!),
       b = await seedDeck(owner, templates[1]!);
@@ -234,9 +234,9 @@ test("multi-format package exposes formatMeta, enforces era legality and isolate
     });
     expect(JSON.stringify(historical)).not.toMatch(/definitionId|unresolvedCombinations|"effect"/);
     await pub("catalog/formats/era-unknown/lookup?ids=cn:209", undefined, "GET", 404);
-    const g1 = await pub("auth/guest", {}, "POST", 201);
-    const g2 = await pub("auth/guest", {}, "POST", 201);
-    const g3 = await pub("auth/guest", {}, "POST", 201);
+    const g1 = await registerTestUser(server);
+    const g2 = await registerTestUser(server);
+    const g3 = await registerTestUser(server);
     const u1 = api(server, g1.token),
       u2 = api(server, g2.token),
       u3 = api(server, g3.token);

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { CardZoomModal, TrainerAvatar, UiIcon, type UiIconName } from "@open-poke-dojo/ui";
 import { ensurePrintFaces } from "../services/catalog";
 import { useDojoStore, type AppRoute } from "../services/dojoStore";
@@ -8,6 +8,10 @@ import { Emblem } from "./Brand";
 import { EffectiveCardRules } from "./EffectiveCardRules";
 import { NotificationsButton } from "./shell/NotificationsPopover";
 import { ShellOverlays } from "./shell/ShellOverlays";
+import { AboutModal, REPO_URL } from "./shell/AboutModal";
+import { GuideModal } from "./shell/GuideModal";
+import { ConnectionBadge } from "./shell/ConnectionBadge";
+import headerStyles from "./shell/ShellInfoModals.module.css";
 
 interface NavItem {
   id: AppRoute;
@@ -23,6 +27,12 @@ const NAV_ITEMS: NavItem[] = [
   { id: "friends", label: "好友", icon: "friends", matches: ["friends"] },
   { id: "profile", label: "我的", icon: "user", matches: ["profile"] },
 ];
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const isMobile = useIsMobile();
@@ -50,6 +60,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const requests = useDojoStore((s) => s.friendRequests).filter((r) => r.status === "pending");
   const respondFriendRequest = useDojoStore((s) => s.respondFriendRequest);
 
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
+
   const handleCloseZoom = useCallback(() => {
     setZoomCard(null);
     setZoomCollection(null);
@@ -60,6 +73,19 @@ export function AppShell({ children }: { children: ReactNode }) {
     const timer = window.setTimeout(() => clearToast(), 2800);
     return () => window.clearTimeout(timer);
   }, [toastMessage, clearToast]);
+
+  useEffect(() => {
+    if (!account.loggedIn || route === "login" || route === "onboard") return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "?" || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (isEditableTarget(event.target)) return;
+      event.preventDefault();
+      setAboutOpen(false);
+      setGuideOpen((prev) => !prev);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [account.loggedIn, route]);
 
   const hideShellChrome =
     route === "login" ||
@@ -165,10 +191,52 @@ export function AppShell({ children }: { children: ReactNode }) {
       ) : isMobile ? (
         <>
           {route !== "builder" && (
-            <div className="m-top">
-              {user}
-              <div className="m-top-r">{actions}</div>
-            </div>
+            <header className={`m-top ${headerStyles.mobileHeader}`} data-testid="mobile-header">
+              <div className={headerStyles.mobileBrandGroup}>
+                <button
+                  type="button"
+                  className={headerStyles.mobileBrandBtn}
+                  aria-label="Open Poké Dojo 主页"
+                  onClick={() => setRoute("home")}
+                >
+                  <Emblem />
+                </button>
+                <h1 className={headerStyles.mobilePageTitle}>{title}</h1>
+                <ConnectionBadge compact />
+              </div>
+              <div className={headerStyles.mobileRight}>
+                <button
+                  type="button"
+                  className={headerStyles.mobileIconBtn}
+                  title="操作指南与快捷键"
+                  aria-label="操作指南与快捷键"
+                  data-testid="shell-guide-btn"
+                  onClick={() => setGuideOpen(true)}
+                >
+                  <UiIcon name="help-circle" size={17} />
+                </button>
+                <button
+                  type="button"
+                  className={headerStyles.mobileIconBtn}
+                  title="关于与开源声明"
+                  aria-label="关于与开源声明"
+                  data-testid="shell-about-btn"
+                  onClick={() => setAboutOpen(true)}
+                >
+                  <UiIcon name="info" size={17} />
+                </button>
+                {actions}
+                <button
+                  type="button"
+                  className={headerStyles.mobileAvatarBtn}
+                  aria-label={`个人中心：${account.nickname}`}
+                  data-testid="mobile-user-btn"
+                  onClick={() => setRoute("profile")}
+                >
+                  <TrainerAvatar attribute={account.avatar} size={28} />
+                </button>
+              </div>
+            </header>
           )}
           <main key={route} className="m-scroll">
             {children}
@@ -190,9 +258,47 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="rail-foot">{actions}</div>
           </aside>
           <div className="w-main">
-            <header className="w-bar">
-              <h1>{title}</h1>
-              <div className="w-bar-r">{user}</div>
+            <header className="w-bar" data-testid="desktop-header">
+              <div className={headerStyles.titleGroup}>
+                <h1>{title}</h1>
+                <ConnectionBadge />
+              </div>
+              <div className="w-bar-r">
+                <div className={headerStyles.headerActions}>
+                  <button
+                    type="button"
+                    className={headerStyles.headerIconBtn}
+                    title="操作指南与快捷键 (?)"
+                    aria-label="操作指南与快捷键"
+                    data-testid="shell-guide-btn"
+                    onClick={() => setGuideOpen(true)}
+                  >
+                    <UiIcon name="help-circle" size={18} />
+                  </button>
+                  <button
+                    type="button"
+                    className={headerStyles.headerIconBtn}
+                    title="关于 Open Poké Dojo"
+                    aria-label="关于 Open Poké Dojo"
+                    data-testid="shell-about-btn"
+                    onClick={() => setAboutOpen(true)}
+                  >
+                    <UiIcon name="info" size={18} />
+                  </button>
+                  <a
+                    href={REPO_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={headerStyles.headerIconBtn}
+                    title="GitHub 开源仓库"
+                    aria-label="GitHub 开源仓库"
+                    data-testid="shell-github-link"
+                  >
+                    <UiIcon name="github" size={18} />
+                  </a>
+                </div>
+                {user}
+              </div>
             </header>
             <main key={route} className={route === "builder" ? "w-body builder-body" : "w-body"}>
               <div className="w-content" data-testid="app-main-content">
@@ -221,6 +327,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         onConfirmReplaceMatch={confirmReplaceMatch}
         onCancelReplaceMatch={cancelReplaceMatch}
       />
+
+      <GuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
+      <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
 
       <CardZoomModal card={zoomCard} collection={zoomCollection} onClose={handleCloseZoom}>
         <EffectiveCardRules

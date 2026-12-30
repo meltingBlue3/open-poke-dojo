@@ -16,6 +16,9 @@ export function useProfileState() {
   const updateCosmetics = useDojoStore((s) => s.updateCosmetics);
   const updateSettings = useDojoStore((s) => s.updateSettings);
   const logout = useDojoStore((s) => s.logout);
+  const changePassword = useDojoStore((s) => s.changePassword);
+  const deleteAccount = useDojoStore((s) => s.deleteAccount);
+  const hasActiveMatch = useDojoStore((s) => Boolean(s.activeMatch && !s.activeMatch.ended));
   const showToast = useDojoStore((s) => s.showToast);
   const setZoomCard = useDojoStore((s) => s.setZoomCard);
   const refreshMatchHistory = useDojoStore((s) => s.refreshMatchHistory);
@@ -64,6 +67,9 @@ export function useProfileState() {
     updateCosmetics,
     updateSettings,
     logout,
+    changePassword,
+    deleteAccount,
+    hasActiveMatch,
     showToast,
     setZoomCard,
     history,

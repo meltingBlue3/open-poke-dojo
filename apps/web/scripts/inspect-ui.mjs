@@ -297,12 +297,16 @@ async function loadPresetDecks() {
 
 async function navigateToRoute(page, baseUrl, route, seedDecks) {
   await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
-  const guestBtn = page.getByTestId("guest-entry-btn");
-  await guestBtn.waitFor({ state: "visible", timeout: 20_000 });
+  const submitBtn = page.getByTestId("auth-submit-btn");
+  await submitBtn.waitFor({ state: "visible", timeout: 20_000 });
 
   if (route === "login") return;
 
-  await guestBtn.click();
+  const email = `inspect-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@dojo.example`;
+  await page.getByRole("button", { name: "创建账号", exact: true }).first().click();
+  await page.getByLabel("邮箱").fill(email);
+  await page.getByLabel("密码").fill("inspect-pass-123");
+  await submitBtn.click();
   const nicknameInput = page.getByTestId("onboard-nickname-input");
   await nicknameInput.waitFor({ state: "visible", timeout: 15_000 });
 

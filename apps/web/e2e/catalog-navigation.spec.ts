@@ -1,12 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 import { PRESET_DECKS } from "@open-poke-dojo/test-utils/verification";
+import { registerTrainer } from "./auth";
 
 async function guest(page: Page) {
-  await page.goto("/");
-  await page.getByTestId("guest-entry-btn").click();
-  await page.getByTestId("onboard-nickname-input").fill("赛制测试员");
-  await page.getByTestId("onboard-finish-btn").click();
-  await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
+  await registerTrainer(page, "赛制测试员");
 }
 
 test("browse a large manifest by group, date and keyboard without requesting faces", async ({
@@ -99,7 +96,7 @@ test("Chromium revalidates the public profile on the wire and reuses the cached 
   });
   try {
     await page.goto("/");
-    await expect(page.getByTestId("guest-entry-btn")).toBeVisible();
+    await expect(page.getByTestId("auth-submit-btn")).toBeVisible();
     const faces = await page.evaluate(async (path) => {
       const read = async () => {
         const r = await fetch(path);
