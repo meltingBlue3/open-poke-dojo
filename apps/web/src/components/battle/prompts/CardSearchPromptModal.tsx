@@ -1,3 +1,4 @@
+import styles from "./CardSearchPromptModal.module.css";
 import type { ReactNode, RefObject } from "react";
 import type { Decision, PlayerPrompt } from "@open-poke-dojo/engine";
 import { fitsCardSelection } from "@open-poke-dojo/engine";
@@ -227,15 +228,13 @@ export function CardSearchPromptModal({
             </div>
           )}
           {pickedList.length > 0 && (
-            <div className="search-picked">
+            <div className={styles.picked}>
               <div className="prompt-section-label blue">已选卡牌</div>
               <div
                 ref={bindHorizontalWheel}
                 className={`prompt-card-grid ${isMobile ? "mobile" : ""}`.trim()}
               >
-                <div className="search-picked-row">
-                  {pickedList.map((cand) => renderCard(cand, true))}
-                </div>
+                <div className={styles.row}>{pickedList.map((cand) => renderCard(cand, true))}</div>
               </div>
             </div>
           )}

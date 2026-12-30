@@ -79,8 +79,8 @@ export function CardZoomModal({
   onClose,
   children,
 }: CardZoomModalProps) {
-  const isCollectionMode = Boolean(collection && collection.items.length > 0);
-  const itemCount = isCollectionMode ? collection!.items.length : 0;
+  const itemCount = collection?.items.length ?? 0;
+  const isCollectionMode = itemCount > 0;
 
   const [activeIndex, setActiveIndex] = useState(() =>
     clampIndex(collection?.initialIndex, itemCount),
@@ -102,7 +102,7 @@ export function CardZoomModal({
   const activeItem = isCollectionMode ? collection!.items[safeIndex]! : null;
   const displayCard = activeItem ? activeItem.card : card;
   const isOpen = Boolean(displayCard);
-  const hasMultiple = isCollectionMode && itemCount > 1;
+  const hasMultiple = itemCount > 1;
 
   const goPrev = useCallback(() => {
     if (!hasMultiple) return;
@@ -120,9 +120,7 @@ export function CardZoomModal({
     if (!isOpen) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
     closeBtnRef.current?.focus();
-    return () => {
-      previouslyFocused?.focus?.();
-    };
+    return () => previouslyFocused?.focus?.();
   }, [isOpen]);
 
   useEffect(() => {

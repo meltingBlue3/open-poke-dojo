@@ -2364,7 +2364,6 @@
   transform: translateY(-12px) scale(1.05);
 }
 
-/* D2-1: Attached Pokémon Tool thumbnail (.tool-peek) */
 .field-card-slot > .opd-card-face {
   position: relative;
   z-index: 2;
@@ -3094,23 +3093,6 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--navy);
-}
-.search-picked {
-  flex-shrink: 0;
-  border-bottom: 1px solid var(--line);
-}
-.search-picked .prompt-card-grid {
-  margin-inline: -4px;
-  padding: 5px 4px 10px;
-  overflow-x: auto;
-}
-.search-picked-row {
-  display: flex;
-  gap: 10px;
-  min-width: 0;
-}
-.search-picked-row > * {
-  flex: 0 0 100%;
 }
 .prompt-search-body {
   padding: 14px 18px 18px;

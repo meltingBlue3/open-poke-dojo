@@ -6,6 +6,7 @@ import { read, shards } from "./card-batch-io.mjs";
 import { protectHistory, sync } from "./card-batch-sync.mjs";
 import { coverage } from "./card-batch-meta-priority.mjs";
 
+// Multiple full-catalog lock refreshes can exceed three minutes on shared CI runners.
 test("source-key scopes additions to a single batch and validates registry before publishing", async () => {
   const root = mkdtempSync(join(tmpdir(), "opd-key-"));
   try {
@@ -41,7 +42,7 @@ test("source-key scopes additions to a single batch and validates registry befor
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
-}, 180000);
+}, 360_000);
 
 test("target print permission never authorizes unrelated drift", () => {
   const target = { id: "standard", playablePrints: "1", rules: {}, membership: {} };

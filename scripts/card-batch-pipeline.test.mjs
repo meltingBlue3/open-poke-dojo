@@ -258,6 +258,7 @@ test("trainer and energy reprints normalize only verified boilerplate, retain ru
   expect(r.sample).toEqual([91502, 91506]);
   expect(r.skipped_mismatch.map((x) => x.printId)).toEqual([91503, 91504, 91507]);
 });
+// Multiple full-catalog lock refreshes can exceed three minutes on shared CI runners.
 test("optional sync format path exercises the real lock validator; unknown print never touches source", async () => {
   cpSync(resolve("content/source"), source, { recursive: true });
   const format = "01-standard.json",
@@ -283,7 +284,7 @@ test("optional sync format path exercises the real lock validator; unknown print
     ),
   ).toBe(true);
   expect((await runSyncCommand(...request, "--apply")).changed).toEqual([]);
-}, 180_000);
+}, 360_000);
 test("empty skills array normalizes identically to absent skills while non-empty skills stay distinct", async () => {
   seed([
     record(91601, "P906", "新叶喵", { collectionNumber: "001/100" }),

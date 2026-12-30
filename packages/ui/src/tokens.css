@@ -255,7 +255,8 @@
   animation: opd-coin-spin 1.1s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.opd-card-interactive:focus-visible {
+.opd-card-interactive:focus-visible,
+.opd-zoom-nav-btn:focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
@@ -434,15 +435,20 @@
   gap: 10px;
   min-width: 0;
 }
+.opd-zoom-title,
+.opd-zoom-subtitle,
+.opd-zoom-active-name,
+.opd-zoom-thumb-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .opd-zoom-title {
   margin: 0;
   font-size: 15px;
   font-weight: 800;
   line-height: 1.25;
   color: #ffffff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .opd-zoom-subtitle {
   margin: 0;
@@ -450,9 +456,6 @@
   font-weight: 600;
   color: rgba(226, 234, 248, 0.82);
   line-height: 1.3;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .opd-zoom-header-meta {
   display: flex;
@@ -517,9 +520,6 @@
   font-size: 12px;
   font-weight: 700;
   color: rgba(241, 245, 255, 0.92);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .opd-zoom-counter {
   font-size: 12px;
@@ -555,6 +555,14 @@
   touch-action: pan-y;
   width: max(156px, min(calc(100vw - 120px), 310px, calc((100dvh - 280px) / 1.3967)));
 }
+.opd-zoom-close-btn,
+.opd-zoom-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
 .opd-zoom-nav-btn {
   width: 42px;
   height: 42px;
@@ -562,11 +570,6 @@
   background: rgba(17, 27, 48, 0.8);
   color: #ffffff;
   border: 1.5px solid rgba(255, 255, 255, 0.28);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
   box-shadow: 0 8px 20px rgba(8, 16, 36, 0.38);
   transition:
     background-color 0.15s ease,
@@ -577,10 +580,6 @@
   background: rgba(47, 128, 237, 0.88);
   border-color: rgba(255, 255, 255, 0.72);
   transform: scale(1.05);
-}
-.opd-zoom-nav-btn:focus-visible {
-  outline: 3px solid var(--blue);
-  outline-offset: 2px;
 }
 .opd-zoom-strip {
   display: flex;
@@ -635,9 +634,6 @@
   font-weight: 800;
   line-height: 1.2;
   max-width: 58px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .opd-zoom-close-btn {
   width: 44px;
@@ -646,11 +642,6 @@
   background-color: rgba(255, 255, 255, 0.94);
   color: var(--navy);
   border: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
   box-shadow: 0 8px 20px rgba(15, 25, 45, 0.3);
 }
 .opd-zoom-backdrop.is-collection .opd-zoom-close-btn {

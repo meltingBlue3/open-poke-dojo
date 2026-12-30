@@ -1,0 +1,17 @@
+.picked {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--line);
+}
+.picked :global(.prompt-card-grid) {
+  margin-inline: -4px;
+  padding: 5px 4px 10px;
+  overflow-x: auto;
+}
+.row {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+}
+.row > * {
+  flex: 0 0 100%;
+}

@@ -2715,13 +2715,17 @@
 .opd-zoom-backdrop:has(.opd-effective-rules) .opd-zoom-card-wrap.is-collection-multi {
   width: max(120px, min(calc(100vw - 120px), 280px, calc((100dvh - 400px) / 1.3967)));
 }
-@media (max-height: 550px) {
+.opd-zoom-backdrop:has(.opd-effective-rules) .opd-zoom-stage {
+  container-type: size;
+  flex: 1 0 168px;
+}
+.opd-zoom-backdrop:has(.opd-effective-rules) .opd-zoom-stage .opd-zoom-card-wrap {
+  max-width: calc(100cqh / 1.3967);
+}
+@media (max-height: 620px) {
   .opd-zoom-backdrop:has(.opd-effective-rules) {
     overflow-y: auto;
     justify-content: flex-start;
-  }
-  .opd-zoom-backdrop:has(.opd-effective-rules) .opd-zoom-stage {
-    flex-shrink: 0;
   }
 }
 

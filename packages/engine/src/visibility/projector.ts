@@ -8,7 +8,7 @@ import * as modifiers from "../modifiers/index.js";
 import { projectEffectPromptMeta } from "../effects/handlers/registry.js";
 import { legalActions } from "../legality/queries.js";
 import type { EffectPromptMeta } from "../effects/handlers/types.js";
-import type { ResolutionFrame, EffectNode } from "../resolution/frame.js";
+import type { ResolutionFrame as Frame, EffectNode } from "../resolution/frame.js";
 
 // Wire-level presentation fields. The internal effect discriminant is never projected.
 type PromptMeta = {
@@ -36,19 +36,22 @@ type Print = (id: string) => number;
 function usedAbilityNames(s: Position, e: InPlayEntityRecord) {
   const used = s.players[s.current].entityAbilityUsed;
   if (!used.length) return [];
-  const abilities = [...query.pokemon(s, e).abilities];
-  for (const attachment of e.attachments) {
-    if (attachment.role !== "pokemon_tool") continue;
-    const grant = query.definition(s, attachment.card).grant;
-    if (grant) abilities.push(grant);
-  }
-  return abilities
+  const grants = e.attachments.flatMap(({ role, card }) =>
+    role === "pokemon_tool" ? (query.definition(s, card).grant ?? []) : [],
+  );
+  return [...query.pokemon(s, e).abilities, ...grants]
     .filter((a) => a.quota && a.quota !== "unlimited" && used.includes(e.id + "/" + a.id))
     .map((a) => a.name);
 }
 
-function projectEntity(s: Position, e: InPlayEntityRecord, print: Print) {
-  if (!s.turn) return { faceDown: true as const };
+type FaceUpEntity = ReturnType<typeof projectFaceUpEntity>;
+type FaceDownEntity = { faceDown: true } & { [K in keyof FaceUpEntity]?: never };
+type EntityView = FaceDownEntity | (FaceUpEntity & { faceDown?: never });
+
+const projectEntity = (s: Position, e: InPlayEntityRecord, print: Print): EntityView =>
+  s.turn ? projectFaceUpEntity(s, e, print) : { faceDown: true };
+
+function projectFaceUpEntity(s: Position, e: InPlayEntityRecord, print: Print) {
   const statuses: ("sleep" | "paralysis" | "confusion" | "poison" | "burn")[] = [];
   if (e.conditions.poison) statuses.push("poison");
   if (e.conditions.burn) statuses.push("burn");
@@ -71,7 +74,7 @@ function projectEntity(s: Position, e: InPlayEntityRecord, print: Print) {
     retreatCost: query.retreatCost(s, e),
     energyUnits: query.energyUnits(s, e),
     attachmentEnergyUnits: e.attachments.map((a) => modifiers.attachmentUnits(s, e, a).length),
-    statuses: [...statuses],
+    statuses,
     conditions: {
       poison: e.conditions.poison?.counters ?? null,
       burn: e.conditions.burn?.counters ?? null,
@@ -87,13 +90,8 @@ function projectEntity(s: Position, e: InPlayEntityRecord, print: Print) {
   };
 }
 
-function projectPlayer(
-  s: Position,
-  a: SeatId,
-  seat: SeatId | null,
-  hidden: Position["progress"]["concealed"],
-  print: Print,
-) {
+type Hidden = Position["progress"]["concealed"];
+function projectPlayer(s: Position, a: SeatId, seat: SeatId | null, hidden: Hidden, print: Print) {
   const p = s.players[a];
   const toolLocked = s.turn > 0 && actionLocked(s, a, "tool");
   const itemLocked =
@@ -132,10 +130,8 @@ function projectPlayer(
 
 function visiblePrompt(s: Position, seat: SeatId | null) {
   const group = s.next.type === "decision" ? s.next.group : null;
-  let prompt =
-    seat && group && !group.sealed[seat]
-      ? (group.prompts.find((p) => p.seat === seat) ?? null)
-      : null;
+  if (!seat || !group || group.sealed[seat]) return null;
+  let prompt = group.prompts.find((p) => p.seat === seat) ?? null;
   // Destination labels are presentation only. Preserve the persisted prompt for old replays.
   const frame = s.stack.at(-1);
   const step = frame?.nodes[frame.stepIndex];
@@ -150,12 +146,7 @@ function visiblePrompt(s: Position, seat: SeatId | null) {
   return prompt;
 }
 
-function applyTargetMeta(
-  meta: PromptMeta,
-  prompt: PlayerPrompt,
-  frame: ResolutionFrame,
-  step: EffectNode,
-) {
+function applyTargetMeta(meta: PromptMeta, prompt: PlayerPrompt, frame: Frame, step: EffectNode) {
   if (prompt.targetSeat) meta.targetSeat = prompt.targetSeat;
   else if (step.kind === "return_pokemon") meta.targetSeat = frame.controller;
   else if (step.kind === "switch_active")
@@ -168,15 +159,10 @@ function applyTargetMeta(
   else if (step.kind === "select_target" && frame.nodes.some((x) => x.kind === "place_counter"))
     meta.reason = "place_counter";
 }
-function promptMetadata(
-  s: Position,
-  prompt: PlayerPrompt | null,
-  seat: SeatId | null,
-  print: Print,
-): PromptMeta | null {
+function promptMetadata(s: Position, prompt: PlayerPrompt | null, print: Print): PromptMeta | null {
   // Presentation-only context; never change the persisted prompt.
   const frame = s.stack.at(-1);
-  if (!prompt || !frame || !seat) return null;
+  if (!prompt || !frame) return null;
   const step = frame.nodes[frame.stepIndex];
   const meta: PromptMeta = {};
   const isEffectPrompt =
@@ -199,7 +185,7 @@ function promptMetadata(
   if (isEffectPrompt && frame.sourceCards[0])
     meta.sourcePrint = print(turnEndSource(s, frame)?.card ?? frame.sourceCards[0]);
   if (prompt.kind === "select_target" && step) applyTargetMeta(meta, prompt, frame, step);
-  applyEffectMeta(meta, projectEffectPromptMeta(s, frame, prompt, seat));
+  applyEffectMeta(meta, projectEffectPromptMeta(s, frame, prompt, prompt.seat));
   return Object.keys(meta).length ? meta : null;
 }
 
@@ -215,16 +201,12 @@ function projectCombatEvent(e: MatchEvent, print: Print) {
       return { type: e.type, seat: e.seat, attack: e.attack, print: print(e.card) };
     case "coinFlipped":
       return { type: e.type, seat: e.seat, flips: e.flips, ...face(e.source) };
-    case "damage":
-      if (e.bench !== undefined)
-        return {
-          type: e.type,
-          seat: e.seat,
-          target: "bench" as const,
-          bench: e.bench,
-          D6: e.trace.D6,
-        };
-      return { type: e.type, seat: e.seat, target: "active" as const, D6: e.trace.D6 };
+    case "damage": {
+      const damage = { type: e.type, seat: e.seat, D6: e.trace.D6 };
+      return e.bench === undefined
+        ? { ...damage, target: "active" as const }
+        : { ...damage, target: "bench" as const, bench: e.bench };
+    }
   }
 }
 function projectEvent(e: MatchEvent, seat: SeatId | null, print: Print) {
@@ -273,7 +255,7 @@ function viewedCards(s: Position, seat: SeatId | null, print: Print) {
   return seat === s.current &&
     s.progress.task?.kind === "borrow" &&
     s.progress.task.from === "rival_hand"
-    ? s.players[s.current === "A" ? "B" : "A"].hand.map(print)
+    ? s.players[other(s.current)].hand.map(print)
     : null;
 }
 function provisionalCoins(s: Position, seat: SeatId | null) {
@@ -295,7 +277,7 @@ export function project(
   const print = (id: string) => s.instances[id]!.printId;
   const group = s.next.type === "decision" ? s.next.group : null;
   const prompt = visiblePrompt(s, seat);
-  const promptMeta = promptMetadata(s, prompt, seat, print);
+  const promptMeta = promptMetadata(s, prompt, print);
   const { projectedEvents, eventTurns } = projectEvents(events, seat, print, fromTurn);
   return clone({
     stadium: s.stadium
