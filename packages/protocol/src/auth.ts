@@ -40,13 +40,21 @@ export const LoginRequestSchema = z.strictObject({
   password: z.string().min(1),
 });
 export const RegisterRequestSchema = LoginRequestSchema.extend({ password: z.string().min(8) });
-export const GuestRequestSchema = z.strictObject({});
+export const ChangePasswordRequestSchema = z.strictObject({
+  currentPassword: z.string().min(1),
+  newPassword: z.string().min(8),
+});
+export const DeleteAccountRequestSchema = z.strictObject({
+  password: z.string().min(1),
+});
 export const AuthResponseSchema = z.strictObject({
   token: Id,
   profile: TrainerProfileSchema.nullable(),
 });
 export const LoginResponseSchema = AuthResponseSchema,
   RegisterResponseSchema = AuthResponseSchema,
-  GuestResponseSchema = AuthResponseSchema,
-  OnboardingStep1ResponseSchema = TrainerProfileSchema;
+  OnboardingStep1ResponseSchema = TrainerProfileSchema,
+  LogoutResponseSchema = z.strictObject({ ok: z.literal(true) }),
+  ChangePasswordResponseSchema = z.strictObject({ ok: z.literal(true) }),
+  DeleteAccountResponseSchema = z.strictObject({ deleted: z.literal(true) });
 export type TrainerProfile = z.infer<typeof TrainerProfileSchema>;

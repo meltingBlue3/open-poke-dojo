@@ -5,7 +5,7 @@ import { packageProvider } from "../apps/server/src/content.js";
 import { isCompatibleVersionManifest } from "../apps/server/src/rooms/recovery.js";
 import { sample } from "../apps/server/test/sample.js";
 import { owner, play } from "../apps/server/test/mirror.js";
-import { api, seedDeck } from "../apps/server/test/helpers.js";
+import { api, registerTestUser, seedDeck } from "../apps/server/test/helpers.js";
 import { temporaryPostgres } from "../packages/database/test/cluster.js";
 import { eq, matches, sql, type DojoDatabase } from "../packages/database/src/index.js";
 import { buildPackage } from "../packages/cards/src/index.js";
@@ -30,7 +30,7 @@ async function captureSizes({ db }: DojoDatabase) {
 }
 
 async function start(server: DojoServer) {
-  const { token } = await api(server)("auth/guest", {}, "POST", 201);
+  const { token } = await registerTestUser(server);
   const client = api(server, token);
   const pick = async (name: string) => {
     const deck = await seedDeck(

@@ -4,6 +4,14 @@ https://{$OPD_SITE:example.test}:{$OPD_HTTPS_PORT:9443} {
 	bind {$OPD_BIND_IP:127.0.0.1}
 	tls {$OPD_TLS_CERT:/etc/opd-test/tls/cert.pem} {$OPD_TLS_KEY:/etc/opd-test/tls/key.pem}
 
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	}
+
 	@backend path /api /api/* /socket.io /socket.io/*
 	handle @backend {
 		reverse_proxy {$OPD_BACKEND:127.0.0.1:3001}
@@ -37,6 +45,7 @@ https://{$OPD_SITE:example.test}:{$OPD_HTTPS_PORT:9443} {
 	handle {
 		# Reproducible archives can give different HTML the same mtime and size.
 		header Cache-Control "no-cache, must-revalidate"
+		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' wss:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
 		request_header -If-None-Match
 		request_header -If-Modified-Since
 		root * {$OPD_WEB:/srv/opd-test/current/web}

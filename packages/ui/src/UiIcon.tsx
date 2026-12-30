@@ -58,7 +58,14 @@ export type UiIconName =
   | "panel-right-open"
   | "flag"
   | "log-out"
-  | "clock";
+  | "clock"
+  | "help-circle"
+  | "info"
+  | "external-link"
+  | "wifi-off"
+  | "key"
+  | "keyboard"
+  | "book-open";
 
 export interface UiIconProps extends Omit<SVGProps<SVGSVGElement>, "width" | "height"> {
   name: UiIconName;

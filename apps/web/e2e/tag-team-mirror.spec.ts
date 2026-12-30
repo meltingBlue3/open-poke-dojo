@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { registerTrainer } from "./auth";
 import { completePreMatchToBattle } from "./board";
 
 const era = "era-tag-team-cde";
@@ -64,10 +65,7 @@ test("historic TAG TEAM decks import, search, refresh a pending choice, and pay 
   test.setTimeout(120_000);
   // The package-server seed 232262 also deals Tag Call to Dark Mewtwo and
   // Fog Crystal to Shadow Rider's first draw. We use the unmodified saved lists.
-  await page.goto("/");
-  await page.getByTestId("guest-entry-btn").click();
-  await page.getByTestId("onboard-nickname-input").fill("联手练习");
-  await page.getByTestId("onboard-finish-btn").click();
+  await registerTrainer(page, "联手练习");
   await page.getByTestId("nav-decks").click();
   const dark = await importList(page, "dark-mewtwo-historic", "恶超梦", "08-dark-mewtwo-historic");
   const shadow = await importList(

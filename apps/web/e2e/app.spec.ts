@@ -1,5 +1,6 @@
 import { encodeDeckShare } from "@open-poke-dojo/protocol/client";
 import { PRESET_DECKS } from "@open-poke-dojo/test-utils/verification";
+import { registerAccountOnLogin, registerTrainer } from "./auth";
 import { completePreMatchToBattle } from "./board";
 import { gardevoirTest } from "./gardevoir-fixture";
 import { expect, test, type Page } from "@playwright/test";
@@ -84,12 +85,7 @@ async function assertMobileFormFontSizes(page: Page, context: string) {
 }
 
 async function loginAsGuest(page: Page, nickname = "道馆测试员", url = "/") {
-  await page.goto(url);
-  await page.getByTestId("guest-entry-btn").click();
-  await page.getByTestId("onboard-nickname-input").fill(nickname);
-  await page.getByTestId("avatar-opt-fire").click();
-  await page.getByTestId("onboard-finish-btn").click();
-  await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
+  return registerTrainer(page, nickname, url, { pickFireAvatar: true });
 }
 
 async function seedVerificationDecks(
@@ -194,14 +190,15 @@ test.describe("Open Poke Dojo Dual-Platform Client E2E", () => {
       await expect(page.getByTestId("login-hero-orbs").locator("svg")).toHaveCount(11);
     }
 
-    // GitHub & Google entries remain visible without silently logging in as guest
+    // GitHub & Google entries remain visible without silently logging in, and guest entry is removed
+    await expect(page.getByTestId("guest-entry-btn")).toHaveCount(0);
     await expect(page.getByTestId("oauth-github-btn")).toBeVisible();
     await expect(page.getByTestId("oauth-google-btn")).toBeVisible();
     await page.getByTestId("oauth-github-btn").click();
-    await expect(page.getByTestId("guest-entry-btn")).toBeVisible();
+    await expect(page.getByTestId("auth-submit-btn")).toBeVisible();
 
-    // Guest login enters single-step avatar + nickname onboarding (all 11 attributes selectable, no deck preset step)
-    await page.getByTestId("guest-entry-btn").click();
+    // Email registration enters single-step avatar + nickname onboarding (all 11 attributes selectable, no deck preset step)
+    await registerAccountOnLogin(page);
     await expect(page.locator(".m-status, .m-home")).toHaveCount(0);
     await expect(page.locator("[data-testid^='avatar-opt-']")).toHaveCount(11);
     await expect(page.getByTestId("onboard-next-btn")).toHaveCount(0);

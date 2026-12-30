@@ -7,9 +7,15 @@ import { mapServerFriend, mapServerFriendRequest } from "./profileMappers";
 export function battleHandlers({ set, get, runtime, battle }: StoreContext): RemoteEventHandlers {
   return {
     onConnect: () => {
+      set({ serverOnline: true, realtimeStatus: "connected" });
       const active = get().activeMatch;
       if (active?.mode === "solo_mirror" && !active.ended)
         void battle.refreshBoard(active.matchId, active.activeSeat).catch(() => undefined);
+    },
+    onDisconnect: () => {
+      if (!get().authToken) return;
+      const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+      set({ realtimeStatus: offline ? "offline" : "reconnecting" });
     },
     onBattleChanged: ({ matchId, seat }) => {
       const active = get().activeMatch;

@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import { UiIcon } from "@open-poke-dojo/ui";
 import type { ProfileModel } from "./useProfileState";
 import { AnimationSpeedSetting } from "./AnimationSpeedSetting";
+import { ProfileAccountSection } from "./ProfileAccountSection";
+import accountStyles from "./ProfileAccountSection.module.css";
 import styles from "./ProfileSettingsSection.module.css";
 
 function SettingToggleRow({
@@ -34,6 +36,38 @@ function SettingToggleRow({
         </span>
       </span>
     </label>
+  );
+}
+
+function PrivacySettingsCard({ model }: { model: ProfileModel }) {
+  const { account, updateSettings } = model;
+  return (
+    <div className="card-box prof-settings-card">
+      <div className="prof-settings-card-hd">
+        <span className="prof-settings-icon is-privacy" aria-hidden="true">
+          <UiIcon name="shield" size={16} />
+        </span>
+        <div>
+          <h3>社交与观战隐私</h3>
+          <p>管理好友约战提醒与实时观战权限</p>
+        </div>
+      </div>
+
+      <div className="prof-settings-list">
+        <SettingToggleRow
+          label="允许好友发起切磋邀请"
+          description="开启后在任意页面接收好友房实时约战通知"
+          checked={account.settings.allowInvites}
+          onChange={(allowInvites) => updateSettings({ allowInvites })}
+        />
+        <SettingToggleRow
+          label="允许好友实时观战"
+          description="允许好友通过 6 位房号旁观你的公开视角对局"
+          checked={account.settings.allowSpectate}
+          onChange={(allowSpectate) => updateSettings({ allowSpectate })}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -135,36 +169,13 @@ export function ProfileSettingsSection({ model }: { model: ProfileModel }) {
           </div>
         </div>
 
-        <div className="card-box prof-settings-card">
-          <div className="prof-settings-card-hd">
-            <span className="prof-settings-icon is-privacy" aria-hidden="true">
-              <UiIcon name="shield" size={16} />
-            </span>
-            <div>
-              <h3>社交与观战隐私</h3>
-              <p>管理好友约战提醒与实时观战权限</p>
-            </div>
-          </div>
-
-          <div className="prof-settings-list">
-            <SettingToggleRow
-              label="允许好友发起切磋邀请"
-              description="开启后在任意页面接收好友房实时约战通知"
-              checked={account.settings.allowInvites}
-              onChange={(allowInvites) => updateSettings({ allowInvites })}
-            />
-
-            <SettingToggleRow
-              label="允许好友实时观战"
-              description="允许好友通过 6 位房号旁观你的公开视角对局"
-              checked={account.settings.allowSpectate}
-              onChange={(allowSpectate) => updateSettings({ allowSpectate })}
-            />
-          </div>
-        </div>
+        <PrivacySettingsCard model={model} />
       </div>
 
-      <ProfileLogout model={model} />
+      <div className={accountStyles.stack}>
+        <ProfileAccountSection model={model} />
+        <ProfileLogout model={model} />
+      </div>
     </section>
   );
 }
@@ -196,9 +207,7 @@ function ProfileLogout({ model }: { model: ProfileModel }) {
           <div>
             <h3 id="logout-title">确认退出登录？</h3>
             <p id="logout-description">
-              {account.guest
-                ? "你正在使用游客账号。退出后可能无法再访问这个账号的卡组和战绩。"
-                : `将退出当前账号「${account.nickname}」并返回登录页。`}
+              将退出当前账号「{account.nickname}」并销毁本次登录会话，返回登录页。
             </p>
             <div className={styles.actions}>
               <button

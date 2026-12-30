@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { buildPackage } from "../packages/cards/src/index.js";
 import { createDojoServer, type DojoServer } from "../apps/server/src/app.js";
 import { packageProvider } from "../apps/server/src/content.js";
-import { api, seedDeck } from "../apps/server/test/helpers.js";
+import { api, registerTestUser, seedDeck } from "../apps/server/test/helpers.js";
 import { play } from "../apps/server/test/mirror.js";
 import { sample } from "../apps/server/test/sample.js";
 import { temporaryPostgres } from "../packages/database/test/cluster.js";
@@ -19,7 +19,7 @@ test("a different host resumes the shipped private bottom-Trainer choice from Po
     const provider = packageProvider(buildPackage(derived.body, sha256));
     const one = await createDojoServer({ db, provider, nextMatchSeed: () => 56 });
     hosts.push(one);
-    const { token } = await api(one)("auth/guest", {}, "POST", 201);
+    const { token } = await registerTestUser(one);
     const client = api(one, token);
     const pick = async (name: string) => {
       const deck = await seedDeck(

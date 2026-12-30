@@ -1,5 +1,6 @@
 import { PRESET_DECKS } from "@open-poke-dojo/test-utils/verification";
 import { expect, test, type Browser, type Page, type TestInfo } from "@playwright/test";
+import { registerTrainer } from "./auth";
 
 const PROHIBITED_RANK_RE = /排位赛|天梯|段位|ELO|排名|积分/i;
 
@@ -59,12 +60,7 @@ async function loginGuestDirect(
   nickname: string,
   withDeck = false,
 ): Promise<string | null> {
-  await page.goto("/");
-  await page.getByTestId("guest-entry-btn").click();
-  await page.getByTestId("onboard-nickname-input").fill(nickname);
-  await page.getByTestId("avatar-opt-fire").click();
-  await page.getByTestId("onboard-finish-btn").click();
-  await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
+  await registerTrainer(page, nickname, "/", { pickFireAvatar: true });
   if (!withDeck) return null;
   return seedCharizardDeck(page);
 }

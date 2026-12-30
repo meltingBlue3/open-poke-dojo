@@ -232,86 +232,50 @@ export const apiClient = {
       },
     ),
   // Auth & Profile
-  register(email: string, password: string): Promise<AuthResponsePayload> {
-    return request<AuthResponsePayload>("/api/auth/register", {
+  register: (email: string, password: string) =>
+    request<AuthResponsePayload>("/api/auth/register", {
       method: "POST",
       body: { email, password },
       auth: false,
-    });
-  },
-
-  login(email: string, password: string): Promise<AuthResponsePayload> {
-    return request<AuthResponsePayload>("/api/auth/login", {
+    }),
+  login: (email: string, password: string) =>
+    request<AuthResponsePayload>("/api/auth/login", {
       method: "POST",
       body: { email, password },
       auth: false,
-    });
-  },
-
-  loginGuest(): Promise<AuthResponsePayload> {
-    return request<AuthResponsePayload>("/api/auth/guest", {
+    }),
+  logout: (tokenOverride?: string) =>
+    request<{ ok: true }>("/api/auth/logout", {
       method: "POST",
-      body: {},
-      auth: false,
-    });
-  },
-
-  getMe(): Promise<{ profile: TrainerProfile }> {
-    return request<{ profile: TrainerProfile }>("/api/auth/me");
-  },
-
-  onboardingStep1(body: { nickname: string; avatar: AvatarAttribute }): Promise<TrainerProfile> {
-    return request<TrainerProfile>("/api/onboarding/step1", {
+      auth: !tokenOverride,
+      ...(tokenOverride ? { extraHeaders: { Authorization: `Bearer ${tokenOverride}` } } : {}),
+    }),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    request<{ ok: true }>("/api/auth/password", {
       method: "POST",
-      body,
-    });
-  },
-
-  patchProfile(
-    patch: Partial<Omit<TrainerProfile, "trainerId" | "guest">>,
-  ): Promise<TrainerProfile> {
-    return request<TrainerProfile>("/api/profile", {
-      method: "PATCH",
-      body: patch,
-    });
-  },
-
-  // Decks
-  listDecks(): Promise<DeckRecord[]> {
-    return request<DeckRecord[]>("/api/decks");
-  },
-
-  createDeck(body: { name: string; format: Format; cards: DeckCardEntry[] }): Promise<DeckRecord> {
-    return request<DeckRecord>("/api/decks", {
-      method: "POST",
-      body,
-    });
-  },
-
-  updateDeck(
+      body: { currentPassword, newPassword },
+    }),
+  deleteAccount: (password: string) =>
+    request<{ deleted: true }>("/api/auth/account", { method: "DELETE", body: { password } }),
+  getMe: () => request<{ profile: TrainerProfile }>("/api/auth/me"),
+  onboardingStep1: (body: { nickname: string; avatar: AvatarAttribute }) =>
+    request<TrainerProfile>("/api/onboarding/step1", { method: "POST", body }),
+  patchProfile: (patch: Partial<Omit<TrainerProfile, "trainerId" | "guest">>) =>
+    request<TrainerProfile>("/api/profile", { method: "PATCH", body: patch }),
+  listDecks: () => request<DeckRecord[]>("/api/decks"),
+  createDeck: (body: { name: string; format: Format; cards: DeckCardEntry[] }) =>
+    request<DeckRecord>("/api/decks", { method: "POST", body }),
+  updateDeck: (
     id: string,
     patch: Partial<{ name: string; format: Format; cards: DeckCardEntry[] }> & {
       expectedRevision: number;
     },
-  ): Promise<DeckRecord> {
-    return request<DeckRecord>(`/api/decks/${encodeURIComponent(id)}`, {
-      method: "PATCH",
-      body: patch,
-    });
-  },
-
-  deleteDeck(id: string): Promise<{ deleted: boolean }> {
-    return request<{ deleted: boolean }>(`/api/decks/${encodeURIComponent(id)}`, {
-      method: "DELETE",
-    });
-  },
-
-  validateDeck(body: { format: Format; cards: DeckCardEntry[] }): Promise<ValidateDeckResult> {
-    return request<ValidateDeckResult>("/api/decks/validate", {
-      method: "POST",
-      body,
-    });
-  },
+  ) =>
+    request<DeckRecord>(`/api/decks/${encodeURIComponent(id)}`, { method: "PATCH", body: patch }),
+  deleteDeck: (id: string) =>
+    request<{ deleted: boolean }>(`/api/decks/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  validateDeck: (body: { format: Format; cards: DeckCardEntry[] }) =>
+    request<ValidateDeckResult>("/api/decks/validate", { method: "POST", body }),
 
   importDeck(
     body: {

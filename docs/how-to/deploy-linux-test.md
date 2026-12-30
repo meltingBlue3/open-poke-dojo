@@ -1,7 +1,7 @@
 ---
 owner: maintainers
 status: active
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-31
 ---
 
 # 在隔离的 Linux 测试机上安装与回退
@@ -33,13 +33,13 @@ cat "$root/current/release.json"
 - 把包内 `deploy/opd-test.env.example` 作为新建 `/etc/opd-test/service.env` 的模板。只在服务器填写 `DATABASE_URL`，按 URL 规则编码特殊字符；该文件仅供管理员及 systemd 读取，不要记录其内容。配置实际 `OPD_NODE` 和 `CORS_ORIGIN`（例如 `https://example.test:9443`）。保留 `HOST=127.0.0.1`、`NODE_ENV=production` 和包内相对路径 `OPD_CONTENT_PACKAGE=content/package.json`。
 - 可选：按[全量图鉴操作指南](browse-card-index.md)生成只读投影，在 Web 根以外独立安装版本文件，以 `OPD_BROWSE_INDEX` 指定。保留文件摘要及旧版本；未配置时只展示规则包印刷。不要将私有源库或投影文件放进发布 tarball。
 - 由管理员检查并单独安装包内的 `deploy/opd-test.service` 为新的测试单元，不覆盖已有单元。调整用户及路径后，用 `systemd-analyze verify /etc/systemd/system/opd-test.service`、`systemctl daemon-reload`、`systemctl start opd-test.service`。通过 `systemctl status opd-test.service` 和 `journalctl -u opd-test.service -n 50` 确认正常；是否随机器开机启动由管理员决定。
-- `deploy/Caddyfile` 是独立站点块。默认仅绑定回环；按需填入专用监听 IP、访问名称或 IP、证书及密钥路径、静态资源根和后端回环地址。Caddy 的变量与应用环境文件分开配置，也可在新站点块中直接替换占位值。现有 Caddy 实例请在其已约定的站点目录引入一个新块，先验证**完整配置**再由管理员决定是否 reload。不要覆盖原文件，也不要启动会争用 80/443 或管理端口的第二个实例。
+- `deploy/Caddyfile` 是独立站点块，内置 `X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`、`Strict-Transport-Security` 与面向 SPA 的 `Content-Security-Policy` 安全响应头（Fastify API 层同样默认附加防嗅探/禁嵌套响应头及登录、注册、账号修改与好友申请的速率限制）。默认仅绑定回环；按需填入专用监听 IP、访问名称或 IP、证书及密钥路径、静态资源根和后端回环地址。Caddy 的变量与应用环境文件分开配置，也可在新站点块中直接替换占位值。现有 Caddy 实例请在其已约定的站点目录引入一个新块，先验证**完整配置**再由管理员决定是否 reload。不要覆盖原文件，也不要启动会争用 80/443 或管理端口的第二个实例。
 - Caddy 只需读取 `current/web`、`shared/previous-web/assets` 和 `shared/card-art`。不要把 `current` 或 `runtime` 暴露为站点根。API、Socket.IO（含 WebSocket 升级）、静态 Web 和卡图均走同一 HTTPS 源。证书私钥在发布目录之外且仅允许 Caddy 读取。配置 CORS 白名单不等于身份验证；对外测试前确认应用构建已落实该白名单，并由管理员安排测试访问范围。
 - 卡图不在 Git 包内。需要真实卡面时，仅放入有权使用的资产：`shared/card-art/{thumbs,webp}/<数字印刷编号>.webp`。该目录只放可公开的文件，不使用指向私有路径的软链接。用 `node current/deploy/check-art.mjs current/content/package.json shared/card-art` 在发布根核对当前卡包的两种尺寸及 WebP 文件头。没有卡图时仍可启动，图片路径返回 404，页面显示占位。
 
 ## 验收与资源观察
 
-从测试客户端打开真实 HTTPS 地址，确认训练家入口和卡图；刷新深链接，并检查浏览器没有跨域或混合内容请求。打开 `/api/health` 应得到 `{"ok":true,"driver":"pg"}`。这个成功响应本身不能证明每次请求检查了数据库；另用一次游客开局、重启新测试单元后重进同一局确认真实持久化。不要在共享库执行写入型烟测。
+从测试客户端打开真实 HTTPS 地址，确认训练家入口和卡图；刷新深链接，并检查浏览器没有跨域或混合内容请求。打开 `/api/health` 应得到 `{"ok":true,"driver":"pg"}`。这个成功响应本身不能证明每次请求检查了数据库；另用一次测试账号注册开局、重启新测试单元后重进同一局确认真实持久化。不要在共享库执行写入型烟测。
 
 GitHub 工作流在临时目录解包，启动仅在随机回环端口监听、使用一次性密码的独立 PostgreSQL，再经临时 HTTPS Caddy 检查 SPA/JS、图片路径隔离、API、Socket.IO 轮询与 WSS，建立双边试牌，重启 Node 后检查同一会话、对局视角和幂等开局。停机期间还会[切换前端版本再回退](../../scripts/release/check-web-switch.sh)，检查旧脚本和样式、首页与深链接的缓存验证、缺失资源的 404。它不启动真正的 systemd 单元，不代表目标系统证书、权限、防火墙、真机浏览器或并发容量已验收。
 

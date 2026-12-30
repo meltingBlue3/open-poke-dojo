@@ -118,9 +118,11 @@ function createLoginWithAccount(ctx: StoreContext): DojoStoreState["loginWithAcc
       return { ok: true };
     } catch (err) {
       const msg =
-        err instanceof ApiError && err.status === 401
-          ? "邮箱或密码错误，请重新输入"
-          : "登录失败，请检查邮箱与密码";
+        err instanceof ApiError && err.status === 429
+          ? "请求过于频繁，请稍后再试"
+          : err instanceof ApiError && err.status === 401
+            ? "邮箱或密码错误，请重新输入"
+            : "登录失败，请检查邮箱与密码";
       return { ok: false, error: msg };
     }
   };
@@ -152,32 +154,51 @@ function createRegisterAccount(ctx: StoreContext): DojoStoreState["registerAccou
       return { ok: true };
     } catch (err) {
       const msg =
-        err instanceof ApiError && err.status === 409
-          ? "该邮箱已被注册，请切换登录"
-          : "注册失败，请检查邮箱格式与密码（至少 8 位）";
+        err instanceof ApiError && err.status === 429
+          ? "注册请求过于频繁，请稍后再试"
+          : err instanceof ApiError && err.status === 409
+            ? "该邮箱已被注册，请切换登录"
+            : "注册失败，请检查邮箱格式与密码（至少 8 位）";
       return { ok: false, error: msg };
     }
   };
 }
 
-function createLoginAsGuest(ctx: StoreContext): DojoStoreState["loginAsGuest"] {
-  const { set, runtime } = ctx;
-  return async () => {
-    const online = await probeServerHealth(true);
-    set({ serverOnline: online });
-    const gen = runtime.beginSession();
-    if (online) {
-      try {
-        const res = await apiClient.loginGuest();
-        if (gen !== runtime.sessionGeneration) return { ok: false };
-        await hydrateFromServerAuth(ctx, res.token, res.profile, gen, "onboard");
-        return { ok: true };
-      } catch {
-        if (gen !== runtime.sessionGeneration) return { ok: false };
-      }
+function createChangePassword({ get }: StoreContext): DojoStoreState["changePassword"] {
+  return async (currentPassword, newPassword) => {
+    if (!currentPassword) return { ok: false, error: "请输入当前密码" };
+    if (newPassword.length < 8) return { ok: false, error: "新密码至少需要 8 位字符" };
+    if (!get().authToken) return { ok: false, error: "请先登录账号" };
+    try {
+      await apiClient.changePassword(currentPassword, newPassword);
+      return { ok: true };
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401)
+        return { ok: false, error: "当前密码错误" };
+      if (err instanceof ApiError && err.status === 429)
+        return { ok: false, error: "操作过于频繁，请稍后再试" };
+      return { ok: false, error: "修改密码失败，请稍后重试" };
     }
-    set({ toastMessage: "无法连接道馆，请检查服务连接。" });
-    return { ok: false };
+  };
+}
+
+function createDeleteAccount({ get }: StoreContext): DojoStoreState["deleteAccount"] {
+  return async (password) => {
+    if (!password) return { ok: false, error: "请输入当前密码以确认注销" };
+    if (!get().authToken) return { ok: false, error: "请先登录账号" };
+    try {
+      await apiClient.deleteAccount(password);
+      get().logout();
+      return { ok: true };
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401)
+        return { ok: false, error: "当前密码错误" };
+      if (err instanceof ApiError && err.status === 409)
+        return { ok: false, error: "你有进行中的对局，请先结束或投降后再注销账号" };
+      if (err instanceof ApiError && err.status === 429)
+        return { ok: false, error: "操作过于频繁，请稍后再试" };
+      return { ok: false, error: "注销账号失败，请稍后重试" };
+    }
   };
 }
 
@@ -208,8 +229,10 @@ function createCompleteOnboarding({
   };
 }
 
-function createLogout({ set, runtime }: StoreContext): DojoStoreState["logout"] {
+function createLogout({ set, get, runtime }: StoreContext): DojoStoreState["logout"] {
   return () => {
+    const token = get().authToken;
+    if (token) void apiClient.logout(token).catch(() => {});
     runtime.sessionGeneration += 1;
     runtime.leaveSpectateChannelIfActive();
     remoteClient.disconnect();
@@ -218,6 +241,7 @@ function createLogout({ set, runtime }: StoreContext): DojoStoreState["logout"] 
     const freshDecks = cloneInitialDecks();
     set({
       route: "login",
+      realtimeStatus: "idle",
       builderOrigin: null,
       guardBuilderExit: null,
       authToken: null,
@@ -255,7 +279,8 @@ export function createAccountLifecycle(ctx: StoreContext) {
     initializeSession: createInitializeSession(ctx),
     loginWithAccount: createLoginWithAccount(ctx),
     registerAccount: createRegisterAccount(ctx),
-    loginAsGuest: createLoginAsGuest(ctx),
+    changePassword: createChangePassword(ctx),
+    deleteAccount: createDeleteAccount(ctx),
     completeOnboarding: createCompleteOnboarding(ctx),
     logout: createLogout(ctx),
   };

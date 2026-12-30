@@ -1,0 +1,401 @@
+.titleGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.headerIconBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--navy);
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  cursor: pointer;
+  flex: none;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.headerIconBtn:hover {
+  background: #f2f6fc;
+  border-color: #c8d6eb;
+}
+
+.mobileHeader {
+  border-bottom: 1px solid rgba(228, 234, 244, 0.7);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(10px);
+}
+
+.mobileBrandGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.mobileBrandBtn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 8px;
+  padding: 0;
+  background: linear-gradient(135deg, #ff5e57, #d63031);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 0 #a31f24;
+  flex: none;
+  cursor: pointer;
+}
+
+.mobileBrandBtn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.mobilePageTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--navy);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobileRight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.mobileIconBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--navy);
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  cursor: pointer;
+  flex: none;
+}
+
+.mobileAvatarBtn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+}
+
+/* Connection status badge */
+.connBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #fed7aa;
+  background: #fff7ed;
+  color: #b45309;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: none;
+}
+
+.connBadge.isOffline {
+  border-color: #fecdd3;
+  background: #fff1f2;
+  color: var(--coral-d);
+}
+
+.connBadgeCompact {
+  padding: 2px 7px;
+  font-size: 11px;
+}
+
+/* Shared info modal shell (About & Guide) */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: rgba(15, 25, 45, 0.56);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.card {
+  width: min(520px, calc(100vw - 28px));
+  max-height: min(84dvh, 680px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(15, 25, 45, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--navy);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+  background: #fbfcff;
+  flex: none;
+}
+
+.headTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.headTitle h2 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 900;
+  color: var(--navy);
+}
+
+.headTitle p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+
+.headIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #edf4ff;
+  color: var(--blue);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.closeBtn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink2);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+}
+
+.closeBtn:hover {
+  background: var(--surface2);
+  color: var(--navy);
+}
+
+.body {
+  padding: 16px 18px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.linkGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.repoLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--surface2);
+  color: var(--navy);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 800;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease;
+}
+
+.repoLink:hover {
+  border-color: var(--blue);
+  background: #eef4ff;
+}
+
+.repoLinkMain {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sectionBox {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface2);
+  border: 1px solid #e7edf8;
+}
+
+.sectionBox h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--navy);
+}
+
+.sectionBox p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink2);
+  font-weight: 600;
+}
+
+/* Guide modal tabs & list */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #edf2fa;
+}
+
+.tabBtn {
+  border: none;
+  border-radius: 9px;
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.tabBtn.isActive {
+  background: var(--surface);
+  color: var(--navy);
+  box-shadow: 0 2px 6px rgba(20, 30, 60, 0.08);
+}
+
+.guideList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guideItem {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface2);
+  border: 1px solid #e7edf8;
+}
+
+.guideItemCopy {
+  min-width: 0;
+  flex: 1;
+}
+
+.guideItemCopy b {
+  display: block;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--navy);
+}
+
+.guideItemCopy span {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink2);
+  font-weight: 600;
+}
+
+.kbdGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 7px;
+  border: 1px solid #cbd5e7;
+  border-bottom-width: 2px;
+  background: var(--surface);
+  color: var(--navy);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+@media (max-width: 600px) {
+  .linkGrid {
+    grid-template-columns: 1fr;
+  }
+}

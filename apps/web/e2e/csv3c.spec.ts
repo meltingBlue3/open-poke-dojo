@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page, type Locator } from "@playwright/test";
+import { registerTrainer } from "./auth";
 import { completePreMatchToBattle } from "./board";
 
 test.use({ baseURL: "http://127.0.0.1:4175" });
@@ -56,11 +57,7 @@ test("CSV3C exports play across private choices, a reload and the Lost Zone", as
   isMobile,
 }) => {
   test.setTimeout(100_000);
-  await page.goto("/");
-  await page.getByTestId("guest-entry-btn").click();
-  await page.getByTestId("onboard-nickname-input").fill("放逐区测试员");
-  await page.getByTestId("onboard-finish-btn").click();
-  await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
+  await registerTrainer(page, "放逐区测试员");
   await page.getByTestId("nav-decks").click();
   const lost = await importList(page, "lost-zone-box-csv3c", "Lost Zone Box");
   const gardevoir = await importList(page, "gardevoir-csv3c", "沙奈朵");
