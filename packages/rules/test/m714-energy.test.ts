@@ -84,7 +84,7 @@ test("Trick Cape returns the opponent's energy only to its owner", () => {
   const mid = source("P0907.11837"),
     cat = source("P0908.11838");
   const g = testGame(
-    [source("P0906.11206"), mid, cat, G],
+    [source("P0906"), mid, cat, G],
     [
       pass,
       attach(boom),

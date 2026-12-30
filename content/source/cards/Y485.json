@@ -174,6 +174,48 @@
       "setCode": "CSV10.5C",
       "collectorNumber": "084/086",
       "text": "将自己的手牌全部放于弃牌区，从牌库上方抽取7张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y485",
+      "printId": 11949,
+      "setCode": "CSV1C",
+      "collectorNumber": "122/127",
+      "text": "‌将自己的手牌全部放于弃牌区，从牌库上方抽取7张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y485",
+      "printId": 11975,
+      "setCode": "CSV1C",
+      "collectorNumber": "148/127",
+      "text": "‌将自己的手牌全部放于弃牌区，从牌库上方抽取7张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y485",
+      "printId": 11976,
+      "setCode": "CSV1C",
+      "collectorNumber": "149/127",
+      "text": "‌将自己的手牌全部放于弃牌区，从牌库上方抽取7张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y485",
+      "printId": 18063,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "047/049",
+      "text": "‌将自己的手牌全部放于弃牌区，从牌库上方抽取7张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y485",
+      "printId": 18064,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "048/049",
+      "text": "‌将自己的手牌全部放于弃牌区，从牌库上方抽取7张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "Y485",
+      "printId": 18065,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "049/049",
+      "text": "‌将自己的手牌全部放于弃牌区，从牌库上方抽取7张卡牌。|在自己的回合只可以使用1张支援者卡。"
     }
   ],
   "revisions": [

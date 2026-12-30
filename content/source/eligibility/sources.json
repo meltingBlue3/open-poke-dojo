@@ -148,5 +148,9 @@
   "wishlab-std-meta-m722a": {
     "uri": "urn:opd:wishlab-sqlite:std-meta-m722a",
     "revision": "213287fa4433cfd2cdec5c3e0b9add527a0ceea348551f3451c65fb15f5285f7"
+  },
+  "wishlab-std-silver-m2b": {
+    "uri": "urn:opd:ptcg-silver:5e8b28bcadb95d1631c05e7cec88367040dba9c7",
+    "revision": "aed5f7ab52c80d4aeaba57b5b3cc4109b8ed99426ba9a1ea26a48b4a44803e2b"
   }
 }

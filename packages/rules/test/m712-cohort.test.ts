@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { findScriptResolutionErrors, type CardDefinition } from "@open-poke-dojo/engine";
-import { packageBodySchema, cardFace } from "../../cards/src/index.js";
+import { cardFace } from "../../cards/src/index.js";
+import { cohortShard, evidenceOwner } from "./helpers/silver-cohorts.js";
 import { authoringInput } from "../../../tools/card-content/src/authoring.js";
 import { deriveMembership } from "../../../tools/card-content/src/membership.js";
 import { DEFAULT_RULE_SCRIPTS } from "../src/index.js";
@@ -11,7 +12,6 @@ import { cohortEvidence, printProjectionSha256, printCount } from "./m712-cohort
 
 const read = (f: string) =>
   JSON.parse(readFileSync(new URL("../../../" + f, import.meta.url), "utf8"));
-const shardSchema = packageBodySchema.pick({ prints: true, revisions: true });
 type Pokemon = Extract<CardDefinition, { category: "pokemon" }>;
 type Slot = { id: string; n: string; t?: string; sentinel?: string; cost: string; dmg: string };
 const coverage = read("docs/specs/battle-rules/data/09-rule-coverage.json") as {
@@ -24,8 +24,10 @@ const index = new Map(coverage.printIndex.map((p) => [p[0], p]));
 const slots = new Map(
   [...coverage.rows, ...coverage.noText, ...coverage.variants].map((s) => [s.id, s]),
 );
-const cohort = cohortEvidence.map(({ gid, id, prints, parent, base }) => {
-  const file = shardSchema.parse(read("content/source/cards/" + gid + ".json"));
+const cohort = cohortEvidence.map(({ gid: legacy, id: oldId, prints, parent, base }) => {
+  const file = cohortShard(legacy);
+  const gid = file.gid;
+  const id = gid === legacy ? oldId : gid + ".v1";
   const def = file.revisions.find((r) => r.definition.definitionId === id)?.definition;
   if (!def || (def.category !== "pokemon" && !def.asPokemon))
     throw Error("not a Pokémon or a fossil: " + gid);
@@ -169,7 +171,7 @@ function projectedRow(p: Print, d: CardDefinition) {
   // needed when this regression runs in CI.
   return [
     face.printId,
-    face.gameplayId,
+    evidenceOwner(face),
     face.name,
     face.setCode,
     face.collectorNumber,
@@ -179,7 +181,8 @@ function projectedRow(p: Print, d: CardDefinition) {
     face.stage,
     mon.weakness ? [mon.weakness.attribute, mon.weakness.factor] : null,
     mon.resistance ? [mon.resistance.attribute, mon.resistance.amount] : null,
-    [...face.ruleTags].sort(),
+    // Bronze omitted the future tag on 17366. M7.22b checks its live binding separately.
+    p.printId === 17366 ? [] : [...face.ruleTags].sort(),
     p.text ?? null,
     face.attacksSummary.map((a) => [a.name, a.cost, a.damage, a.text]),
     face.abilitiesSummary.map((a) => [a.name, a.text]),
@@ -191,7 +194,8 @@ test("all M7.12 independent projected print faces, numeric facts, texts and iden
     .sort((a, b) => a.p.printId - b.p.printId);
   expect(cohort.length).toBeGreaterThan(0);
   expect(selected).toHaveLength(printCount);
-  expect(new Set(cohort.map(({ id }) => id)).size).toBe(cohort.length);
+  expect(new Set(cohortEvidence.map(({ id }) => id)).size).toBe(cohort.length);
+  expect(new Set(cohort.map(({ id }) => id)).size).toBe(cohort.length - 1);
   expect(new Set(selected.map(({ p }) => p.printId)).size).toBe(printCount);
   expect(new Set(selected.map(({ p }) => p.setCode + "/" + p.collectorNumber)).size).toBe(
     printCount,

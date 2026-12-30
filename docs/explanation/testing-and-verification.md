@@ -1,7 +1,7 @@
 ---
 owner: qa-engine
 status: design-baseline
-last_reviewed: 2026-12-29
+last_reviewed: 2026-12-30
 ---
 
 # 测试与验证体系说明
@@ -377,3 +377,7 @@ flowchart TB
 ## M7.22a
 
 [标准高频卡场景](../../packages/rules/test/m722a-meta.test.ts)逐步检查 I01–I32、JSON 冷恢复、重演和四视角。成对交换手牌或牌库顺序，验证洛托姆的查看仅双方可见，结群和拼命挖的检索仅操作者可见。另测六次选择合并伤害、恶能量离场后的昏厥、支援者两段独立结算和三重冰霜不足三只的目标数。[取证回归](../../packages/rules/test/m722a-evidence.test.ts)核对七列摘要、标准进化线、镜面排除和历史锁。统计与例外见[账本](../archive/milestones/std-meta-m722a.md)。
+
+## M7.22b
+
+[Silver 合成测试](../../scripts/card-batch-silver.test.mjs)在临时目录自建 v2 SQLite，覆盖版本与核心表、语言和标记、主身份与别名、临时身份隔离、镜面排除、结构不符、印刷原文和修订字节守恒。[内容回归](../../packages/rules/test/m722b-evidence.test.ts)分别固定旧标准印刷集合、新增卡面、暂缓编号和迁移后的规则绑定。冻结库可用时另核对三组原始七列摘要。[历史锁回归](../../packages/rules/test/m722a-evidence.test.ts)沿用原摘要，检查其余赛制与预组。双尺寸卡图核验和历史资格冲突的复现范围见[验收账本](../archive/milestones/std-silver-m722b.md)。

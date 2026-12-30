@@ -127,6 +127,36 @@
       "printId": 23333,
       "setCode": "PROMOENG",
       "collectorNumber": "FIR"
+    },
+    {
+      "gameplayId": "Y458",
+      "printId": 15236,
+      "setCode": "CSVH3C",
+      "collectorNumber": "FIR"
+    },
+    {
+      "gameplayId": "Y458",
+      "printId": 18358,
+      "setCode": "CSVH4C",
+      "collectorNumber": "FIR"
+    },
+    {
+      "gameplayId": "Y458",
+      "printId": 21073,
+      "setCode": "CSVH5C",
+      "collectorNumber": "FIR"
+    },
+    {
+      "gameplayId": "Y458",
+      "printId": 22144,
+      "setCode": "CSVH6C",
+      "collectorNumber": "FIR"
+    },
+    {
+      "gameplayId": "Y458",
+      "printId": 23340,
+      "setCode": "PROMOENG",
+      "collectorNumber": "FIR"
     }
   ],
   "revisions": [

@@ -34,7 +34,8 @@ test("M7.22a preserves all nine other formats and 33 rosters from 95a09b7", () =
   const lock = read("authoring.lock.json");
   expect(lock.rosters).toHaveLength(33);
   expect(lock.formats).toHaveLength(10);
-  expect(lock.formats[0]).toMatchObject({ id: "standard", playableCount: 4288 });
+  // m722b-evidence pins both the original 4,288 IDs and the 228 Silver additions.
+  expect(lock.formats[0]).toMatchObject({ id: "standard", playableCount: 4288 + 228 });
   expect(
     createHash("sha256")
       .update(JSON.stringify([lock.formats.slice(1), lock.rosters]))

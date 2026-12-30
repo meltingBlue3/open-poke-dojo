@@ -1,7 +1,7 @@
 ---
 owner: architecture
 status: design-baseline
-last_reviewed: 2026-12-29
+last_reviewed: 2026-12-30
 ---
 
 # 开发路线图与里程碑
@@ -9,6 +9,8 @@ last_reviewed: 2026-12-29
 > 本文规划 Open Poké Dojo 从“设计完成”到“正式在线对战”的分阶段实施顺序、每阶段验收门槛、早期压测卡池，以及外部深度规范与原型的迁入计划。
 
 ## 1. 当前基线状态
+
+[M7.22b 标准重印](../archive/milestones/std-silver-m722b.md)已切读 Silver v2，归并 5 个错录分片并补入 228 张印刷。9 张同号基本能量待资格复核。M2c 再评估 A–F 候选的赛制归属。
 
 [M7.22a 标准高频竞技卡](../archive/milestones/std-meta-m722a.md)新增 72 张印刷、22 个玩法身份。待评估手牌进化禁令、进化宝可梦直接登场和昏厥特性响应。
 

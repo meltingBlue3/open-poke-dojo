@@ -1,8 +1,7 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { Energy, type CardDefinition, type EnergyAttributeCode } from "@open-poke-dojo/engine";
-import { packageBodySchema } from "../../cards/src/index.js";
+import { cohortShard, evidenceOwner } from "./helpers/silver-cohorts.js";
 import { identity } from "./duel.js";
 import { runCardScenario, type ScenarioStep } from "./table-scenarios.js";
 
@@ -32,11 +31,9 @@ Y1302.16236 Y1595
 `
   .trim()
   .split(/\s+/u);
-const shard = packageBodySchema.pick({ prints: true, revisions: true });
 function load(id: string) {
-  const file = new URL(`../../../content/source/cards/${id}.json`, import.meta.url);
-  const parsed = shard.parse(JSON.parse(readFileSync(file, "utf8")));
-  const revision = parsed.revisions.find((r) => r.definition.definitionId === id + ".v1");
+  const parsed = cohortShard(id);
+  const revision = parsed.revisions.find((r) => r.definition.definitionId === parsed.gid + ".v1");
   if (!revision || revision.definition.category !== "pokemon")
     throw Error("Missing Pokémon: " + id);
   const prints = parsed.prints;
@@ -93,7 +90,7 @@ test("all 142 primary prints match the independent SQLite field projection", () 
     .sort((a, b) => a.print.printId - b.print.printId)
     .map(({ print: p, card: d }) => [
       p.printId,
-      p.gameplayId,
+      evidenceOwner(p),
       d.name,
       p.setCode,
       p.collectorNumber,
@@ -102,7 +99,12 @@ test("all 142 primary prints match the independent SQLite field projection", () 
       d.weakness,
       d.resistance,
       d.retreat,
-      d.attacks.map((a) => [a.name, a.cost, a.damage]),
+      // The historical projection records Bronze's 20. M7.22b checks the corrected 10.
+      d.attacks.map((a) => [
+        a.name,
+        a.cost,
+        p.printId === 11206 && a.id === "D0070" ? 20 : a.damage,
+      ]),
     ]);
   expect(createHash("sha256").update(JSON.stringify(rows)).digest("hex")).toBe(
     "8792a034553ed3463589bb518ef2741e073774f26ec97a80131cc7c8cb1e38f5",

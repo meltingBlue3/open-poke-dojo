@@ -79,6 +79,42 @@
       "printId": 23336,
       "setCode": "PROMOENG",
       "collectorNumber": "DAR"
+    },
+    {
+      "gameplayId": "Y463",
+      "printId": 13161,
+      "setCode": "PROMOSV02",
+      "collectorNumber": "PSY"
+    },
+    {
+      "gameplayId": "Y463",
+      "printId": 13736,
+      "setCode": "CSVH2C",
+      "collectorNumber": "DAR"
+    },
+    {
+      "gameplayId": "Y463",
+      "printId": 15300,
+      "setCode": "PROMOSVML02",
+      "collectorNumber": "PSY"
+    },
+    {
+      "gameplayId": "Y463",
+      "printId": 15460,
+      "setCode": "PROMOSVML03",
+      "collectorNumber": "PSY"
+    },
+    {
+      "gameplayId": "Y463",
+      "printId": 16151,
+      "setCode": "PROMOSVML04",
+      "collectorNumber": "PSY"
+    },
+    {
+      "gameplayId": "Y463",
+      "printId": 23343,
+      "setCode": "PROMOENG",
+      "collectorNumber": "DAR"
     }
   ],
   "revisions": [
