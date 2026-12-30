@@ -1,0 +1,105 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001598",
+      "printId": 18583,
+      "setCode": "CSV9C",
+      "collectorNumber": "013/208",
+      "slotText": {
+        "E1324": "追加造成自己所有宝可梦身上附着的【草】能量数量×30伤害。",
+        "F0291": "在自己的回合可以使用1次。选择自己手牌中的1张「基本【草】能量」，附着于自己的宝可梦身上。然后，回复被附着能量的宝可梦「30」HP。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001598",
+      "printId": 18787,
+      "setCode": "CSV9C",
+      "collectorNumber": "217/208",
+      "slotText": {
+        "E1324": "追加造成自己所有宝可梦身上附着的【草】能量数量×30伤害。",
+        "F0291": "在自己的回合可以使用1次。选择自己手牌中的1张「基本【草】能量」，附着于自己的宝可梦身上。然后，回复被附着能量的宝可梦「30」HP。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001598",
+      "printId": 18814,
+      "setCode": "CSV9C",
+      "collectorNumber": "244/208",
+      "slotText": {
+        "E1324": "追加造成自己所有宝可梦身上附着的【草】能量数量×30伤害。",
+        "F0291": "在自己的回合可以使用1次。选择自己手牌中的1张「基本【草】能量」，附着于自己的宝可梦身上。然后，回复被附着能量的宝可梦「30」HP。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001598",
+      "printId": 19194,
+      "setCode": "CSVNC",
+      "collectorNumber": "004/040",
+      "slotText": {
+        "E1324": "追加造成自己所有宝可梦身上附着的【草】能量数量×30伤害。",
+        "F0291": "在自己的回合可以使用1次。选择自己手牌中的1张「基本【草】能量」，附着于自己的宝可梦身上。然后，回复被附着能量的宝可梦「30」HP。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001598",
+        "definitionId": "GC-001598.v1",
+        "name": "蜜集大蛇ex",
+        "category": "pokemon",
+        "hp": 330,
+        "attribute": 1,
+        "retreat": 3,
+        "stage": "stage2",
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [
+          {
+            "id": "F0291",
+            "name": "熟成充能",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "behavior",
+                  "id": "std.attach-hand-grass-heal"
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E1324",
+            "name": "蜜糖风暴",
+            "cost": [11, 11],
+            "damage": 30,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 30,
+              "expr": {
+                "kind": "attached_energy_units",
+                "scope": "own_board",
+                "attribute": 1
+              }
+            }
+          }
+        ],
+        "evolvesFrom": "裹蜜虫",
+        "skipFrom": "啃果虫"
+      }
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000554",
+      "printId": 20680,
+      "setCode": "CSVM2aC",
+      "collectorNumber": "011/031",
+      "slotText": {
+        "F0052": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，如果自己场上有「太晶」宝可梦的话，则可以使用1次。选择自己牌库中最多2张训练家，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000554",
+      "printId": 18725,
+      "setCode": "CSV9C",
+      "collectorNumber": "155/208",
+      "slotText": {
+        "F0052": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，如果自己场上有「太晶」宝可梦的话，则可以使用1次。选择自己牌库中最多2张训练家，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000554",
+      "printId": 18784,
+      "setCode": "CSV9C",
+      "collectorNumber": "214/208",
+      "slotText": {
+        "F0052": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，如果自己场上有「太晶」宝可梦的话，则可以使用1次。选择自己牌库中最多2张训练家，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000554",
+      "printId": 19330,
+      "setCode": "PROMOGIFT03",
+      "collectorNumber": "291/SV-P",
+      "slotText": {
+        "F0052": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，如果自己场上有「太晶」宝可梦的话，则可以使用1次。选择自己牌库中最多2张训练家，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000554",
+      "printId": 19479,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "142/208",
+      "slotText": {
+        "F0052": "在自己的回合，当将这张卡牌从手牌使出并进行进化时，如果自己场上有「太晶」宝可梦的话，则可以使用1次。选择自己牌库中最多2张训练家，在给对手看过之后，加入手牌。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000554",
+        "definitionId": "GC-000554.v1",
+        "name": "猫头夜鹰",
+        "category": "pokemon",
+        "prizes": 1,
+        "basic": false,
+        "stage": "stage1",
+        "hp": 100,
+        "attribute": 11,
+        "retreat": 1,
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "abilities": [
+          {
+            "id": "F0052",
+            "name": "寻找宝石",
+            "activation": {
+              "trigger": "hand_evolution",
+              "effect": [
+                {
+                  "kind": "conditional",
+                  "condition": {
+                    "kind": "board_matches",
+                    "side": "self",
+                    "zone": "board",
+                    "predicate": {
+                      "kind": "hasTrait",
+                      "value": "tera"
+                    }
+                  },
+                  "then": [
+                    {
+                      "kind": "optional",
+                      "nodes": [
+                        {
+                          "kind": "search_deck",
+                          "max": 2,
+                          "filter": "trainer",
+                          "upTo": true,
+                          "allowZero": true,
+                          "reveal": true
+                        },
+                        {
+                          "kind": "shuffle_deck"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D1871",
+            "name": "高速之翼",
+            "cost": [11, 11],
+            "damage": 60
+          }
+        ],
+        "evolvesFrom": "咕咕"
+      }
+    }
+  ]
+}

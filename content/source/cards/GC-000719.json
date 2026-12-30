@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000719",
+      "printId": 14683,
+      "setCode": "CSV5C",
+      "collectorNumber": "026/129"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000719",
+        "definitionId": "GC-000719.v1",
+        "name": "利牙鱼",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1554", "name": "锐利之牙", "cost": [3], "damage": 20 }]
+      }
+    }
+  ]
+}

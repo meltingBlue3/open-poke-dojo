@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000020",
+      "printId": 11426,
+      "setCode": "151C",
+      "collectorNumber": "063/151"
+    },
+    {
+      "gameplayId": "GC-000020",
+      "printId": 11523,
+      "setCode": "151C",
+      "collectorNumber": "160/151"
+    },
+    {
+      "gameplayId": "GC-000020",
+      "printId": 14163,
+      "setCode": "CSVE2C1",
+      "collectorNumber": "059/207"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000020",
+        "definitionId": "GC-000020.v1",
+        "name": "凯西",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0899", "name": "精神射击", "cost": [5], "damage": 20 }]
+      }
+    }
+  ]
+}

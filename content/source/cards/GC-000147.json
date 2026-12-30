@@ -1,0 +1,54 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000147",
+      "printId": 20117,
+      "setCode": "CSV10C",
+      "collectorNumber": "166/222",
+      "slotText": { "E0891": "造成这只宝可梦身上放置的伤害指示物数量×20伤害。" }
+    },
+    {
+      "gameplayId": "GC-000147",
+      "printId": 20179,
+      "setCode": "CSV10C",
+      "collectorNumber": "228/222",
+      "slotText": {
+        "E0891": "造成这只宝可梦身上放置的伤害指示物数量×20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000147",
+        "definitionId": "GC-000147.v1",
+        "name": "N的莱希拉姆",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 10,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": null,
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0891",
+            "name": "力量愤怒",
+            "cost": [2, 4],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 20,
+              "expr": { "kind": "damage_counters", "scope": "self" }
+            }
+          },
+          { "id": "D1948", "name": "纯真火焰", "cost": [2, 2, 4, 11], "damage": 170 }
+        ]
+      }
+    }
+  ]
+}

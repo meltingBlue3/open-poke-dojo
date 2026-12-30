@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001048",
+      "printId": 11916,
+      "setCode": "CSV1C",
+      "collectorNumber": "089/127"
+    },
+    {
+      "gameplayId": "GC-001048",
+      "printId": 12485,
+      "setCode": "CSVH1pC",
+      "collectorNumber": "004/006"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001048",
+        "definitionId": "GC-001048.v1",
+        "name": "驹刀小兵",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0070", "name": "抓", "cost": [11], "damage": 10 },
+          { "id": "D1400", "name": "突刺", "cost": [7, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

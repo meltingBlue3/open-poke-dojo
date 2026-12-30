@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000600",
+      "printId": 11828,
+      "setCode": "CSV1C",
+      "collectorNumber": "001/127",
+      "slotText": { "E2911": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-30」。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000600",
+        "definitionId": "GC-000600.v1",
+        "name": "榛果球",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2911",
+            "name": "防守压制",
+            "cost": [11, 11],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "damage_in",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": -30
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

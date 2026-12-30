@@ -1,0 +1,73 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000183",
+      "printId": 20137,
+      "setCode": "CSV10C",
+      "collectorNumber": "186/222"
+    },
+    {
+      "gameplayId": "GC-000183",
+      "printId": 23285,
+      "setCode": "CBB7C",
+      "collectorNumber": "24 01/07"
+    },
+    {
+      "gameplayId": "GC-000183",
+      "printId": 23286,
+      "setCode": "CBB7C",
+      "collectorNumber": "24 02/07"
+    },
+    {
+      "gameplayId": "GC-000183",
+      "printId": 23287,
+      "setCode": "CBB7C",
+      "collectorNumber": "24 03/07"
+    },
+    {
+      "gameplayId": "GC-000183",
+      "printId": 23288,
+      "setCode": "CBB7C",
+      "collectorNumber": "24 04/07"
+    },
+    {
+      "gameplayId": "GC-000183",
+      "printId": 23289,
+      "setCode": "CBB7C",
+      "collectorNumber": "24 05/07"
+    },
+    {
+      "gameplayId": "GC-000183",
+      "printId": 23290,
+      "setCode": "CBB7C",
+      "collectorNumber": "24 06/07"
+    },
+    {
+      "gameplayId": "GC-000183",
+      "printId": 23291,
+      "setCode": "CBB7C",
+      "collectorNumber": "24 07/07"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000183",
+        "definitionId": "GC-000183.v1",
+        "name": "赫普的毛辫羊",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1953", "name": "踢飞", "cost": [11, 11, 11], "damage": 50 }]
+      }
+    }
+  ]
+}

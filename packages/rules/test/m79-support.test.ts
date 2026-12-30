@@ -81,7 +81,7 @@ test.each([false, true])(
         { id: "hit", name: "hit", cost: [], damage: 60, script: "std.rocket-energy-bonus" },
       ],
     });
-    const e = matching ? source("Y1635") : G;
+    const e = matching ? source("GC-001707") : G;
     const g = testGame([mon, e, e], [attach(e), pass, pass, attach(e), hit("hit")]);
     expect(g.s.players.B.active!.damageCounters).toBe(matching ? 12 : 6);
   },

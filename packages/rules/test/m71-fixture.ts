@@ -20,13 +20,13 @@ export function source(id: string): CardDefinition {
   const url = new URL(`../../../content/source/cards/${id}.json`, import.meta.url);
   return JSON.parse(readFileSync(url, "utf8")).revisions[0].definition;
 }
-export const G = source("Y457"),
-  L = source("Y460"),
-  F = source("Y462"),
-  O = source("Y1442"),
-  R = source("Y1399"),
-  S = source("P0988"),
-  D = source("P1021");
+export const G = source("GC-001784"),
+  L = source("GC-001787"),
+  F = source("GC-001789"),
+  O = source("GC-001549"),
+  R = source("GC-001514"),
+  S = source("GC-000424"),
+  D = source("GC-000475");
 export const dummy = basic("Test defender", { hp: 600 });
 export const special: CardDefinition = {
   ...identity("Tri-unit test energy"),

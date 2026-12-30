@@ -1,0 +1,89 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000591",
+      "printId": 14287,
+      "setCode": "CSV4C",
+      "collectorNumber": "048/129",
+      "slotText": {
+        "E0203": "追加造成对手战斗宝可梦身上放置的伤害指示物数量×10伤害。",
+        "E0187": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。"
+      }
+    },
+    {
+      "gameplayId": "GC-000591",
+      "printId": 19404,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "067/208",
+      "slotText": {
+        "E0203": "追加造成对手战斗宝可梦身上放置的伤害指示物数量×10伤害。",
+        "E0187": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。"
+      }
+    },
+    {
+      "gameplayId": "GC-000591",
+      "printId": 20880,
+      "setCode": "CSVH5C",
+      "collectorNumber": "016/058",
+      "slotText": {
+        "E0203": "追加造成对手战斗宝可梦身上放置的伤害指示物数量×10伤害。",
+        "E0187": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。"
+      }
+    },
+    {
+      "gameplayId": "GC-000591",
+      "printId": 21272,
+      "setCode": "CSV9.5C_Coin",
+      "collectorNumber": "067/208",
+      "slotText": {
+        "E0203": "追加造成对手战斗宝可梦身上放置的伤害指示物数量×10伤害。",
+        "E0187": "抛掷1次硬币如果为正面，则令对手的战斗宝可梦陷入【麻痹】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000591",
+        "definitionId": "GC-000591.v1",
+        "name": "太阳伊布",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0203",
+            "name": "精神伤害",
+            "cost": [5],
+            "damage": 30,
+            "script": "std.defender-counters-10"
+          },
+          {
+            "id": "E0187",
+            "name": "念力",
+            "cost": [5, 11],
+            "damage": 60,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  { "kind": "condition", "side": "opponent", "spec": { "kind": "paralysis" } }
+                ],
+                "tails": []
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "伊布"
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001189",
+      "printId": 16291,
+      "setCode": "CSV7C",
+      "collectorNumber": "125/204"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001189",
+        "definitionId": "GC-001189.v1",
+        "name": "泥驴仔",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1616", "name": "踢飞", "cost": [6], "damage": 10 },
+          { "id": "D1669", "name": "掷泥", "cost": [6, 11, 11], "damage": 50 }
+        ]
+      }
+    }
+  ]
+}

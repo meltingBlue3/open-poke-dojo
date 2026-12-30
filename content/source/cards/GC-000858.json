@@ -1,0 +1,79 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000858",
+      "printId": 18632,
+      "setCode": "CSV9C",
+      "collectorNumber": "062/208",
+      "slotText": {
+        "E2584": "查看对手的手牌，将其中的「物品」和「宝可梦道具」，全部放于弃牌区。",
+        "E2671": "造成对手战斗宝可梦身上附着的能量数量×20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000858",
+        "definitionId": "GC-000858.v1",
+        "name": "洛托姆",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 6,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2584",
+            "name": "粉碎脉冲",
+            "cost": [4],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "inspect_hand",
+                "destination": "discard",
+                "predicate": {
+                  "kind": "any",
+                  "predicates": [
+                    {
+                      "kind": "subtype",
+                      "value": "item"
+                    },
+                    {
+                      "kind": "subtype",
+                      "value": "pokemon_tool"
+                    }
+                  ]
+                },
+                "max": "all"
+              }
+            ]
+          },
+          {
+            "id": "E2671",
+            "name": "能量短路",
+            "cost": [4],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 20,
+              "expr": {
+                "kind": "attached_energy_units",
+                "scope": "opponent_active"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

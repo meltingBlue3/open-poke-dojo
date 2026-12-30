@@ -1,0 +1,25 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001641",
+      "printId": 18778,
+      "setCode": "CSV9C",
+      "collectorNumber": "208/208",
+      "text": "只要这张卡牌，被附着于宝可梦身上，就被视作1个【无】能量。 \n\n当将这张卡牌从手牌附着于宝可梦身上时，从自己牌库上方抽取4张卡牌。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001641",
+        "definitionId": "GC-001641.v1",
+        "name": "富裕能量",
+        "category": "energy",
+        "basic": false,
+        "ruleTags": ["ace_spec"],
+        "energyProfile": { "units": [[11]] },
+        "script": "w2.enrich"
+      }
+    }
+  ]
+}

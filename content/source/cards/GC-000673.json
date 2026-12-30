@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000673",
+      "printId": 13263,
+      "setCode": "CSV3C",
+      "collectorNumber": "100/130"
+    },
+    {
+      "gameplayId": "GC-000673",
+      "printId": 13973,
+      "setCode": "CSVL1C",
+      "collectorNumber": "046/049"
+    },
+    {
+      "gameplayId": "GC-000673",
+      "printId": 14010,
+      "setCode": "CSVL1C",
+      "collectorNumber": "083/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000673",
+        "definitionId": "GC-000673.v1",
+        "name": "长翅鸥",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0241", "name": "起风", "cost": [11, 11], "damage": 30 }]
+      }
+    }
+  ]
+}

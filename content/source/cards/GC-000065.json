@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000065",
+      "printId": 21875,
+      "setCode": "PROMOSVEVENT05",
+      "collectorNumber": "386/SV-P",
+      "slotText": { "E2479": "给对手的1只宝可梦，造成10伤害。[备战宝可梦不计算弱点、抗性。]" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000065",
+        "definitionId": "GC-000065.v1",
+        "name": "皮卡丘",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2479",
+            "name": "电磁电光",
+            "cost": [4],
+            "damage": 10,
+            "targets": { "zone": "any_opponent" }
+          }
+        ]
+      }
+    }
+  ]
+}

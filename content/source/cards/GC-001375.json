@@ -1,0 +1,115 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001375",
+      "printId": 11850,
+      "setCode": "CSV1C",
+      "collectorNumber": "023/127",
+      "slotText": {
+        "E1048": "若希望，可将这只宝可梦与备战宝可梦互换。",
+        "E1290": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001375",
+      "printId": 14098,
+      "setCode": "CSVE2pC",
+      "collectorNumber": "001/024",
+      "slotText": {
+        "E1048": "若希望，可将这只宝可梦与备战宝可梦互换。",
+        "E1290": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001375",
+      "printId": 15465,
+      "setCode": "PROMO21",
+      "collectorNumber": "113/SV-P",
+      "slotText": {
+        "E1048": "若希望，可将这只宝可梦与备战宝可梦互换。",
+        "E1290": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001375",
+      "printId": 16133,
+      "setCode": "PROMO21",
+      "collectorNumber": "114/SV-P",
+      "slotText": {
+        "E1048": "若希望，可将这只宝可梦与备战宝可梦互换。",
+        "E1290": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001375",
+        "definitionId": "GC-001375.v1",
+        "name": "比克提尼ex",
+        "category": "pokemon",
+        "hp": 190,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 3,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1048",
+            "name": "折返瞬击",
+            "cost": [2],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "conditional",
+                "condition": "has_bench",
+                "then": [
+                  {
+                    "kind": "optional",
+                    "nodes": [
+                      {
+                        "kind": "switch_active",
+                        "side": "self",
+                        "target": "active"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "E1290",
+            "name": "胜利烈焰",
+            "cost": [2, 2, 11],
+            "damage": 220,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

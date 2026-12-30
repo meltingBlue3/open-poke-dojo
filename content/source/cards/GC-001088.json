@@ -1,0 +1,65 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001088",
+      "printId": 8272,
+      "setCode": "CS4.5C",
+      "collectorNumber": "023/063",
+      "slotText": {
+        "E2109": "己方场上每张附着中的汇流能量提供70点基础伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-001088",
+      "printId": 13093,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "059/177",
+      "slotText": {
+        "E2109": "造成自己场上宝可梦身上附有的「汇流能量」数量×70点伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001088",
+        "definitionId": "GC-001088.v1",
+        "name": "美洛耶塔",
+        "category": "pokemon",
+        "ruleTags": ["fusion_strike"],
+        "prizes": 1,
+        "basic": true,
+        "stage": "basic",
+        "hp": 90,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2109",
+            "name": "旋律回声",
+            "cost": [5, 11],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 70,
+              "expr": {
+                "kind": "attached_energy_cards",
+                "scope": "own_board",
+                "name": "汇流能量"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

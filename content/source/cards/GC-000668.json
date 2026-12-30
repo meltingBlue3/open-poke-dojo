@@ -1,0 +1,52 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000668",
+      "printId": 16176,
+      "setCode": "CSV7C",
+      "collectorNumber": "010/204",
+      "slotText": { "E2532": "在下一个对手的回合，这只宝可梦所受到的招式的伤害「-30」。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000668",
+        "definitionId": "GC-000668.v1",
+        "name": "橡实果",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2532",
+            "name": "硬直",
+            "cost": [1],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "damage_in",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": -30
+                }
+              }
+            ]
+          },
+          { "id": "D0399", "name": "垂吊", "cost": [11, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

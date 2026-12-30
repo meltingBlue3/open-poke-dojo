@@ -12,7 +12,7 @@
     "exceptions": [
       {
         "printId": 2446,
-        "gameplayId": "Y323",
+        "gameplayId": "GC-001747",
         "setCode": "CSM2aC",
         "collectorNumber": "054/150",
         "evidence": {
@@ -22,7 +22,7 @@
       },
       {
         "printId": 3455,
-        "gameplayId": "Y430",
+        "gameplayId": "GC-001782",
         "setCode": "CSM2.5C",
         "collectorNumber": "049/061",
         "evidence": {
@@ -32,7 +32,7 @@
       },
       {
         "printId": 10331,
-        "gameplayId": "Y1088",
+        "gameplayId": "GC-001344",
         "setCode": "CS6bC",
         "collectorNumber": "028/131",
         "evidence": {
@@ -42,7 +42,7 @@
       },
       {
         "printId": 15638,
-        "gameplayId": "Y1366",
+        "gameplayId": "GC-001491",
         "setCode": "CSV6C",
         "collectorNumber": "051/128",
         "evidence": {
@@ -52,7 +52,7 @@
       },
       {
         "printId": 16129,
-        "gameplayId": "Y461",
+        "gameplayId": "GC-001788",
         "setCode": "CSVL2C",
         "collectorNumber": "136/052",
         "evidence": {
@@ -62,7 +62,7 @@
       },
       {
         "printId": 21849,
-        "gameplayId": "Y460",
+        "gameplayId": "GC-001787",
         "setCode": "30thDC",
         "collectorNumber": "LIG",
         "evidence": {

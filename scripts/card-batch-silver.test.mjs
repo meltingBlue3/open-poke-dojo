@@ -86,6 +86,7 @@ test("Silver isolates the requested locale and marks, including lookups via an a
   const index = readSilver({ silver, locale: "en", regs: "F,G" });
   const primary = index.resolve("T1");
   expect(primary).toBe(index.resolve("T1.9"));
+  expect(primary).toBe(index.resolve("GC-000001"));
   expect(primary).toBe(index.identities.get("GC-000001"));
   expect(primary.name).toBe("Researcher");
   expect(primary.prints.map((p) => p.id)).toEqual([4]);
@@ -100,7 +101,7 @@ test("Silver isolates the requested locale and marks, including lookups via an a
 });
 
 test("Silver appends only the selected representative using GC, retaining raw U+200C and revision bytes", async () => {
-  const file = await shard("T1", 1);
+  const file = await shard("GC-000001", 1);
   const before = readFileSync(file, "utf8");
   const hash = () => createHash("sha256").update(readFileSync(silver)).digest("hex");
   const digest = hash();
@@ -110,8 +111,14 @@ test("Silver appends only the selected representative using GC, retaining raw U+
     mode: "dry-run",
     new_prints: 1,
     affected_cards: 1,
+    alias_shards_detected: [],
     items: [
-      { gameplayId: "T1", canonical_id: "GC-000001", printId: 2, source_row_sha256: rowHash },
+      {
+        gameplayId: "GC-000001",
+        canonical_id: "GC-000001",
+        printId: 2,
+        source_row_sha256: rowHash,
+      },
     ],
   });
   expect(readFileSync(file, "utf8")).toBe(before);
@@ -119,7 +126,7 @@ test("Silver appends only the selected representative using GC, retaining raw U+
   expect(applied).toEqual({ ...preview, mode: "apply" });
   expect(read(file).prints).toEqual([
     JSON.parse(before).prints[0],
-    { gameplayId: "T1", printId: 2, setCode: "SET", collectorNumber: "SV-P", text: raw },
+    { gameplayId: "GC-000001", printId: 2, setCode: "SET", collectorNumber: "SV-P", text: raw },
   ]);
   expect(readFileSync(file, "utf8").split('"revisions":')[1]).toBe(before.split('"revisions":')[1]);
   expect((await run("reprints", "--apply")).new_prints).toBe(0);
@@ -393,4 +400,38 @@ test("an explicit Silver hold affects only the requested print IDs, never the wh
     /Invalid --exclude-prints/,
   );
   expect(read(file).prints.map((p) => p.printId)).toEqual([1, 3]);
+});
+
+test("permanent Silver identity, not the printed family code, owns cluster and authored draft", async () => {
+  seedPokemon();
+  await shard("GC-000001", 1);
+  fixture("UPDATE silver_prints SET yoren_code=NULL WHERE canonical_id='GC-000002'");
+  const out = join(root, "canonical-plan.json");
+  await run("cluster", "--regs", "J", "--out", out);
+  const items = Object.values(read(out).groups).flat();
+  expect(items).toEqual([
+    expect.objectContaining({ gameplayId: "GC-000002", gameplayIds: ["GC-000002"] }),
+  ]);
+  const { candidates } = await run("scaffold", "--ids", "8", "--out", join(root, "drafts"));
+  const [entry] = candidates;
+  const draft = entry.data.draft ?? entry.data;
+  expect(entry.path).toMatch(/GC-000002(?:\.manual)?\.json$/u);
+  expect(draft.prints[0].gameplayId).toBe("GC-000002");
+  expect(draft.revisions[0].definition).toMatchObject({
+    gameplayId: "GC-000002",
+    definitionId: "GC-000002.v1",
+  });
+});
+
+test("when both official and legacy owners exist, only the permanent shard receives new prints", async () => {
+  const old = await shard("T1", 1);
+  const canonical = await shard("GC-000001", 3);
+  const before = readFileSync(old);
+  const result = await run("reprints", "--apply");
+  expect(result.alias_shards_detected).toEqual([
+    { gameplayId: "T1", primary: "GC-000001", canonical_id: "GC-000001" },
+  ]);
+  expect(result.items.map((item) => item.gameplayId)).toEqual(["GC-000001"]);
+  expect(read(canonical).prints.map((p) => p.printId)).toContain(2);
+  expect(readFileSync(old)).toEqual(before);
 });

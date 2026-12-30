@@ -41,8 +41,8 @@ export function temporaryDamageFilterProbe(
 }
 
 export function immunityReactivationProbe() {
-  const tower = source("Y1491"),
-    other = source("Y1265");
+  const tower = source("GC-001592"),
+    other = source("GC-001424");
   const candidate: CardDefinition = {
     ...identity("ancient immunities"),
     category: "trainer",

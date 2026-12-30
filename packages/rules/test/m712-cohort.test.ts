@@ -24,10 +24,9 @@ const index = new Map(coverage.printIndex.map((p) => [p[0], p]));
 const slots = new Map(
   [...coverage.rows, ...coverage.noText, ...coverage.variants].map((s) => [s.id, s]),
 );
-const cohort = cohortEvidence.map(({ gid: legacy, id: oldId, prints, parent, base }) => {
-  const file = cohortShard(legacy);
+const cohort = cohortEvidence.map(({ gid: cohortKey, id, prints, parent, base }) => {
+  const file = cohortShard(cohortKey);
   const gid = file.gid;
-  const id = gid === legacy ? oldId : gid + ".v1";
   const def = file.revisions.find((r) => r.definition.definitionId === id)?.definition;
   if (!def || (def.category !== "pokemon" && !def.asPokemon))
     throw Error("not a Pokémon or a fossil: " + gid);
@@ -134,7 +133,7 @@ test.each(pokemonCohort)(
 );
 
 test("the reviewed fossil predecessor keeps its separate trainer printing and playable Pokémon form", () => {
-  const fossil = cohort.find(({ gid }) => gid === "Y1686")!;
+  const fossil = cohort.find(({ gid }) => gid === "GC-001720")!;
   const d = fossil.def;
   expect(d.category).toBe("trainer");
   if (d.category !== "trainer") throw Error("wrong fossil category");
@@ -194,7 +193,7 @@ test("all M7.12 independent projected print faces, numeric facts, texts and iden
     .sort((a, b) => a.p.printId - b.p.printId);
   expect(cohort.length).toBeGreaterThan(0);
   expect(selected).toHaveLength(printCount);
-  expect(new Set(cohortEvidence.map(({ id }) => id)).size).toBe(cohort.length);
+  expect(new Set(cohortEvidence.map(({ gid }) => gid)).size).toBe(cohort.length);
   expect(new Set(cohort.map(({ id }) => id)).size).toBe(cohort.length - 1);
   expect(new Set(selected.map(({ p }) => p.printId)).size).toBe(printCount);
   expect(new Set(selected.map(({ p }) => p.setCode + "/" + p.collectorNumber)).size).toBe(

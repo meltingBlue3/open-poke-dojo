@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001169",
+      "printId": 16212,
+      "setCode": "CSV7C",
+      "collectorNumber": "046/204",
+      "slotText": { "E0550": "在下一个自己的回合，这只宝可梦无法使用「闪焰强袭」。" }
+    },
+    {
+      "gameplayId": "GC-001169",
+      "printId": 17282,
+      "setCode": "PROMOSVEVENT02",
+      "collectorNumber": "176/SV-P",
+      "slotText": {
+        "E0550": "在下一个自己的回合，这只宝可梦无法使用「闪焰强袭」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001169",
+        "definitionId": "GC-001169.v1",
+        "name": "炎热喵",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1643", "name": "咬住", "cost": [2], "damage": 30 },
+          {
+            "id": "E0550",
+            "name": "闪焰强袭",
+            "cost": [2, 11, 11],
+            "damage": 80,
+            "a5Effect": [{ "kind": "behavior", "id": "std.lock-executed-slot-next-turn" }]
+          }
+        ],
+        "evolvesFrom": "火斑喵"
+      }
+    }
+  ]
+}

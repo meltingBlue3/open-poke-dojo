@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001515",
+      "printId": 16340,
+      "setCode": "CSV7C",
+      "collectorNumber": "174/204",
+      "text": "如果使用了这张卡牌的话，则自己的回合结束。\n\n选择自己牌库中最多2张物品，在给对手看过之后，加入手牌。并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "GC-001515",
+      "printId": 22155,
+      "setCode": "CSVH6aC",
+      "collectorNumber": "008/023",
+      "text": "如果使用了这张卡牌的话，则自己的回合结束。\n\n选择自己牌库中最多2张物品，在给对手看过之后，加入手牌。并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001515",
+        "definitionId": "GC-001515.v1",
+        "name": "订购箱",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "search_deck",
+            "predicate": {
+              "kind": "subtype",
+              "value": "item"
+            },
+            "max": 2,
+            "reveal": true,
+            "allowZero": true
+          },
+          {
+            "kind": "shuffle_deck"
+          },
+          {
+            "kind": "behavior",
+            "id": "std.end-turn-after-supporter"
+          }
+        ]
+      }
+    }
+  ]
+}

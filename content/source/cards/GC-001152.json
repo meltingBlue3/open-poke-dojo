@@ -1,0 +1,80 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001152",
+      "printId": 11887,
+      "setCode": "CSV1C",
+      "collectorNumber": "060/127",
+      "slotText": {
+        "E0724": "在造成伤害前，将放于对手战斗宝可梦身上的「宝可梦道具」放于弃牌区。",
+        "F0182": "只要这只宝可梦在战斗场上，双方场上【基础】宝可梦的特性（除「恶作剧之锁」外），全部消除。"
+      }
+    },
+    {
+      "gameplayId": "GC-001152",
+      "printId": 13955,
+      "setCode": "CSVL1C",
+      "collectorNumber": "028/049",
+      "slotText": {
+        "E0724": "在造成伤害前，将放于对手战斗宝可梦身上的「宝可梦道具」放于弃牌区。",
+        "F0182": "只要这只宝可梦在战斗场上，双方场上【基础】宝可梦的特性（除「恶作剧之锁」外），全部消除。"
+      }
+    },
+    {
+      "gameplayId": "GC-001152",
+      "printId": 13996,
+      "setCode": "CSVL1C",
+      "collectorNumber": "069/049",
+      "slotText": {
+        "E0724": "在造成伤害前，将放于对手战斗宝可梦身上的「宝可梦道具」放于弃牌区。",
+        "F0182": "只要这只宝可梦在战斗场上，双方场上【基础】宝可梦的特性（除「恶作剧之锁」外），全部消除。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001152",
+        "definitionId": "GC-001152.v1",
+        "name": "钥圈儿",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 8,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0182",
+            "name": "恶作剧之锁",
+            "script": "basic_lock"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0724",
+            "name": "狙落",
+            "cost": [11],
+            "damage": 10,
+            "preDamageEffect": [
+              {
+                "kind": "remove_field_card",
+                "scope": "opponent_active",
+                "all": true,
+                "targets": ["pokemon_tool"],
+                "destination": "discard"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000144",
+      "printId": 11424,
+      "setCode": "151C",
+      "collectorNumber": "061/151",
+      "slotText": { "E1322": "抛掷1次硬币如果为正面，则追加造成60伤害。" }
+    },
+    {
+      "gameplayId": "GC-000144",
+      "printId": 14021,
+      "setCode": "CSVL1C",
+      "collectorNumber": "094/049",
+      "slotText": {
+        "E1322": "抛掷1次硬币如果为正面，则追加造成60伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000144",
+        "definitionId": "GC-000144.v1",
+        "name": "蚊香君",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0461", "name": "飞溅", "cost": [3], "damage": 20 },
+          {
+            "id": "E1322",
+            "name": "蛙跳",
+            "cost": [3, 11],
+            "damage": 30,
+            "coin": { "count": 1, "per": 60 }
+          }
+        ],
+        "evolvesFrom": "蚊香蝌蚪"
+      }
+    }
+  ]
+}

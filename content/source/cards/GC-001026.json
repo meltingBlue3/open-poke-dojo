@@ -1,0 +1,62 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001026",
+      "printId": 22526,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "071/086",
+      "slotText": { "E1162": "在下一个自己的回合，这只宝可梦无法使用招式。" }
+    },
+    {
+      "gameplayId": "GC-001026",
+      "printId": 22606,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "151/086",
+      "slotText": {
+        "E1162": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001026",
+        "definitionId": "GC-001026.v1",
+        "name": "斧牙龙",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 10,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": null,
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0493", "name": "咬住", "cost": [11], "damage": 30 },
+          {
+            "id": "E1162",
+            "name": "潜力",
+            "cost": [6, 8],
+            "damage": 90,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "牙牙"
+      }
+    }
+  ]
+}

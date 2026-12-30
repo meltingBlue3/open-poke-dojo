@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000012",
+      "printId": 14646,
+      "setCode": "PROMOSV05",
+      "collectorNumber": "067/SV-P",
+      "slotText": { "E2353": "选择这只宝可梦身上附着的1个能量，放于弃牌区。" }
+    },
+    {
+      "gameplayId": "GC-000012",
+      "printId": 14649,
+      "setCode": "PROMOSV05",
+      "collectorNumber": "070/SV-P",
+      "slotText": {
+        "E2353": "选择这只宝可梦身上附着的1个能量，放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000012",
+        "definitionId": "GC-000012.v1",
+        "name": "小火龙",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2353",
+            "name": "火花",
+            "cost": [2, 2],
+            "damage": 40,
+            "a5Effect": [{ "kind": "discard_attached_energy", "target": "active", "count": 1 }]
+          }
+        ]
+      }
+    }
+  ]
+}

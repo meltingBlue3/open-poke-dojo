@@ -24,12 +24,12 @@ import {
 import { opening, pad, paired, secret } from "./m710-fixture.js";
 import type { ScenarioStep } from "./table-scenarios.js";
 
-const miraidon = source("Y1196"),
-  chien = source("Y1277"),
-  squawk = source("Y1253"),
-  koraidon = source("Y1201"),
-  leaves = source("Y1383"),
-  W = source("Y459");
+const miraidon = source("GC-001376"),
+  chien = source("GC-001432"),
+  squawk = source("GC-001413"),
+  koraidon = source("GC-001381"),
+  leaves = source("GC-001506"),
+  W = source("GC-001786");
 const ability = (slot: string, target = 0): ScenarioStep => ({
   act: { kind: "ability", target, slot },
 });

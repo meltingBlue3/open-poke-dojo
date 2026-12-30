@@ -1,0 +1,62 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000186",
+      "printId": 20068,
+      "setCode": "CSV10C",
+      "collectorNumber": "117/222",
+      "slotText": {
+        "E1807": "在下一个对手的回合，受到这个招式影响的宝可梦无法撤退。",
+        "E1806": "给自己所有备战宝可梦也各造成20伤害。[备战宝可梦不计算弱点、抗性。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000186",
+        "definitionId": "GC-000186.v1",
+        "name": "赫普的沙螺蟒",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 6,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1807",
+            "name": "大地轰鸣",
+            "cost": [6, 11],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_retreat",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "E1806",
+            "name": "大地破坏",
+            "cost": [6, 11, 11],
+            "damage": 140,
+            "recoil": { "bench": 20 }
+          }
+        ],
+        "evolvesFrom": "赫普的沙包蛇"
+      }
+    }
+  ]
+}

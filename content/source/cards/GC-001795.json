@@ -1,0 +1,45 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001795",
+      "printId": 4159,
+      "setCode": "CSAC",
+      "collectorNumber": "017/024",
+      "text": "身上放有这张卡牌的宝可梦，【撤退】所需能量减少2个。"
+    },
+    {
+      "gameplayId": "GC-001795",
+      "printId": 22537,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "082/086",
+      "text": "身上放有这张卡牌的宝可梦【撤退】所需能量减少2个。"
+    },
+    {
+      "gameplayId": "GC-001795",
+      "printId": 22453,
+      "setCode": "PROMOGIFT06",
+      "collectorNumber": "485/SV-P",
+      "text": "身上放有这张卡牌的宝可梦【撤退】所需能量减少2个。|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001795",
+        "definitionId": "GC-001795.v1",
+        "name": "气球",
+        "category": "trainer",
+        "subtype": "pokemon_tool",
+        "requires": "none",
+        "effect": [],
+        "staticModifiers": [
+          {
+            "kind": "retreat_delta",
+            "scope": "self",
+            "delta": -2
+          }
+        ]
+      }
+    }
+  ]
+}

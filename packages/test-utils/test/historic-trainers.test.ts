@@ -12,7 +12,15 @@ import {
 import { command, currentPrompt, opening, permutation } from "../src/index.js";
 import { act, actions, answer, cold, config, cycle, pass, ref, stadium, use } from "./scenarios.js";
 
-const trainers = ["Y288", "Y302", "Y306", "Y310", "Y316", "Y376", "Y403"];
+const trainers = [
+  "GC-001737",
+  "GC-001740",
+  "GC-001742",
+  "GC-001745",
+  "GC-001746",
+  "GC-001756",
+  "GC-001774",
+];
 function setup(a: number[], tail: number[] = [], tape: number[] = [], b = [209]) {
   const c = config(
     a,

@@ -1,0 +1,38 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001318",
+      "printId": 11909,
+      "setCode": "CSV1C",
+      "collectorNumber": "082/127",
+      "slotText": { "F0094": "这只宝可梦所受到的招式的伤害「-20」。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001318",
+        "definitionId": "GC-001318.v1",
+        "name": "巨石丁",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0094",
+            "name": "坚硬身躯",
+            "staticModifiers": [{ "kind": "damage_in", "scope": "self", "delta": -20 }]
+          }
+        ],
+        "attacks": [{ "id": "D1398", "name": "百万吨重踢", "cost": [6, 11, 11], "damage": 100 }]
+      }
+    }
+  ]
+}

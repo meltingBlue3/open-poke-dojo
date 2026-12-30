@@ -17,10 +17,10 @@ import {
 } from "./m71-fixture.js";
 import { equip, evolve, opening, paired, promote, secret } from "./m710-fixture.js";
 
-const scenario = source("Y1378"),
-  giovanni = source("Y1624"),
-  shauntal = source("Y1350"),
-  ryme = source("Y1298");
+const scenario = source("GC-001502"),
+  giovanni = source("GC-001696"),
+  shauntal = source("GC-001480"),
+  ryme = source("GC-001446");
 const active = basic("火箭队的先锋"),
   backup = basic("火箭队的队友");
 test("Turo returns every evolution layer but discards Tools and even Pokémon serving as Energy", () => {
@@ -32,7 +32,7 @@ test("Turo returns every evolution layer but discards Tools and even Pokémon se
     asAttachment: "special_energy",
     energyProfile: { units: [[4], [4]] },
   });
-  const band = source("Y521");
+  const band = source("GC-001805");
   const g = testGame(
     [dummy, active, evo, scenario, G, band, battery],
     [

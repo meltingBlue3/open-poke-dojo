@@ -1,0 +1,56 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000735",
+      "printId": 14764,
+      "setCode": "CSV5C",
+      "collectorNumber": "107/129",
+      "slotText": { "E1209": "回复自己1只宝可梦「30」HP。" }
+    },
+    {
+      "gameplayId": "GC-000735",
+      "printId": 14793,
+      "setCode": "CSV5C",
+      "collectorNumber": "136/129",
+      "slotText": {
+        "E1209": "回复自己1只宝可梦「30」HP。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000735",
+        "definitionId": "GC-000735.v1",
+        "name": "青绵鸟",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0153", "name": "啄", "cost": [11], "damage": 10 },
+          {
+            "id": "E1209",
+            "name": "疗伤",
+            "cost": [11, 11],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "std.heal-selected-pokemon",
+                "params": { "amount": 30, "benchOnly": false }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

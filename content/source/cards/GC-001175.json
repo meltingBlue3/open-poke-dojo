@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001175",
+      "printId": 13237,
+      "setCode": "CSV3C",
+      "collectorNumber": "074/130"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001175",
+        "definitionId": "GC-001175.v1",
+        "name": "好胜蟹",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 6,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1475", "name": "握紧拳头", "cost": [6, 11], "damage": 30 },
+          { "id": "D1476", "name": "增量拳", "cost": [6, 6, 11], "damage": 60 }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001072",
+      "printId": 22473,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "018/086",
+      "slotText": { "E0412": "在造成伤害前，将放于对手战斗宝可梦身上的「宝可梦道具」放于弃牌区。" }
+    },
+    {
+      "gameplayId": "GC-001072",
+      "printId": 22558,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "103/086",
+      "slotText": {
+        "E0412": "在造成伤害前，将放于对手战斗宝可梦身上的「宝可梦道具」放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001072",
+        "definitionId": "GC-001072.v1",
+        "name": "燃烧虫",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0412",
+            "name": "啄落",
+            "cost": [11],
+            "damage": 10,
+            "preDamageEffect": [
+              {
+                "kind": "remove_field_card",
+                "scope": "opponent_active",
+                "all": true,
+                "targets": ["pokemon_tool"],
+                "destination": "discard"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

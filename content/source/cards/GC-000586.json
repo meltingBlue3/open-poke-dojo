@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000586",
+      "printId": 21139,
+      "setCode": "CSVH5eC",
+      "collectorNumber": "042/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000586",
+        "definitionId": "GC-000586.v1",
+        "name": "长尾怪手",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1978", "name": "垂吊", "cost": [11], "damage": 10 },
+          { "id": "D1979", "name": "顽皮踢", "cost": [11, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

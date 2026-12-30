@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000391",
+      "printId": 17494,
+      "setCode": "CSV8C",
+      "collectorNumber": "117/207",
+      "slotText": { "E1879": "选择这只宝可梦身上附着的1个能量，放于弃牌区。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000391",
+        "definitionId": "GC-000391.v1",
+        "name": "晶光芽",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1879",
+            "name": "岩石射击",
+            "cost": [6],
+            "damage": 30,
+            "a5Effect": [{ "kind": "discard_attached_energy", "target": "active", "count": 1 }]
+          }
+        ]
+      }
+    }
+  ]
+}

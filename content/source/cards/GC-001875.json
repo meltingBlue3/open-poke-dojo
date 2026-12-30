@@ -1,0 +1,74 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001875",
+      "printId": 11943,
+      "setCode": "CSV1C",
+      "collectorNumber": "116/127",
+      "text": "附有此道具的宝可梦使用招式攻击对方战斗场的宝可梦V时，伤害增加30。"
+    },
+    {
+      "gameplayId": "GC-001875",
+      "printId": 12598,
+      "setCode": "CSVE1C1",
+      "collectorNumber": "131/177",
+      "text": "身上放有这张卡牌的宝可梦所使用的招式，给对手战斗场上的「宝可梦V」造成的伤害「+30」。|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。"
+    },
+    {
+      "gameplayId": "GC-001875",
+      "printId": 16950,
+      "setCode": "CSVM1aC",
+      "collectorNumber": "020/033",
+      "text": "身上放有这张卡牌的宝可梦所使用的招式，给对手战斗场上的「宝可梦V」造成的伤害「+30」。|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。"
+    },
+    {
+      "gameplayId": "GC-001875",
+      "printId": 9410,
+      "setCode": "CS5DC",
+      "collectorNumber": "135/153",
+      "text": "宝可梦道具可以附着在自己的宝可梦身上。每只宝可梦身上只可以附着1张宝可梦道具，并保持附加状态。|身上放有这张卡牌的宝可梦所使用的招式，给对手战斗场上的「宝可梦V」造成的伤害「+30」。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001875",
+        "definitionId": "GC-001875.v1",
+        "name": "讲究腰带",
+        "category": "trainer",
+        "subtype": "pokemon_tool",
+        "requires": "none",
+        "effect": [],
+        "staticModifiers": [
+          {
+            "kind": "damage_out",
+            "scope": "self",
+            "amount": 30,
+            "defender": {
+              "kind": "any",
+              "predicates": [
+                {
+                  "kind": "hasTrait",
+                  "value": "V"
+                },
+                {
+                  "kind": "hasTrait",
+                  "value": "VSTAR"
+                },
+                {
+                  "kind": "hasTrait",
+                  "value": "VMAX"
+                },
+                {
+                  "kind": "hasTrait",
+                  "value": "V-UNION"
+                }
+              ]
+            },
+            "opponentActiveOnly": true
+          }
+        ]
+      }
+    }
+  ]
+}

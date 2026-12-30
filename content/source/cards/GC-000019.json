@@ -1,0 +1,104 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000019",
+      "printId": 23138,
+      "setCode": "CBB7C",
+      "collectorNumber": "03 01/07",
+      "slotText": {
+        "F0005": "只要这只宝可梦在场上，就将双方所有宝可梦的令自身【昏厥】的效果的特性全部消除。"
+      }
+    },
+    {
+      "gameplayId": "GC-000019",
+      "printId": 23139,
+      "setCode": "CBB7C",
+      "collectorNumber": "03 02/07",
+      "slotText": {
+        "F0005": "只要这只宝可梦在场上，就将双方所有宝可梦的令自身【昏厥】的效果的特性全部消除。"
+      }
+    },
+    {
+      "gameplayId": "GC-000019",
+      "printId": 23140,
+      "setCode": "CBB7C",
+      "collectorNumber": "03 03/07",
+      "slotText": {
+        "F0005": "只要这只宝可梦在场上，就将双方所有宝可梦的令自身【昏厥】的效果的特性全部消除。"
+      }
+    },
+    {
+      "gameplayId": "GC-000019",
+      "printId": 23141,
+      "setCode": "CBB7C",
+      "collectorNumber": "03 04/07",
+      "slotText": {
+        "F0005": "只要这只宝可梦在场上，就将双方所有宝可梦的令自身【昏厥】的效果的特性全部消除。"
+      }
+    },
+    {
+      "gameplayId": "GC-000019",
+      "printId": 23142,
+      "setCode": "CBB7C",
+      "collectorNumber": "03 05/07",
+      "slotText": {
+        "F0005": "只要这只宝可梦在场上，就将双方所有宝可梦的令自身【昏厥】的效果的特性全部消除。"
+      }
+    },
+    {
+      "gameplayId": "GC-000019",
+      "printId": 23143,
+      "setCode": "CBB7C",
+      "collectorNumber": "03 06/07",
+      "slotText": {
+        "F0005": "只要这只宝可梦在场上，就将双方所有宝可梦的令自身【昏厥】的效果的特性全部消除。"
+      }
+    },
+    {
+      "gameplayId": "GC-000019",
+      "printId": 23144,
+      "setCode": "CBB7C",
+      "collectorNumber": "03 07/07",
+      "slotText": {
+        "F0005": "只要这只宝可梦在场上，就将双方所有宝可梦的令自身【昏厥】的效果的特性全部消除。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000019",
+        "definitionId": "GC-000019.v1",
+        "name": "小霞的可达鸭",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0005",
+            "name": "湿气",
+            "script": "std.suppress-self-knockout"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D0073",
+            "name": "冲撞",
+            "cost": [11, 11],
+            "damage": 20
+          }
+        ]
+      }
+    }
+  ]
+}

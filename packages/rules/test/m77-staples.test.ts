@@ -33,20 +33,20 @@ import {
 } from "./m71-fixture.js";
 import type { ScenarioStep } from "./table-scenarios.js";
 
-const snow = source("Y1300"),
-  training = source("Y1496"),
-  kieran = source("Y1487"),
-  rika = source("Y1323"),
-  academy = source("Y1435"),
-  tower = source("Y1632");
+const snow = source("GC-001448"),
+  training = source("GC-001596"),
+  kieran = source("GC-001587"),
+  rika = source("GC-001465"),
+  academy = source("GC-001546"),
+  tower = source("GC-001704");
 const field = (c: CardDefinition): ScenarioStep => ({
   handAct: (hand, g) => ({ kind: "stadium", card: hand(cardIndex(g, c)) }),
 });
 const use = { act: { kind: "use_stadium" } } as const;
 
 it("Snowy Mountain sees both players' basic and special energy on the correct host, never tools", () => {
-  const energy = source("Y1430"),
-    tool = source("Y1242");
+  const energy = source("GC-001542"),
+    tool = source("GC-001399");
   const g = testGame(
     [dummy, snow, G, tool],
     [
@@ -277,7 +277,7 @@ it("Watchtower suppresses both boards including granted slots, and only while it
 
 it("the 14 resolved definitions and 56 unique prints match the independent SQLite projection", () => {
   const gids =
-    "Y1300 Y1496 Y1487 Y1373 Y1323 Y1435 Y1430 Y1494 Y1635 Y1291 Y1305 Y1242 Y1477 Y1632".split(
+    "GC-001448 GC-001596 GC-001587 GC-001497 GC-001465 GC-001546 GC-001542 GC-001595 GC-001707 GC-001439 GC-001455 GC-001399 GC-001579 GC-001704".split(
       " ",
     );
   const schema = packageBodySchema.pick({ prints: true, revisions: true });
@@ -289,7 +289,7 @@ it("the 14 resolved definitions and 56 unique prints match the independent SQLit
     );
     const def = sh.revisions[0]!.definition;
     expect(def.definitionId).toBe(gid + ".v1");
-    expect(def.ruleTags?.includes("ace_spec") ?? false).toBe(gid === "Y1494");
+    expect(def.ruleTags?.includes("ace_spec") ?? false).toBe(gid === "GC-001595");
     return sh.prints.map((print) => {
       expect(print.gameplayId).toBe(gid);
       return { def, print };
@@ -306,7 +306,7 @@ it("the 14 resolved definitions and 56 unique prints match the independent SQLit
   // M7.22b adds one Vengeful Punch. Keep all prints in the script audit and the original 56 in the digest.
   const silver = members.filter(({ print }) => print.printId === 18178);
   expect(silver).toMatchObject([
-    { print: { gameplayId: "Y1291", setCode: "CSVH4aC", collectorNumber: "015/023" } },
+    { print: { gameplayId: "GC-001439", setCode: "CSVH4aC", collectorNumber: "015/023" } },
   ]);
   const proj = members
     .filter(({ print }) => print.printId !== 18178)
@@ -321,6 +321,6 @@ it("the 14 resolved definitions and 56 unique prints match the independent SQLit
     ]);
   expect(proj).toHaveLength(56);
   expect(createHash("sha256").update(JSON.stringify(proj)).digest("hex")).toBe(
-    "6cfac749a9899844ee36ef499660689264608d375a7d03bb4a6c7aa756345ecc",
+    "9fdc948a94f5d4e8c9bb147c315bda5b710e16c5e7d0875b4b11e293af06c401",
   );
 });

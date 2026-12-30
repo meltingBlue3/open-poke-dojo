@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001157",
+      "printId": 15645,
+      "setCode": "CSV6C",
+      "collectorNumber": "058/128",
+      "slotText": { "E2565": "给这只宝可梦也造成20伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001157",
+        "definitionId": "GC-001157.v1",
+        "name": "南瓜精",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1608", "name": "种子炸弹", "cost": [5], "damage": 10 },
+          {
+            "id": "E2565",
+            "name": "突击",
+            "cost": [11, 11],
+            "damage": 40,
+            "recoil": { "user": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

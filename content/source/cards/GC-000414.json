@@ -1,0 +1,65 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000414",
+      "printId": 15676,
+      "setCode": "CSV6C",
+      "collectorNumber": "089/128",
+      "slotText": {
+        "E2219": "令对手的战斗宝可梦陷入【中毒】状态。在下一个对手的回合，受到这个招式影响的宝可梦，无法撤退。",
+        "E2314": "将对手牌库上方1张卡牌放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000414",
+        "definitionId": "GC-000414.v1",
+        "name": "帕底亚 土王",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 7,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2219",
+            "name": "毒液圆阵",
+            "cost": [7],
+            "damage": 20,
+            "a5Effect": [
+              { "kind": "condition", "side": "opponent", "spec": { "kind": "poison" } },
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_retreat",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "E2314",
+            "name": "满泥重锤",
+            "cost": [7, 11, 11],
+            "damage": 100,
+            "a5Effect": [
+              { "kind": "behavior", "id": "rules.discard-opponent-top", "params": { "count": 1 } }
+            ]
+          }
+        ],
+        "evolvesFrom": "帕底亚 乌波"
+      }
+    }
+  ]
+}

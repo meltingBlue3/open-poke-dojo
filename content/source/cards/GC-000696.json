@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000696",
+      "printId": 12732,
+      "setCode": "CSV2C",
+      "collectorNumber": "074/128"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000696",
+        "definitionId": "GC-000696.v1",
+        "name": "幕下力士",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 6,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1425", "name": "掌掴", "cost": [11, 11], "damage": 40 }]
+      }
+    }
+  ]
+}

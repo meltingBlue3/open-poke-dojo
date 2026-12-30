@@ -23,13 +23,13 @@ import {
 } from "./m71-fixture.js";
 import { equip, evolve, field, item, opening, prize, promote } from "./m710-fixture.js";
 
-const light = source("Y1218"),
-  therapy = source("Y1301");
-const beach = source("Y1327"),
-  mountain = source("Y1427"),
-  rock = source("Y1532");
-const tower = source("Y1491"),
-  watch = source("Y1632");
+const light = source("GC-001397"),
+  therapy = source("GC-001449");
+const beach = source("GC-001469"),
+  mountain = source("GC-001539"),
+  rock = source("GC-001624");
+const tower = source("GC-001592"),
+  watch = source("GC-001704");
 const mute: CardDefinition = {
   ...identity("mute energy"),
   category: "trainer",
@@ -50,7 +50,7 @@ const units = (...expected: number[][]) =>
 test.each([light, therapy])(
   "Luminous counts a second %s on this host only and revives after Hammer",
   (second) => {
-    const hammer = source("Y29");
+    const hammer = source("GC-001738");
     testGame(
       [dummy, light, second],
       [
@@ -281,7 +281,7 @@ test("Watchtower can suppress the wielder's Ability without suppressing Cynthia'
     attribute: Energy.Colorless,
     abilities: [slot("std.cover-protection")],
   });
-  const weight = source("Y1614");
+  const weight = source("GC-001686");
   const abilities = (n: number) =>
     check((s, g) => {
       expect(
@@ -309,7 +309,7 @@ test("Watchtower can suppress the wielder's Ability without suppressing Cynthia'
   testGame([basic("伙伴竹兰的"), weight], [equip(weight), hp(100)]);
 });
 test("suppressing the HP Tool causes a checkpoint knockout on the opponent's turn", () => {
-  const weight = source("Y1614"),
+  const weight = source("GC-001686"),
     hitter = basic("hitter", { attacks: [{ id: "slam", name: "slam", cost: [], damage: 100 }] });
   const g = testGame(
     [basic("竹兰的甲"), weight, dummy],

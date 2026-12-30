@@ -1,0 +1,44 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000064",
+      "printId": 13927,
+      "setCode": "PROMO21",
+      "collectorNumber": "004/SV-P",
+      "slotText": { "E4515": "追加造成自己备战宝可梦数量×10伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000064",
+        "definitionId": "GC-000064.v1",
+        "name": "皮卡丘",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E4515",
+            "name": "一同冒险",
+            "cost": [4, 4, 4],
+            "damage": 30,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 10,
+              "expr": { "kind": "bench_count", "scope": "own" }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

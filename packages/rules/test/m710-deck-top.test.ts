@@ -18,8 +18,8 @@ import {
 } from "./m71-fixture.js";
 import { draw, opening, pad, paired, prize, promote, secret } from "./m710-fixture.js";
 
-const kit = source("Y1520"),
-  hassel = source("Y1422");
+const kit = source("GC-001613"),
+  hassel = source("GC-001534");
 const inspect = (n: number) =>
   prompt((p, g) => {
     expect(p).toMatchObject({ zone: "deck", min: 0, max: 0 });

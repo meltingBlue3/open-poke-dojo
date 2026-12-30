@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001421",
+      "printId": 12782,
+      "setCode": "CSV2C",
+      "collectorNumber": "124/128",
+      "text": "这张卡牌，只有在对手的战斗宝可梦处于【中毒】状态时才可使用。\n\n将自己的手牌全部放回牌库并重洗牌库。然后，从牌库上方抽取7张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001421",
+      "printId": 19549,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "212/208",
+      "text": "这张卡牌，只有在对手的战斗宝可梦处于【中毒】状态时才可使用。\n\n将自己的手牌全部放回牌库并重洗牌库。然后，从牌库上方抽取7张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001421",
+      "printId": 19550,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "213/208",
+      "text": "这张卡牌，只有在对手的战斗宝可梦处于【中毒】状态时才可使用。\n\n将自己的手牌全部放回牌库并重洗牌库。然后，从牌库上方抽取7张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001421",
+        "definitionId": "GC-001421.v1",
+        "name": "秋明",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "hand_or_deck",
+        "effect": [
+          { "kind": "behavior", "id": "std.require-poisoned-opponent" },
+          { "kind": "move_hand", "count": "all", "destination": "deck" },
+          { "kind": "draw_cards", "count": 7 }
+        ]
+      }
+    }
+  ]
+}

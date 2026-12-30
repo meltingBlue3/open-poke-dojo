@@ -1,0 +1,50 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000898",
+      "printId": 22528,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "073/086",
+      "slotText": { "E0064": "查看对手的手牌。" }
+    },
+    {
+      "gameplayId": "GC-000898",
+      "printId": 22608,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "153/086",
+      "slotText": {
+        "E0064": "查看对手的手牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000898",
+        "definitionId": "GC-000898.v1",
+        "name": "豆豆鸽",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0064",
+            "name": "侦察",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "behavior", "id": "std.inspect-opposing-hand" }]
+          },
+          { "id": "D0235", "name": "踩", "cost": [11], "damage": 10 }
+        ]
+      }
+    }
+  ]
+}

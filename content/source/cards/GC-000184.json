@@ -1,0 +1,52 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000184",
+      "printId": 11447,
+      "setCode": "151C",
+      "collectorNumber": "084/151",
+      "slotText": { "E0509": "给这只宝可梦也造成10伤害。" }
+    },
+    {
+      "gameplayId": "GC-000184",
+      "printId": 11525,
+      "setCode": "151C",
+      "collectorNumber": "162/151",
+      "slotText": {
+        "E0509": "给这只宝可梦也造成10伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000184",
+      "printId": 13593,
+      "setCode": "CSVH2C",
+      "collectorNumber": "033/058",
+      "slotText": {
+        "E0509": "给这只宝可梦也造成10伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000184",
+        "definitionId": "GC-000184.v1",
+        "name": "嘟嘟",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E0509", "name": "突击", "cost": [11], "damage": 30, "recoil": { "user": 10 } }
+        ]
+      }
+    }
+  ]
+}

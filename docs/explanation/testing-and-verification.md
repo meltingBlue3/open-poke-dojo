@@ -381,3 +381,7 @@ flowchart TB
 ## M7.22b
 
 [Silver 合成测试](../../scripts/card-batch-silver.test.mjs)在临时目录自建 v2 SQLite，覆盖版本与核心表、语言和标记、主身份与别名、临时身份隔离、镜面排除、结构不符、印刷原文和修订字节守恒。[内容回归](../../packages/rules/test/m722b-evidence.test.ts)分别固定旧标准印刷集合、新增卡面、暂缓编号和迁移后的规则绑定。冻结库可用时另核对三组原始七列摘要。[历史锁回归](../../packages/rules/test/m722a-evidence.test.ts)沿用原摘要，检查其余赛制与预组。双尺寸卡图核验和历史资格冲突的复现范围见[验收账本](../archive/milestones/std-silver-m722b.md)。
+
+## M3a 玩法身份回归
+
+[迁移账本](../archive/milestones/canonical-gc-ids-m3a.md)区分 Silver 永久玩法 ID、Bronze 原始家族编号及印刷事实。正式分片名、定义、嵌套化石形态及现行资格事实必须一致；历史冻结包、原始卡文槽位和 Bronze 七列摘要不随 ID 改名。资格验证分三阶段重建收据，另以赛制可玩印刷集合和 33 套预组逐项对照。

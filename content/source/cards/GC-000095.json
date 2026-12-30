@@ -1,0 +1,37 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000095",
+      "printId": 11406,
+      "setCode": "151C",
+      "collectorNumber": "043/151"
+    },
+    {
+      "gameplayId": "GC-000095",
+      "printId": 11520,
+      "setCode": "151C",
+      "collectorNumber": "157/151"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000095",
+        "definitionId": "GC-000095.v1",
+        "name": "走路草",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1322", "name": "飞叶快刀", "cost": [11, 11], "damage": 20 }]
+      }
+    }
+  ]
+}

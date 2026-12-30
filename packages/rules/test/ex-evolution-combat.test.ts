@@ -27,17 +27,17 @@ import {
 import { opening, pad, paired } from "./m710-fixture.js";
 import type { ScenarioStep } from "./table-scenarios.js";
 
-const fire = source("Y458");
-const candy = source("Y89");
-const charmander = source("P004.14646");
-const charmeleon = source("P005.11368");
-const tera = source("Y1181.14732");
-const flame = source("Y1181");
-const sprigatito = source("P0906.12668");
-const meow = source("Y1244");
-const fuecoco = source("P0909.11851");
-const crocalor = source("P0910");
-const skeledirge = source("Y1246");
+const fire = source("GC-001785");
+const candy = source("GC-001865");
+const charmander = source("GC-000012");
+const charmeleon = source("GC-000016");
+const tera = source("GC-001366");
+const flame = source("GC-001365");
+const sprigatito = source("GC-000196");
+const meow = source("GC-001401");
+const fuecoco = source("GC-000205");
+const crocalor = source("GC-000210");
+const skeledirge = source("GC-001406");
 const evolve = (d: CardDefinition, rare = false): ScenarioStep => ({
   handAct: (h, g) => ({
     kind: "evolve",
@@ -230,7 +230,7 @@ test("Screw Shoot RFC: discard then recover still schedules a false reattachment
       ops.flow.complete(result(n));
     },
   };
-  const boon = source("Y1493");
+  const boon = source("GC-001594");
   const g = testGame([probe, boon], [attach(boon), hit("probe")], { scripts: [script] });
   expect(g.s.events.some((e) => e.type === "reattachmentScheduled")).toBe(true);
   expect(g.s.players.A.hand).toContain("A:1");

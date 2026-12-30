@@ -20,8 +20,8 @@ import {
   drain,
   prompt,
 } from "./m71-fixture.js";
-const crispin = source("Y1536"),
-  sada = source("Y1375");
+const crispin = source("GC-001628"),
+  sada = source("GC-001499");
 const hidden = check((s, g) => {
   const owner = readMatch(s, observers[0], g.scripts);
   if (!("prompt" in owner)) throw Error("wrong observer");

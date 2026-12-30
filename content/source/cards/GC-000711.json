@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000711",
+      "printId": 22201,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "031/049",
+      "slotText": { "E2807": "抛掷1次硬币，如果为正面，则追加造成20伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000711",
+        "definitionId": "GC-000711.v1",
+        "name": "玛沙那",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2807",
+            "name": "连攻重拳",
+            "cost": [6],
+            "damage": 10,
+            "coin": { "count": 1, "per": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

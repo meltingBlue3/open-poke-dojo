@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000164",
+      "printId": 16968,
+      "setCode": "PROMOSVEVENT01",
+      "collectorNumber": "130/SV-P",
+      "slotText": { "E2434": "给这只宝可梦也造成30伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000164",
+        "definitionId": "GC-000164.v1",
+        "name": "烈焰马",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 2,
+        "retreat": 0,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1728", "name": "烈焰", "cost": [11], "damage": 20 },
+          {
+            "id": "E2434",
+            "name": "猛火猛撞",
+            "cost": [2, 11],
+            "damage": 120,
+            "recoil": { "user": 30 }
+          }
+        ],
+        "evolvesFrom": "小火马"
+      }
+    }
+  ]
+}

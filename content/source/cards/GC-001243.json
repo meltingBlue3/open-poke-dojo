@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001243",
+      "printId": 16316,
+      "setCode": "CSV7C",
+      "collectorNumber": "150/204"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001243",
+        "definitionId": "GC-001243.v1",
+        "name": "美录梅塔",
+        "category": "pokemon",
+        "hp": 160,
+        "attribute": 8,
+        "retreat": 4,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1686", "name": "头突", "cost": [8, 8, 11], "damage": 120 },
+          { "id": "D1687", "name": "钢铁猛击", "cost": [8, 8, 8, 8, 11], "damage": 230 }
+        ],
+        "evolvesFrom": "美录坦"
+      }
+    }
+  ]
+}

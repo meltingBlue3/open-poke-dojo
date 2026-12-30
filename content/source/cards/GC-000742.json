@@ -1,0 +1,74 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000742",
+      "printId": 13248,
+      "setCode": "CSV3C",
+      "collectorNumber": "085/130",
+      "slotText": { "E0449": "如果对手的战斗宝可梦为进化宝可梦的话，则追加造成50伤害。" }
+    },
+    {
+      "gameplayId": "GC-000742",
+      "printId": 13577,
+      "setCode": "CSVH2C",
+      "collectorNumber": "017/058",
+      "slotText": {
+        "E0449": "如果对手的战斗宝可梦为进化宝可梦的话，则追加造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000742",
+      "printId": 15527,
+      "setCode": "CSVE2C2",
+      "collectorNumber": "090/207",
+      "slotText": {
+        "E0449": "如果对手的战斗宝可梦为进化宝可梦的话，则追加造成50伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000742",
+        "definitionId": "GC-000742.v1",
+        "name": "饭匙蛇",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1263", "name": "锐利之牙", "cost": [11], "damage": 20 },
+          {
+            "id": "E0449",
+            "name": "挥落",
+            "cost": [7, 11],
+            "damage": 50,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "opponent_active_matches",
+                "predicate": {
+                  "kind": "any",
+                  "predicates": [
+                    { "kind": "stage", "value": "stage1" },
+                    { "kind": "stage", "value": "stage2" },
+                    { "kind": "stage", "value": "vstar" },
+                    { "kind": "stage", "value": "vmax" }
+                  ]
+                }
+              },
+              "then": { "kind": "const", "value": 50 }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

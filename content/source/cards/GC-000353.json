@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000353",
+      "printId": 13913,
+      "setCode": "MISSION02",
+      "collectorNumber": "043/SV-P",
+      "slotText": { "E4996": "在下一个自己的回合，这只宝可梦无法使用招式。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000353",
+        "definitionId": "GC-000353.v1",
+        "name": "小锻匠",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E4996",
+            "name": "潜力",
+            "cost": [5],
+            "damage": 40,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

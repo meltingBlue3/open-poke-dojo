@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000913",
+      "printId": 22503,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "048/086"
+    },
+    {
+      "gameplayId": "GC-000913",
+      "printId": 22585,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "130/086"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000913",
+        "definitionId": "GC-000913.v1",
+        "name": "螺钉地鼠",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0369", "name": "掷泥", "cost": [6], "damage": 10 },
+          { "id": "D2055", "name": "推打", "cost": [6, 6], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000934",
+      "printId": 11903,
+      "setCode": "CSV1C",
+      "collectorNumber": "076/127"
+    },
+    {
+      "gameplayId": "GC-000934",
+      "printId": 14032,
+      "setCode": "CSVL1C",
+      "collectorNumber": "105/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000934",
+        "definitionId": "GC-000934.v1",
+        "name": "黑眼鳄",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1394", "name": "啃咬", "cost": [6], "damage": 10 },
+          { "id": "D1395", "name": "冲撞", "cost": [6, 6], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

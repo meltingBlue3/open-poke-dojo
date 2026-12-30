@@ -33,13 +33,13 @@ import {
   use,
 } from "./m710-fixture.js";
 
-const milk = source("Y1345"),
-  potion = source("Y1604"),
-  clemont = source("Y1539"),
-  hall = source("Y1490"),
-  town = source("Y1217"),
-  band = source("Y521");
-const drawTwo = source("Y1376"),
+const milk = source("GC-001476"),
+  potion = source("GC-001677"),
+  clemont = source("GC-001631"),
+  hall = source("GC-001591"),
+  town = source("GC-001396"),
+  band = source("GC-001805");
+const drawTwo = source("GC-001500"),
   lightning = basic("Lightning", { attribute: Energy.Lightning });
 const wave = basic("splash", {
   hp: 500,
@@ -228,7 +228,7 @@ const locked = basic("locks", {
   attribute: Energy.Colorless,
   abilities: [slot("stadium_lock"), slot("block_items_and_tools")],
 });
-test.each([town, hall, source("Y1427"), source("Y1327")])(
+test.each([town, hall, source("GC-001539"), source("GC-001469")])(
   "Stadium lock blocks $name before placement",
   (stadium: CardDefinition) => {
     testGame(
@@ -245,12 +245,12 @@ test.each([town, hall, source("Y1427"), source("Y1327")])(
   },
 );
 test.each([
-  source("Y1607"),
-  source("Y1520"),
-  source("Y1317"),
-  source("Y1611"),
-  source("Y1613"),
-  source("Y1468"),
+  source("GC-001680"),
+  source("GC-001613"),
+  source("GC-001459"),
+  source("GC-001683"),
+  source("GC-001685"),
+  source("GC-001569"),
 ])("opposing item lock denies $name", (card: CardDefinition) => {
   testGame([dummy, card], [notPlayable(card)], { B: [locked] });
 });

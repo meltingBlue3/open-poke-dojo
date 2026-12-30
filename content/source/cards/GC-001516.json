@@ -1,0 +1,30 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001516",
+      "printId": 16342,
+      "setCode": "CSV7C",
+      "collectorNumber": "176/204",
+      "text": "从牌库上方抽取与自己场上「古代」宝可梦数量相同数量的卡牌。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001516",
+        "definitionId": "GC-001516.v1",
+        "name": "觉醒战鼓",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "behavior",
+            "id": "std.draw-own-ancient-count"
+          }
+        ],
+        "ruleTags": ["ancient", "ace_spec"]
+      }
+    }
+  ]
+}

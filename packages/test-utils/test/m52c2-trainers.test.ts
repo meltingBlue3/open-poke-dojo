@@ -23,12 +23,12 @@ import {
   pass,
 } from "./m52c2-fixture.js";
 
-test("Y588 rejects declaration with no Pokemon in discard", () => {
+test("GC-001826 rejects declaration with no Pokemon in discard", () => {
   const s = opening(seeded(formal([209, 5228])));
   rejected(s, trainerAction(s, 5228));
 });
 test.each([false, true])(
-  "Y588 searches only same-name Pokemon; match exists=%s and zero selection shuffles",
+  "GC-001826 searches only same-name Pokemon; match exists=%s and zero selection shuffles",
   (matching) => {
     const c = formal(
       [209, 30016, 5228],
@@ -59,7 +59,7 @@ test.each([false, true])(
     }
   },
 );
-test("Y586 cannot be played with no effective Psychic Energy", () => {
+test("GC-001824 cannot be played with no effective Psychic Energy", () => {
   const s = attach(opening(seeded(formal([209, 5225, 1]))), 1);
   rejected(s, trainerAction(s, 5225));
 });
@@ -79,7 +79,7 @@ function healReady(two: boolean) {
   return s;
 }
 test.each([false, true])(
-  "Y586 heals then discards exactly one effective Psychic attachment; multiple=%s",
+  "GC-001824 heals then discards exactly one effective Psychic attachment; multiple=%s",
   (two) => {
     let s = checked(use(healReady(two), 5225));
     expect(currentPrompt(s)).toMatchObject({ kind: "select_target", targetSeat: "A" });
@@ -101,7 +101,7 @@ test.each([false, true])(
   },
 );
 test.each([false, true])(
-  "Y591 pays 2, privately inspects rival, optionally chooses trainer=%s",
+  "GC-001829 pays 2, privately inspects rival, optionally chooses trainer=%s",
   (hasTrainer) => {
     const c = formal([209, 5231, 1, 1], hasTrainer ? [31030, 31031] : [31030]);
     let s = cycle(opening(seeded(c)));
@@ -126,7 +126,7 @@ test.each([false, true])(
     } else expect(s.players.B.hand).toEqual(hand);
   },
 );
-test("Y591 rejects empty opponent hand or insufficient payment", () => {
+test("GC-001829 rejects empty opponent hand or insufficient payment", () => {
   const c = formal(
     [209, 5231],
     [31030, 30016],
@@ -148,7 +148,7 @@ test("Y591 rejects empty opponent hand or insufficient payment", () => {
   rejected(ready, trainerAction(ready, 5231));
 });
 
-test("Y586 rejects a special Psychic provider once its effect is suppressed", () => {
+test("GC-001824 rejects a special Psychic provider once its effect is suppressed", () => {
   const c = formal([209, 5225, 30001, 9632]);
   const e = lookup(c.content, 30001);
   if (e.category !== "energy") throw Error("fixture");
@@ -158,7 +158,7 @@ test("Y586 rejects a special Psychic provider once its effect is suppressed", ()
   s = checked(stadium(s, 9632));
   rejected(s, trainerAction(s, 5225));
 });
-test("Y591 paired hidden Trainer variants are indistinguishable to public audiences", () => {
+test("GC-001829 paired hidden Trainer variants are indistinguishable to public audiences", () => {
   const prompt = (print: number) => {
     const s = checked(use(cycle(opening(seeded(formal([209, 5231, 1, 1], [31030, print])))), 5231));
     return select(s, ...currentPrompt(s).options.slice(0, 2).map(String));

@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000810",
+      "printId": 21881,
+      "setCode": "PROMOSVEVENT05",
+      "collectorNumber": "392/SV-P",
+      "slotText": {
+        "E1456": "令对手的战斗宝可梦陷入【混乱】状态。",
+        "E2236": "将这只宝可梦以及放于其身上的全部的卡牌放回手牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000810",
+        "definitionId": "GC-000810.v1",
+        "name": "随风球",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1456",
+            "name": "不祥之风",
+            "cost": [5],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "condition", "side": "opponent", "spec": { "kind": "confusion" } }
+            ]
+          },
+          {
+            "id": "E2236",
+            "name": "气球回转",
+            "cost": [5, 5],
+            "damage": 110,
+            "a5Effect": [{ "kind": "return_pokemon", "target": "source", "keepAttachments": true }]
+          }
+        ],
+        "evolvesFrom": "飘飘球"
+      }
+    }
+  ]
+}

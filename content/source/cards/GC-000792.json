@@ -1,0 +1,47 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000792",
+      "printId": 12698,
+      "setCode": "CSV2C",
+      "collectorNumber": "040/128"
+    },
+    {
+      "gameplayId": "GC-000792",
+      "printId": 13946,
+      "setCode": "CSVL1C",
+      "collectorNumber": "019/049"
+    },
+    {
+      "gameplayId": "GC-000792",
+      "printId": 13988,
+      "setCode": "CSVL1C",
+      "collectorNumber": "061/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000792",
+        "definitionId": "GC-000792.v1",
+        "name": "勒克猫",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0572", "name": "电气踢", "cost": [4], "damage": 30 },
+          { "id": "D0689", "name": "伏特头击", "cost": [4, 11, 11], "damage": 60 }
+        ],
+        "evolvesFrom": "小猫怪"
+      }
+    }
+  ]
+}

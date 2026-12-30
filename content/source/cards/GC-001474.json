@@ -1,0 +1,111 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001474",
+      "printId": 21686,
+      "setCode": "30thC",
+      "collectorNumber": "055/103",
+      "slotText": {
+        "E1537": "给对手所有「宝可梦【ex】」各造成50伤害。[备战宝可梦不计算弱点、抗性。]",
+        "E2591": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001474",
+      "printId": 21761,
+      "setCode": "30thC",
+      "collectorNumber": "134/103",
+      "slotText": {
+        "E1537": "给对手所有「宝可梦【ex】」各造成50伤害。[备战宝可梦不计算弱点、抗性。]",
+        "E2591": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001474",
+      "printId": 21960,
+      "setCode": "30thC",
+      "collectorNumber": "128/103",
+      "slotText": {
+        "E1537": "给对手所有「宝可梦【ex】」各造成50伤害。[备战宝可梦不计算弱点、抗性。]",
+        "E2591": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001474",
+        "definitionId": "GC-001474.v1",
+        "name": "超梦ex",
+        "category": "pokemon",
+        "hp": 230,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "basic": true,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1537",
+            "name": "光子子弹",
+            "cost": [5, 5],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "opponent_active_matches",
+                "predicate": {
+                  "kind": "hasTrait",
+                  "value": "ex"
+                }
+              },
+              "then": {
+                "kind": "const",
+                "value": 50
+              }
+            },
+            "targets": {
+              "benchDamage": 50,
+              "all": true,
+              "predicate": {
+                "kind": "hasTrait",
+                "value": "ex"
+              }
+            }
+          },
+          {
+            "id": "E2591",
+            "name": "精神之力",
+            "cost": [5, 5, 5],
+            "damage": 230,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

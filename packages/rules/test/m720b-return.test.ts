@@ -4,11 +4,11 @@ import { basic, duel, identity, observers, order } from "./duel.js";
 import * as f from "./m71-fixture.js";
 import { evolve, opening } from "./m710-fixture.js";
 
-const nuzleaf = f.source("P274.16177");
-const shiftry = f.source("P275.16178");
-const seedot = f.source("P273.16176");
-const gossifleur = f.source("P829.18579");
-const eldegoss = f.source("P830.18580");
+const nuzleaf = f.source("GC-000669");
+const shiftry = f.source("GC-000670");
+const seedot = f.source("GC-000668");
+const gossifleur = f.source("GC-001266");
+const eldegoss = f.source("GC-001267");
 const tool: CardDefinition = {
   ...identity("M720b ordinary tool"),
   category: "trainer",
@@ -99,16 +99,16 @@ test.each([0, 3, 4, 5])("Shiftry checks each unselected host for protection; %i 
 test.each([true, false])(
   "Shiftry checks the full group before removing the protection source (source first=%s)",
   (first) => {
-    const toedscool = f.source("P0948.13058");
-    const toedscruel = f.source("Y1330");
-    const wiglett = f.source("P0960.13060");
+    const toedscool = f.source("GC-000320");
+    const toedscruel = f.source("GC-001472");
+    const wiglett = f.source("GC-000364");
     const g = duel({
       A: [seedot, nuzleaf, shiftry, f.G],
       B: [
         f.dummy,
-        f.source("P627.18733"),
-        f.source("P0063.17450"),
-        f.source("P0976.15628"),
+        f.source("GC-001056"),
+        f.source("GC-000021"),
+        f.source("GC-000408"),
         toedscool,
         wiglett,
         ...Array<CardDefinition>(8).fill(f.G),

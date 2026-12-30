@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000220",
+      "printId": 18618,
+      "setCode": "CSV9C",
+      "collectorNumber": "048/208",
+      "slotText": { "E2395": "抛掷1次硬币如果为正面，则追加造成20伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000220",
+        "definitionId": "GC-000220.v1",
+        "name": "润水鸭",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2395",
+            "name": "燕返",
+            "cost": [3],
+            "damage": 10,
+            "coin": { "count": 1, "per": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

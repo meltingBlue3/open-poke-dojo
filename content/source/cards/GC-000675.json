@@ -1,0 +1,35 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000675",
+      "printId": 18028,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "012/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000675",
+        "definitionId": "GC-000675.v1",
+        "name": "大嘴鸥",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 3,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1808", "name": "喷出", "cost": [11], "damage": 30 },
+          { "id": "D1809", "name": "高速飞行", "cost": [3, 11], "damage": 70 }
+        ],
+        "evolvesFrom": "长翅鸥"
+      }
+    }
+  ]
+}

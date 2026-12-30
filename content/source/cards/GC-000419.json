@@ -1,0 +1,59 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000419",
+      "printId": 16296,
+      "setCode": "CSV7C",
+      "collectorNumber": "130/204",
+      "slotText": { "E0651": "如果自己的备战宝可梦身上放置有伤害指示物的话，则追加造成80伤害。" }
+    },
+    {
+      "gameplayId": "GC-000419",
+      "printId": 18211,
+      "setCode": "CSVH4C",
+      "collectorNumber": "013/059",
+      "slotText": {
+        "E0651": "如果自己的备战宝可梦身上放置有伤害指示物的话，则追加造成80伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000419",
+        "definitionId": "GC-000419.v1",
+        "name": "雄伟牙",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 6,
+        "retreat": 4,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": ["ancient"],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1673", "name": "撞倒", "cost": [6, 11], "damage": 30 },
+          {
+            "id": "E0651",
+            "name": "愤怒突击",
+            "cost": [6, 11, 11],
+            "damage": 80,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "board_matches",
+                "side": "self",
+                "zone": "bench",
+                "predicate": { "kind": "hasDamageCounters", "value": true }
+              },
+              "then": { "kind": "const", "value": 80 }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

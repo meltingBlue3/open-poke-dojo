@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000951",
+      "printId": 19249,
+      "setCode": "PROMOSVEVENT03",
+      "collectorNumber": "272/SV-P",
+      "slotText": { "E1626": "抛掷1次硬币如果为反面，则这个招式失败。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000951",
+        "definitionId": "GC-000951.v1",
+        "name": "滑滑小子",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E1626", "name": "单回踢", "cost": [7], "damage": 30, "coin": "fail_on_tails" }
+        ]
+      }
+    }
+  ]
+}

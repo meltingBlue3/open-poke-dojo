@@ -1,0 +1,38 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000888",
+      "printId": 22460,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "005/086"
+    },
+    {
+      "gameplayId": "GC-000888",
+      "printId": 22545,
+      "setCode": "CSV10.5C",
+      "collectorNumber": "090/086"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000888",
+        "definitionId": "GC-000888.v1",
+        "name": "花椰猿",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D2045", "name": "重掴", "cost": [11, 11], "damage": 70 }],
+        "evolvesFrom": "花椰猴"
+      }
+    }
+  ]
+}

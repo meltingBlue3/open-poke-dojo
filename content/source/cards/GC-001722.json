@@ -1,0 +1,67 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001722",
+      "printId": 22872,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "083/086",
+      "text": "双方玩家各将手牌全部放回牌库并重洗牌库。然后，自己抛掷1次硬币，如果为正面，则自己从牌库上方抽取5张卡牌，对手从牌库上方抽取3张卡牌。如果为反面，则自己从牌库上方抽取3张卡牌，对手从牌库上方抽取5张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001722",
+      "printId": 22954,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "165/086",
+      "text": "双方玩家各将手牌全部放回牌库并重洗牌库。然后，自己抛掷1次硬币，如果为正面，则自己从牌库上方抽取5张卡牌，对手从牌库上方抽取3张卡牌。如果为反面，则自己从牌库上方抽取3张卡牌，对手从牌库上方抽取5张卡牌。|在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001722",
+        "definitionId": "GC-001722.v1",
+        "name": "滑稽演员",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "behavior",
+            "id": "std.require-either-redraw"
+          },
+          {
+            "kind": "move_hand",
+            "side": "both",
+            "count": "all",
+            "destination": "deck"
+          },
+          {
+            "kind": "random_branch",
+            "heads": [
+              {
+                "kind": "draw_cards",
+                "count": 5
+              },
+              {
+                "kind": "draw_cards",
+                "count": 3,
+                "side": "opponent"
+              }
+            ],
+            "tails": [
+              {
+                "kind": "draw_cards",
+                "count": 3
+              },
+              {
+                "kind": "draw_cards",
+                "count": 5,
+                "side": "opponent"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

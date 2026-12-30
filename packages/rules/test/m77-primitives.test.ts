@@ -336,9 +336,17 @@ it("stadium suppression covers granted slots and removes active suppressors as s
     });
   testGame(
     [a, t, grant],
-    [tool(grant), counts(2, 0), field(t), counts(0, 1), pass, field(source("Y1491")), counts(1, 0)],
+    [
+      tool(grant),
+      counts(2, 0),
+      field(t),
+      counts(0, 1),
+      pass,
+      field(source("GC-001592")),
+      counts(1, 0),
+    ],
     {
-      B: [b, source("Y1491")],
+      B: [b, source("GC-001592")],
       scripts: [
         { id: scriptId(t.script)!, onQuerySuppression: ({ targetSeat }) => targetSeat === "A" },
         { id: "probe.suppress", onQuerySuppression: () => true },

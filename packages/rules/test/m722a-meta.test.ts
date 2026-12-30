@@ -37,7 +37,7 @@ it("aromatic shot clears poison before checkup", () => {
   expect(g.s.players.B.active!.damageCounters).toBe(16);
 });
 it.each([0, 1])("optional recoil %i", (choice) => {
-  const c = source("P0533.17488");
+  const c = source("GC-000113");
   const g = testGame(
     [basic("搬运小匠"), c, power],
     [...opening, evolve(c), attach(power), hit("E2719"), opt(choice)],
@@ -46,9 +46,9 @@ it.each([0, 1])("optional recoil %i", (choice) => {
   expect(g.s.players.B.active!.damageCounters).toBe(5 + choice * 3);
 });
 it.each([true, false])("stadium splash %s", (yes) => {
-  const stadium = source("Y1545");
+  const stadium = source("GC-001638");
   const g = testGame(
-    [source("P1003.16299"), F, stadium],
+    [source("GC-000446"), F, stadium],
     [attach(F), ...(yes ? [field(stadium)] : []), hit("E1810")],
     pair,
   );
@@ -58,7 +58,7 @@ it.each([true, false])("stadium splash %s", (yes) => {
 it.each([true, false])("darkness increases both HP and damage %s", (yes) => {
   const energy = yes ? power : F;
   const g = testGame(
-    [source("P1014.17497"), energy, F],
+    [source("GC-000466"), energy, F],
     [attach(energy), ...opening, attach(F), hit("D1776")],
   );
   expect(queryEffectiveMaxHP(rulesPosition(g.s, g.scripts), g.s.players.A.active!)).toBe(
@@ -66,10 +66,10 @@ it.each([true, false])("darkness increases both HP and damage %s", (yes) => {
   );
   expect(g.s.players.B.active!.damageCounters).toBe(yes ? 17 : 7);
 });
-const boss = source("Y1212");
+const boss = source("GC-001391");
 it("returning darkness causes a checkpoint knockout", () => {
   const g = testGame(
-    [source("P1014.17497"), power, rival],
+    [source("GC-000466"), power, rival],
     [
       attach(power),
       pass,
@@ -105,7 +105,7 @@ it.each([
   expect(g.s.players.B.discard).toHaveLength(0);
 });
 it.each([true, false])("dynamo requires a benched recipient %s", (yes) => {
-  const eel = source("P603.22489"),
+  const eel = source("GC-001011"),
     cost = pay(1);
   const g = testGame(
     [basic("麻麻小鱼"), eel, L, cost, rival],
@@ -122,9 +122,9 @@ it.each([true, false])("dynamo requires a benched recipient %s", (yes) => {
   expect(g.s.players.A.discard).toHaveLength(yes ? 1 : 2);
   if (yes) expect(g.s.players.A.bench[0]!.attachments).toHaveLength(1);
 });
-const rotom = source("P479.18632");
+const rotom = source("GC-000858");
 it("only players learn the inspected hand, all items and tools are discarded", () => {
-  const tool = source("Y1211"),
+  const tool = source("GC-001390"),
     ball = item("ball", { kind: "draw_cards", count: 1 });
   const g = paired(
     (swap) => ({
@@ -144,17 +144,17 @@ it.each([true, false])("short circuit counts opposing units %s", (yes) => {
   );
   expect(g.s.players.B.active!.damageCounters).toBe(yes ? 10 : 0);
 });
-const frog = source("P656.21290");
+const frog = source("GC-001096");
 it.each([0, 1, 2])("private flock search %i", (n) => {
   const g = paired((swap) => ({
-    A: [...pad([source("P656.16230"), power], 14), frog, frog, ...(swap ? [G, L] : [L, G])],
+    A: [...pad([source("GC-001094"), power], 14), frog, frog, ...(swap ? [G, L] : [L, G])],
     steps: [attach(power), hit("E1279"), pick(n)],
     tape: [order(46 - n)],
   }));
   expect(g.s.players.A.bench).toHaveLength(n);
 });
 it.each([0, 3])("private drill search %i", (n) => {
-  const mole = source("P529.16285");
+  const mole = source("GC-000911");
   const g = paired((swap) => ({
     A: [...pad([dummy, mole], 14), F, F, F, ...(swap ? [L, G] : [G, L])],
     steps: [bench(mole), opt(1), pick(n)],
@@ -163,7 +163,7 @@ it.each([0, 3])("private drill search %i", (n) => {
   expect(g.s.players.A.discard).toHaveLength(n);
 });
 it.each([true, false])("refill pays one energy, coin %s", (heads) => {
-  const engine = source("P0966"),
+  const engine = source("GC-000379"),
     cost = pay(2);
   const g = testGame(
     [basic("噗隆隆"), engine, power, cost, G, G, L],
@@ -185,7 +185,7 @@ it.each([true, false])("refill pays one energy, coin %s", (heads) => {
 it.each([1, 2, 3])("anti-plasma selects exactly available targets %i", (n) => {
   const colress = item("阿克罗玛的实验", { kind: "draw_cards", count: 1 });
   const g = testGame(
-    [source("P646.18717"), G],
+    [source("GC-001086"), G],
     [
       attach(G),
       noAttack("E0839"),
@@ -205,11 +205,11 @@ it.each([1, 2, 3])("anti-plasma selects exactly available targets %i", (n) => {
   expect([B.active!, ...B.bench].map((h) => h.damageCounters)).toEqual(Array(n).fill(11));
 });
 it.each([true, false])("blazing kicks discard two units with or without a bench %s", (yes) => {
-  const chicken = source("P257.19989"),
-    mid = source("P256.19988"),
-    fire = source("Y458");
+  const chicken = source("GC-000661"),
+    mid = source("GC-000660"),
+    fire = source("GC-001785");
   const g = testGame(
-    [source("P255.19987"), mid, chicken, fire, fire, G],
+    [source("GC-000658"), mid, chicken, fire, fire, G],
     [
       attach(fire),
       ...opening,
@@ -228,8 +228,8 @@ it.each([true, false])("blazing kicks discard two units with or without a bench 
   if (yes) expect(g.s.players.B.bench[0]!.damageCounters).toBe(12);
   expect(g.s.players.A.active!.attachments).toHaveLength(1);
 });
-const giraffe = source("P203.17455"),
-  armor = source("Y1397");
+const giraffe = source("GC-000599"),
+  armor = source("GC-001513");
 it.each([true, false])("own bench hit and basic ex shield %s", (ex) => {
   const attacker = basic("attacker", { ...strike(40), ruleTags: ex ? ["ex"] : [] });
   const g = testGame(
@@ -243,7 +243,7 @@ it.each([true, false])("own bench hit and basic ex shield %s", (ex) => {
 });
 it("lucky attachment and next-turn attack lock", () => {
   const g = testGame(
-    [source("P113.17541"), power, L, rival],
+    [source("GC-000488"), power, L, rival],
     [
       attach(power),
       hit("E0075"),
@@ -260,7 +260,7 @@ it("lucky attachment and next-turn attack lock", () => {
   expect(g.s.players.A.bench[0]!.attachments).toHaveLength(1);
 });
 it.each([true, false])("Zoroark I counts bench and copies a move %s", (yes) => {
-  const fox = source("P571.22848");
+  const fox = source("GC-000966");
   const g = testGame(
     [basic("索罗亚"), fox, power],
     [
@@ -277,7 +277,7 @@ it.each([true, false])("Zoroark I counts bench and copies a move %s", (yes) => {
   expect(g.s.players.B.active!.damageCounters).toBe(yes ? 4 : 1);
 });
 it.each([true, false])("Zoroark H counts ex and V once each %s", (yes) => {
-  const fox = source("P571.18686");
+  const fox = source("GC-000965");
   const g = testGame(
     [basic("索罗亚"), fox, power],
     [...opening, evolve(fox), attach(power), hit("E0285")],
@@ -291,11 +291,11 @@ it.each([true, false])("Zoroark H counts ex and V once each %s", (yes) => {
   expect(g.s.players.B.active!.damageCounters).toBe(yes ? 12 : 0);
 });
 it.each([true, false])("axe knockout only applies to basics %s", (yes) => {
-  const axe = source("P612.22527"),
-    mid = source("P611.22526"),
+  const axe = source("GC-001027"),
+    mid = source("GC-001026"),
     evo = basic("evolved", { basic: false, evolvesFrom: dummy.name, hp: 300, stage: "stage1" });
   const g = testGame(
-    [source("P610.22525"), mid, axe, power],
+    [source("GC-001025"), mid, axe, power],
     [
       attach(power),
       ...opening,
@@ -316,7 +316,7 @@ it.each([true, false])("axe knockout only applies to basics %s", (yes) => {
 it.each([3, 4])("low deck boundary at %i", (n) => {
   const mill = draw(46 - n);
   const g = testGame(
-    [source("P1001.18588"), power, mill],
+    [source("GC-000443"), power, mill],
     [attach(power), play(mill), hit("E2747"), ...(n === 3 ? [pick()] : []), pass, hit("E2412")],
     pair,
   );
@@ -324,18 +324,18 @@ it.each([3, 4])("low deck boundary at %i", (n) => {
   expect(g.s.players.A.deck).toHaveLength(0);
 });
 it.each([true, false])("laser flame lightning %s", (yes) => {
-  const fire = source("Y458"),
+  const fire = source("GC-001785"),
     third = yes ? L : G;
   const g = testGame(
-    [source("P643.21639"), fire, G, third],
+    [source("GC-001083"), fire, G, third],
     [attach(fire), ...opening, attach(G), ...opening, attach(third), hit("E5305")],
   );
   expect(g.s.players.B.active!.damageCounters).toBe(yes ? 16 : 8);
 });
 it.each([true, false])("zero-cost draw and Ethan revenge %s", (yes) => {
-  const opener = yes ? source("P0172.20020") : basic("other", { hp: 30 });
+  const opener = yes ? source("GC-000045") : basic("other", { hp: 30 });
   const g = testGame(
-    [opener, source("P0127.19952"), power],
+    [opener, source("GC-000032"), power],
     [
       attach(power, 1),
       ...(yes ? [hit("E0819"), check((s) => expect(s.players.A.deck).toHaveLength(45))] : [pass]),
@@ -349,7 +349,7 @@ it.each([true, false])("zero-cost draw and Ethan revenge %s", (yes) => {
   expect(g.s.players.B.active!.damageCounters).toBe(yes ? 20 : 7);
 });
 it.each([50, 60])("gust and moon extra prize %i", (hp) => {
-  const clef = source("P036.11399");
+  const clef = source("GC-000083");
   const g = testGame(
     [basic("皮皮"), clef, power],
     [
@@ -375,7 +375,7 @@ it("J Froakie has a distinct attack and requires two units", () => {
   expect(g.s.players.B.active!.damageCounters).toBe(2);
 });
 it("promo beam pays Psychic and two colorless", () => {
-  const psychic = source("Y461"),
+  const psychic = source("GC-001788"),
     turn = [attach(G), ...opening];
   const g = testGame(
     [giraffe, armor, psychic, G, G],

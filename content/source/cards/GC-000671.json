@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000671",
+      "printId": 22208,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "038/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000671",
+        "definitionId": "GC-000671.v1",
+        "name": "傲骨燕",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D2038", "name": "翅膀攻击", "cost": [11], "damage": 20 }]
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000346",
+      "printId": 16796,
+      "setCode": "CSVSC",
+      "collectorNumber": "025/066"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000346",
+        "definitionId": "GC-000346.v1",
+        "name": "飘飘雏",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1710", "name": "啄", "cost": [5], "damage": 10 }]
+      }
+    }
+  ]
+}

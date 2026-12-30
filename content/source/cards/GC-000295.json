@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000295",
+      "printId": 12704,
+      "setCode": "CSV2C",
+      "collectorNumber": "046/128",
+      "slotText": { "E2461": "给这只宝可梦也造成10伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000295",
+        "definitionId": "GC-000295.v1",
+        "name": "光蚪仔",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2461",
+            "name": "电力攻击",
+            "cost": [4, 11],
+            "damage": 40,
+            "recoil": { "user": 10 }
+          }
+        ]
+      }
+    }
+  ]
+}

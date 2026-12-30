@@ -1,0 +1,129 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000871",
+      "printId": 20701,
+      "setCode": "CSVM2cC",
+      "collectorNumber": "001/032",
+      "slotText": {
+        "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000871",
+      "printId": 19958,
+      "setCode": "CSV10C",
+      "collectorNumber": "007/222",
+      "slotText": {
+        "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000871",
+      "printId": 20825,
+      "setCode": "PROMOGIFT04",
+      "collectorNumber": "343/SV-P",
+      "slotText": {
+        "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000871",
+      "printId": 23236,
+      "setCode": "CBB7C",
+      "collectorNumber": "17 01/07",
+      "slotText": {
+        "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000871",
+      "printId": 23237,
+      "setCode": "CBB7C",
+      "collectorNumber": "17 02/07",
+      "slotText": {
+        "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000871",
+      "printId": 23238,
+      "setCode": "CBB7C",
+      "collectorNumber": "17 03/07",
+      "slotText": {
+        "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000871",
+      "printId": 23239,
+      "setCode": "CBB7C",
+      "collectorNumber": "17 04/07",
+      "slotText": {
+        "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000871",
+      "printId": 23240,
+      "setCode": "CBB7C",
+      "collectorNumber": "17 05/07",
+      "slotText": {
+        "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000871",
+      "printId": 23241,
+      "setCode": "CBB7C",
+      "collectorNumber": "17 06/07",
+      "slotText": {
+        "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000871",
+      "printId": 23242,
+      "setCode": "CBB7C",
+      "collectorNumber": "17 07/07",
+      "slotText": {
+        "F0022": "只要这只宝可梦在场上，自己所有备战宝可梦（除「拥有规则的宝可梦」外）不会受到对手招式的伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000871",
+        "definitionId": "GC-000871.v1",
+        "name": "谢米",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 80,
+        "attribute": 1,
+        "retreat": 1,
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "abilities": [
+          {
+            "id": "F0022",
+            "name": "花之纱幔",
+            "script": "rules.shaymin-flower-curtain"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "D1258",
+            "name": "踢飞",
+            "cost": [11, 11],
+            "damage": 30
+          }
+        ]
+      }
+    }
+  ]
+}

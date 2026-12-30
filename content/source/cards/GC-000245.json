@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000245",
+      "printId": 15681,
+      "setCode": "CSV6C",
+      "collectorNumber": "094/128",
+      "slotText": {
+        "E1911": "将这只宝可梦与备战宝可梦互换。",
+        "E1979": "追加造成对手战斗宝可梦身上放置的伤害指示物数量×40伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000245",
+        "definitionId": "GC-000245.v1",
+        "name": "烈腿蝗",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1911",
+            "name": "弹跳",
+            "cost": [7],
+            "damage": 30,
+            "a5Effect": [{ "kind": "switch_active", "side": "self", "target": "active" }]
+          },
+          {
+            "id": "E1979",
+            "name": "惩罚踢",
+            "cost": [7, 7],
+            "damage": 10,
+            "script": "std.defender-counters-40"
+          }
+        ],
+        "evolvesFrom": "豆蟋蟀"
+      }
+    }
+  ]
+}

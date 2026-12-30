@@ -1,0 +1,61 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000652",
+      "printId": 15656,
+      "setCode": "CSV6C",
+      "collectorNumber": "069/128",
+      "slotText": {
+        "E1739": "给自己的1只备战宝可梦，也造成20伤害。[备战宝可梦不计算弱点、抗性。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000652",
+        "definitionId": "GC-000652.v1",
+        "name": "沙基拉斯",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "stage1",
+        "evolvesFrom": "幼基拉斯",
+        "weakness": {
+          "attribute": 1,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "D1206",
+            "name": "落石",
+            "cost": [6],
+            "damage": 20
+          },
+          {
+            "id": "E1739",
+            "name": "喷射冲撞",
+            "cost": [6, 6],
+            "damage": 60,
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "std.attack-bench-damage",
+                "params": {
+                  "side": "self",
+                  "amount": 20
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

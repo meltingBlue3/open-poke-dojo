@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000123",
+      "printId": 14303,
+      "setCode": "CSV4C",
+      "collectorNumber": "064/129"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000123",
+        "definitionId": "GC-000123.v1",
+        "name": "猴怪",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0735", "name": "踢倒", "cost": [6], "damage": 10 },
+          { "id": "D1523", "name": "垂吊", "cost": [6, 11], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

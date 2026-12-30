@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001224",
+      "printId": 14335,
+      "setCode": "CSV4C",
+      "collectorNumber": "096/129",
+      "slotText": { "E0802": "追加造成这只宝可梦身上放置的伤害指示物数量×10伤害。" }
+    },
+    {
+      "gameplayId": "GC-001224",
+      "printId": 15071,
+      "setCode": "CSVH3C",
+      "collectorNumber": "020/064",
+      "slotText": {
+        "E0802": "追加造成这只宝可梦身上放置的伤害指示物数量×10伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001224",
+        "definitionId": "GC-001224.v1",
+        "name": "老翁龙",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 10,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": null,
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0802",
+            "name": "逆鳞",
+            "cost": [11, 11],
+            "damage": 60,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 10,
+              "expr": { "kind": "damage_counters", "scope": "self" }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

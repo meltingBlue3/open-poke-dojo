@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000272",
+      "printId": 14734,
+      "setCode": "CSV5C",
+      "collectorNumber": "077/129",
+      "slotText": { "E3014": "令对手的战斗宝可梦陷入【睡眠】状态。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000272",
+        "definitionId": "GC-000272.v1",
+        "name": "鬼斯通",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E3014",
+            "name": "黑色微寐",
+            "cost": [7, 11],
+            "damage": 40,
+            "a5Effect": [{ "kind": "condition", "side": "opponent", "spec": { "kind": "sleep" } }]
+          }
+        ],
+        "evolvesFrom": "鬼斯"
+      }
+    }
+  ]
+}

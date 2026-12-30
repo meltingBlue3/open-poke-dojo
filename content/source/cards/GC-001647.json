@@ -1,0 +1,88 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001647",
+      "printId": 19360,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "023/208",
+      "slotText": {
+        "E2391": "选择自己牌库中最多2张基本能量，附着于自己的1只宝可梦身上。并重洗牌库。",
+        "E2613": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001647",
+      "printId": 19560,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "223/208",
+      "slotText": {
+        "E2391": "选择自己牌库中最多2张基本能量，附着于自己的1只宝可梦身上。并重洗牌库。",
+        "E2613": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001647",
+      "printId": 21861,
+      "setCode": "MISSION10",
+      "collectorNumber": "372/SV-P",
+      "slotText": {
+        "E2391": "选择自己牌库中最多2张基本能量，附着于自己的1只宝可梦身上。并重洗牌库。",
+        "E2613": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001647",
+        "definitionId": "GC-001647.v1",
+        "name": "火伊布ex",
+        "category": "pokemon",
+        "hp": 270,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": ["ex", "tera"],
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2391",
+            "name": "燃烧充能",
+            "cost": [2, 11],
+            "damage": 130,
+            "a5Effect": [
+              { "kind": "attach_deck_energy", "max": 2, "sameHost": true },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          {
+            "id": "E2613",
+            "name": "红玉髓",
+            "cost": [2, 3, 4],
+            "damage": 280,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "伊布"
+      }
+    }
+  ]
+}

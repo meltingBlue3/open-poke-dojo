@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000167",
+      "printId": 18641,
+      "setCode": "CSV9C",
+      "collectorNumber": "071/208",
+      "slotText": { "E1776": "选择自己弃牌区中的1张宝可梦，在给对手看过之后，加入手牌。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000167",
+        "definitionId": "GC-000167.v1",
+        "name": "呆呆兽",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1776",
+            "name": "垂尾",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "recover_discard", "destination": "hand", "max": 1, "filters": ["pokemon"] }
+            ]
+          },
+          { "id": "D1842", "name": "撞击", "cost": [5, 11], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

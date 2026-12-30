@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000392",
+      "printId": 18680,
+      "setCode": "CSV9C",
+      "collectorNumber": "110/208",
+      "slotText": { "E1880": "这个招式的伤害不计算抗性。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000392",
+        "definitionId": "GC-000392.v1",
+        "name": "晶光芽",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1880",
+            "name": "岩石投射",
+            "cost": [6],
+            "damage": 10,
+            "ignore": { "resistance": true }
+          }
+        ]
+      }
+    }
+  ]
+}

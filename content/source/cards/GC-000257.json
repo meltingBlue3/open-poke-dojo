@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000257",
+      "printId": 13918,
+      "setCode": "MISSION02",
+      "collectorNumber": "048/SV-P",
+      "slotText": { "E4842": "在下一个自己的回合，这只宝可梦无法使用招式。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000257",
+        "definitionId": "GC-000257.v1",
+        "name": "一对鼠",
+        "category": "pokemon",
+        "hp": 40,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E4842",
+            "name": "摔落",
+            "cost": [11, 11],
+            "damage": 40,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

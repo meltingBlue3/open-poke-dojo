@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001181",
+      "printId": 18038,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "022/049",
+      "slotText": { "E0001": "选择自己牌库中最多2张【基础】宝可梦，放于备战区。并重洗牌库。" }
+    },
+    {
+      "gameplayId": "GC-001181",
+      "printId": 20882,
+      "setCode": "CSVH5C",
+      "collectorNumber": "020/058",
+      "slotText": {
+        "E0001": "选择自己牌库中最多2张【基础】宝可梦，放于备战区。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001181",
+        "definitionId": "GC-001181.v1",
+        "name": "花舞鸟",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0001",
+            "name": "呼朋引伴",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "search_deck", "filter": "bench_basic", "max": 2 },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          { "id": "D0987", "name": "幽魂射击", "cost": [5], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

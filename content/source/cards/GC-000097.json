@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000097",
+      "printId": 14659,
+      "setCode": "CSV5C",
+      "collectorNumber": "002/129",
+      "slotText": { "E0998": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。" }
+    },
+    {
+      "gameplayId": "GC-000097",
+      "printId": 14787,
+      "setCode": "CSV5C",
+      "collectorNumber": "130/129",
+      "slotText": {
+        "E0998": "选择对手的1只备战宝可梦，将其与战斗宝可梦互换。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000097",
+        "definitionId": "GC-000097.v1",
+        "name": "臭臭花",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0998",
+            "name": "引诱香气",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "switch_active", "side": "opponent", "target": "bench" }]
+          },
+          { "id": "D1545", "name": "绿叶舞步", "cost": [1], "damage": 20 }
+        ],
+        "evolvesFrom": "走路草"
+      }
+    }
+  ]
+}

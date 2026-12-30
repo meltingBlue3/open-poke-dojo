@@ -12,16 +12,16 @@ const pack: CardDefinition = {
   energyProfile: { units: Array.from({ length: 4 }, () => Object.values(Energy)) },
 };
 const slots = [
-  ["P367.20009", "P366.20008", 0, 80],
-  ["P026.11389", "P025.11388", 0, 180],
-  ["P0976.15628", null, 0, 140],
-  ["P419.12685", "P418.12684", 1, 60],
-  ["P0982.13262", "P206.16327", 0, 30],
-  ["P358.17363", null, 0, 20],
-  ["P0063.17450", null, 0, 10],
-  ["P700.17464", "P133.14095", 1, 90],
-  ["P426.21881", "P425.21880", 0, 0],
-  ["P528.22823", "P527.22822", 1, 50],
+  ["GC-000766", "GC-000765", 0, 80],
+  ["GC-000066", "GC-000061", 0, 180],
+  ["GC-000408", null, 0, 140],
+  ["GC-000801", "GC-000798", 1, 60],
+  ["GC-000417", "GC-000606", 0, 30],
+  ["GC-000758", null, 0, 20],
+  ["GC-000021", null, 0, 10],
+  ["GC-001143", "GC-000524", 1, 90],
+  ["GC-000810", "GC-000808", 0, 0],
+  ["GC-000909", "GC-000908", 1, 50],
 ] as const;
 test.each(slots)(
   "%s non-movement attack, using its real predecessor and printed damage",
@@ -34,16 +34,16 @@ test.each(slots)(
       f.hit(d.attacks[i]!.id),
     ]);
     expect(g.s.players.B.active!.damageCounters).toBe(damage / 10);
-    if (id === "P026.11389") expect(g.s.players.A.active!.damageCounters).toBe(5);
-    if (id === "P700.17464" || id === "P426.21881")
+    if (id === "GC-000066") expect(g.s.players.A.active!.damageCounters).toBe(5);
+    if (id === "GC-001143" || id === "GC-000810")
       expect(g.s.players.B.active!.conditions.exclusive?.kind).toBe("confusion");
   },
 );
 test("returning the last opposing Pokemon causes board loss without taking a prize", () => {
-  const d = f.source("P419.12685");
+  const d = f.source("GC-000801");
   if (d.category !== "pokemon") throw Error("pokemon");
   const g = f.testGame(
-    [f.source("P418.12684"), d, pack],
+    [f.source("GC-000798"), d, pack],
     [f.attach(pack), ...opening, evolve(d), f.hit(d.attacks[0]!.id)],
     { tape: [true] },
   );

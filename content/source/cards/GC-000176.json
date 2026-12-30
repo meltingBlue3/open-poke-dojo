@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000176",
+      "printId": 11870,
+      "setCode": "CSV1C",
+      "collectorNumber": "043/127",
+      "slotText": { "E1817": "给这只宝可梦也造成90伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000176",
+        "definitionId": "GC-000176.v1",
+        "name": "三合一磁怪",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 4,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0252", "name": "光亮弹", "cost": [4], "damage": 20 },
+          {
+            "id": "E1817",
+            "name": "大爆炸",
+            "cost": [4, 4],
+            "damage": 90,
+            "recoil": { "user": 90 }
+          }
+        ],
+        "evolvesFrom": "小磁怪"
+      }
+    }
+  ]
+}

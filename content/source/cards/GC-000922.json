@@ -1,0 +1,37 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000922",
+      "printId": 22790,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "001/086"
+    },
+    {
+      "gameplayId": "GC-000922",
+      "printId": 22876,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "087/086"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000922",
+        "definitionId": "GC-000922.v1",
+        "name": "虫宝包",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0626", "name": "虫咬", "cost": [1], "damage": 20 }]
+      }
+    }
+  ]
+}

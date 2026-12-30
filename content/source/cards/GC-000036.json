@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000036",
+      "printId": 20003,
+      "setCode": "CSV10C",
+      "collectorNumber": "052/222",
+      "slotText": {
+        "E2125": "如果这只宝可梦身上附着了「火箭队能量」的话，则追加造成60伤害。",
+        "F0435": "只要这只宝可梦在场上，自己场上所有【基础】宝可梦的「火箭队的宝可梦」不会受到对手宝可梦所使用的招式的效果影响。（已经受到的效果不会消失。）"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000036",
+        "definitionId": "GC-000036.v1",
+        "name": "火箭队的急冻鸟",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [{ "id": "F0435", "name": "抵抗之幕", "script": "std.rocket-veil" }],
+        "attacks": [
+          {
+            "id": "E2125",
+            "name": "暗之冰霜",
+            "cost": [3, 11, 11],
+            "damage": 60,
+            "script": "std.rocket-energy-bonus"
+          }
+        ]
+      }
+    }
+  ]
+}

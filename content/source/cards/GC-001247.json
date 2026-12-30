@@ -1,0 +1,78 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001247",
+      "printId": 17399,
+      "setCode": "CSV8C",
+      "collectorNumber": "022/207",
+      "slotText": {
+        "E3017": "在下一个对手的回合，受到这个招式影响的宝可梦，使用招式所需能量和【撤退】所需能量，各增加1个【无】能量。",
+        "E2168": "给这只宝可梦也造成50伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001247",
+        "definitionId": "GC-001247.v1",
+        "name": "轰擂金刚猩",
+        "category": "pokemon",
+        "hp": 180,
+        "attribute": 1,
+        "retreat": 4,
+        "stage": "stage2",
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E3017",
+            "name": "鼓击",
+            "cost": [1],
+            "damage": 60,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "attack_cost_delta",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              },
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "retreat_delta",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "E2168",
+            "name": "木槌",
+            "cost": [1, 1],
+            "damage": 180,
+            "recoil": {
+              "user": 50
+            }
+          }
+        ],
+        "evolvesFrom": "啪咚猴",
+        "skipFrom": "敲音猴"
+      }
+    }
+  ]
+}

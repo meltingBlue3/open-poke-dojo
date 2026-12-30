@@ -20,11 +20,11 @@ import {
 } from "./m71-fixture.js";
 import { equip, field, opening, pad, paired } from "./m710-fixture.js";
 
-const reboot = source("Y1409"),
-  search = source("Y1517"),
-  switcher = source("Y1521"),
-  blender = source("Y1524"),
-  blower = source("Y1529");
+const reboot = source("GC-001523"),
+  search = source("GC-001610"),
+  switcher = source("GC-001614"),
+  blender = source("GC-001617"),
+  blower = source("GC-001622");
 const futureA = basic("Future A", { ruleTags: ["future"] });
 const futureB = basic("Future B", { ruleTags: ["future"] });
 

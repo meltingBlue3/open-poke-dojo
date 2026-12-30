@@ -6,13 +6,13 @@ import { basic, slot } from "./duel.js";
 import { G, O, check, dummy, pass, pick, play, prompt, source, testGame } from "./m71-fixture.js";
 import { field, item } from "./m710-fixture.js";
 
-const miraidon = source("Y1196");
-const squawkabilly = source("Y1253");
-const ironLeaves = source("Y1383");
-const watchtower = source("Y1632");
-const gravityMountain = source("Y1427");
+const miraidon = source("GC-001376");
+const squawkabilly = source("GC-001413");
+const ironLeaves = source("GC-001506");
+const watchtower = source("GC-001704");
+const gravityMountain = source("GC-001539");
 
-const ironThorns = source("Y1392");
+const ironThorns = source("GC-001510");
 const ordinary = basic("ordinary fixture", {
   abilities: [slot("exempt")],
 });

@@ -3,7 +3,7 @@ import { assertFrozenSourceEvidence, frozenSource } from "./helpers/frozen-sourc
 import { attach, check, dummy, hit, pick, prompt, source, testGame } from "./m71-fixture.js";
 import { evolve, opening } from "./m710-fixture.js";
 
-test.skipIf(!frozenSource)("Y1593 has five distinct I prints", () =>
+test.skipIf(!frozenSource)("GC-001671 has five distinct I prints", () =>
   assertFrozenSourceEvidence([
     {
       unique: [20096, 20196, 20223, 20236, 22360],
@@ -13,15 +13,15 @@ test.skipIf(!frozenSource)("Y1593 has five distinct I prints", () =>
 );
 
 test("Trade discards one to draw two once, Night Ace copies Reshiram with two Darkness", () => {
-  const dark = source("Y463");
+  const dark = source("GC-001790");
   const trade = { kind: "ability", target: 0, slot: "F0165" } as const;
   let hand = 0;
   const g = testGame(
-    [source("P0570"), dummy, source("P0643"), source("Y1593"), dark, dark, dark],
+    [source("GC-000131"), dummy, source("GC-000147"), source("GC-001671"), dark, dark, dark],
     [
       attach(dark),
       ...opening,
-      evolve(source("Y1593")),
+      evolve(source("GC-001671")),
       check((s, g) => {
         hand = s.players.A.hand.length;
         expect(g.actions()).not.toContainEqual({ kind: "attack", attack: "E0673" });

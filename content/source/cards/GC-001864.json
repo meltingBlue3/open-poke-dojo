@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001864",
+      "printId": 8016,
+      "setCode": "CS4bC",
+      "collectorNumber": "132/132",
+      "text": "只可附着于汇流宝可梦，若附在其他宝可梦身上则弃置。附着后可提供任一属性的1个能量，并防止对手宝可梦的特性对此宝可梦造成的效果。"
+    },
+    {
+      "gameplayId": "GC-001864",
+      "printId": 13129,
+      "setCode": "CSVE1C2",
+      "collectorNumber": "175/177",
+      "text": "这张卡牌只能附着于「汇流」宝可梦身上，如果这张卡牌附着于「汇流」宝可梦之外的宝可梦身上的话，则将其放于弃牌区。\n\n只要这张卡牌，被附着于宝可梦身上，就可被视作1个所有属性的能量，且身上附有这张卡牌的宝可梦，不会受到对手宝可梦的特性的效果影响。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001864",
+        "definitionId": "GC-001864.v1",
+        "name": "汇流能量",
+        "category": "energy",
+        "basic": false,
+        "energyProfile": {
+          "units": [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]],
+          "hostTrait": "fusion_strike",
+          "protectAbilities": true
+        }
+      }
+    }
+  ]
+}

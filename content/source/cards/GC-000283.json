@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000283",
+      "printId": 13192,
+      "setCode": "CSV3C",
+      "collectorNumber": "029/130"
+    },
+    {
+      "gameplayId": "GC-000283",
+      "printId": 19363,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "026/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000283",
+        "definitionId": "GC-000283.v1",
+        "name": "炭小侍",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0133", "name": "殴打", "cost": [11], "damage": 10 },
+          { "id": "D1454", "name": "烈焰", "cost": [2, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

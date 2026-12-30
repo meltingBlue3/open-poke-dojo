@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000247",
+      "printId": 22205,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "035/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000247",
+        "definitionId": "GC-000247.v1",
+        "name": "烈腿蝗",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D2036", "name": "下盘踢", "cost": [7], "damage": 60 }],
+        "evolvesFrom": "豆蟋蟀"
+      }
+    }
+  ]
+}

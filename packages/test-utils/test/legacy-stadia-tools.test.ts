@@ -48,7 +48,14 @@ function setup(
     opts.nodes,
   );
   c.rules.granular = false;
-  for (const file of ["Y55", "Y111", "Y386", "Y438", "Y36", "Y154"]) {
+  for (const file of [
+    "GC-001811",
+    "GC-001350",
+    "GC-001757",
+    "GC-001783",
+    "GC-001752",
+    "GC-001632",
+  ]) {
     const { prints, revisions } = JSON.parse(
       readFileSync(
         new URL("../../../content/source/cards/" + file + ".json", import.meta.url),

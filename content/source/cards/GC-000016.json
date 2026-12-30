@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000016",
+      "printId": 11368,
+      "setCode": "151C",
+      "collectorNumber": "005/151",
+      "slotText": { "E0608": "选择这只宝可梦身上附着的1个能量，放于弃牌区。" }
+    },
+    {
+      "gameplayId": "GC-000016",
+      "printId": 12510,
+      "setCode": "CSVE1C1",
+      "collectorNumber": "013/177",
+      "slotText": {
+        "E0608": "选择这只宝可梦身上附着的1个能量，放于弃牌区。"
+      }
+    },
+    {
+      "gameplayId": "GC-000016",
+      "printId": 14018,
+      "setCode": "CSVL1C",
+      "collectorNumber": "091/049",
+      "slotText": {
+        "E0608": "选择这只宝可梦身上附着的1个能量，放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000016",
+        "definitionId": "GC-000016.v1",
+        "name": "火恐龙",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1306", "name": "烈焰", "cost": [2], "damage": 20 },
+          {
+            "id": "E0608",
+            "name": "大字爆炎",
+            "cost": [2, 2, 2],
+            "damage": 90,
+            "a5Effect": [{ "kind": "discard_attached_energy", "target": "active", "count": 1 }]
+          }
+        ],
+        "evolvesFrom": "小火龙"
+      }
+    }
+  ]
+}

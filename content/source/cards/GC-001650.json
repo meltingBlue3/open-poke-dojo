@@ -1,0 +1,39 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001650",
+      "printId": 19503,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "166/208",
+      "text": "选择自己牌库中最多5张「宝可梦道具」，在给对手看过之后，加入手牌。并重洗牌库。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001650",
+        "definitionId": "GC-001650.v1",
+        "name": "寻宝装置",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "deck",
+        "effect": [
+          {
+            "kind": "search_deck",
+            "max": 5,
+            "allowZero": true,
+            "reveal": true,
+            "predicate": {
+              "kind": "subtype",
+              "value": "pokemon_tool"
+            }
+          },
+          {
+            "kind": "shuffle_deck"
+          }
+        ],
+        "ruleTags": ["ace_spec"]
+      }
+    }
+  ]
+}

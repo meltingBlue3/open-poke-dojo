@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000375",
+      "printId": 16813,
+      "setCode": "CSVSC",
+      "collectorNumber": "042/066"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000375",
+        "definitionId": "GC-000375.v1",
+        "name": "噗隆隆",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 8,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0219", "name": "冲撞", "cost": [11, 11], "damage": 30 }]
+      }
+    }
+  ]
+}

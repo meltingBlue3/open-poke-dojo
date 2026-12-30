@@ -10,6 +10,8 @@ last_reviewed: 2026-12-30
 
 ## 1. 当前基线状态
 
+[M3a 统一玩法身份](../archive/milestones/canonical-gc-ids-m3a.md)将 1,878 个正式分片切换为 Silver 永久编号；不增删印刷，不调整赛制。M3b 的工作与本次迁移分开验收。
+
 [M7.22b 标准重印](../archive/milestones/std-silver-m722b.md)已切读 Silver v2，归并 5 个错录分片并补入 228 张印刷。9 张同号基本能量待资格复核。M2c 再评估 A–F 候选的赛制归属。
 
 [M7.22a 标准高频竞技卡](../archive/milestones/std-meta-m722a.md)新增 72 张印刷、22 个玩法身份。待评估手牌进化禁令、进化宝可梦直接登场和昏厥特性响应。

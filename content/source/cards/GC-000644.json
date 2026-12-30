@@ -1,0 +1,64 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000644",
+      "printId": 14719,
+      "setCode": "CSV5C",
+      "collectorNumber": "062/129",
+      "slotText": {
+        "E1874": "将对手牌库上方2张卡牌放于弃牌区。",
+        "E1802": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000644",
+        "definitionId": "GC-000644.v1",
+        "name": "顿甲",
+        "category": "pokemon",
+        "hp": 150,
+        "attribute": 6,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1874",
+            "name": "山崩",
+            "cost": [11, 11],
+            "damage": 30,
+            "a5Effect": [
+              { "kind": "behavior", "id": "rules.discard-opponent-top", "params": { "count": 2 } }
+            ]
+          },
+          {
+            "id": "E1802",
+            "name": "大回转",
+            "cost": [6, 6, 11],
+            "damage": 160,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "小小象"
+      }
+    }
+  ]
+}

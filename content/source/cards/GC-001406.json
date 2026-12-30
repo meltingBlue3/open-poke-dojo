@@ -1,0 +1,123 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001406",
+      "printId": 12679,
+      "setCode": "CSV2C",
+      "collectorNumber": "021/128",
+      "slotText": {
+        "E0322": "将自己所有宝可梦的HP，各回复「30」。",
+        "E0338": "这个招式的伤害，会被减少相当于这只宝可梦身上放置的伤害指示物数量×10的数值。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001406",
+      "printId": 12796,
+      "setCode": "CSV2C",
+      "collectorNumber": "138/128",
+      "slotText": {
+        "E0322": "将自己所有宝可梦的HP，各回复「30」。",
+        "E0338": "这个招式的伤害，会被减少相当于这只宝可梦身上放置的伤害指示物数量×10的数值。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001406",
+      "printId": 12811,
+      "setCode": "CSV2C",
+      "collectorNumber": "153/128",
+      "slotText": {
+        "E0322": "将自己所有宝可梦的HP，各回复「30」。",
+        "E0338": "这个招式的伤害，会被减少相当于这只宝可梦身上放置的伤害指示物数量×10的数值。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001406",
+      "printId": 12819,
+      "setCode": "CSV2C",
+      "collectorNumber": "161/128",
+      "slotText": {
+        "E0322": "将自己所有宝可梦的HP，各回复「30」。",
+        "E0338": "这个招式的伤害，会被减少相当于这只宝可梦身上放置的伤害指示物数量×10的数值。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001406",
+      "printId": 13938,
+      "setCode": "CSVL1C",
+      "collectorNumber": "011/049",
+      "slotText": {
+        "E0322": "将自己所有宝可梦的HP，各回复「30」。",
+        "E0338": "这个招式的伤害，会被减少相当于这只宝可梦身上放置的伤害指示物数量×10的数值。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001406",
+      "printId": 14040,
+      "setCode": "CSVL1C",
+      "collectorNumber": "113/049",
+      "slotText": {
+        "E0322": "将自己所有宝可梦的HP，各回复「30」。",
+        "E0338": "这个招式的伤害，会被减少相当于这只宝可梦身上放置的伤害指示物数量×10的数值。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001406",
+      "printId": 15469,
+      "setCode": "CSVE2pC2",
+      "collectorNumber": "014/024",
+      "slotText": {
+        "E0322": "将自己所有宝可梦的HP，各回复「30」。",
+        "E0338": "这个招式的伤害，会被减少相当于这只宝可梦身上放置的伤害指示物数量×10的数值。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001406",
+        "definitionId": "GC-001406.v1",
+        "name": "骨纹巨声鳄ex",
+        "category": "pokemon",
+        "hp": 340,
+        "attribute": 2,
+        "retreat": 3,
+        "stage": "stage2",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0322",
+            "name": "活力之歌",
+            "cost": [2],
+            "damage": 50,
+            "a5Effect": [{ "kind": "heal", "target": "own_board", "amount": 30 }]
+          },
+          {
+            "id": "E0338",
+            "name": "燃烧之声",
+            "cost": [2, 2],
+            "damage": 270,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": -10,
+              "expr": { "kind": "damage_counters", "scope": "self" }
+            }
+          }
+        ],
+        "evolvesFrom": "炙烫鳄",
+        "skipFrom": "呆火鳄"
+      }
+    }
+  ]
+}

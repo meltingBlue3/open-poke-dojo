@@ -30,16 +30,16 @@ function setup(a: number[], b = [209], tape: (number[] | boolean)[] = []) {
   const c = config(a, b, tape);
   c.rules.granular = false;
   for (const id of [
-    "P035",
-    "P036",
-    "P109",
-    "Y582",
-    "P840",
-    "P842",
-    "P821",
-    "P822",
-    "P823",
-    "Y593",
+    "GC-000079",
+    "GC-000082",
+    "GC-000481",
+    "GC-001820",
+    "GC-001276",
+    "GC-001284",
+    "GC-001255",
+    "GC-001257",
+    "GC-001259",
+    "GC-001831",
   ]) {
     const row = JSON.parse(
       readFileSync(
@@ -71,7 +71,7 @@ const legalTrainer = (s: MatchState, print: number) =>
   actions(s).some((a) => a.kind === "trainer" && a.cards.includes(ref(s, print)));
 
 it.each([true, false])(
-  "P842 only allows Basic opposing Bench targets and respects coin %s",
+  "GC-001284 only allows Basic opposing Bench targets and respects coin %s",
   (heads) => {
     const c = setup([5190, 5192], [209, 5190, 5192, 209], [heads]);
     let s = opening(c, [], [1, 3]);
@@ -90,7 +90,7 @@ it.each([true, false])(
     } else expect(s.next.type).toBe("action");
   },
 );
-it("P842 cannot activate if only opposing evolved Bench exists", () => {
+it("GC-001284 cannot activate if only opposing evolved Bench exists", () => {
   let s = opening(setup([5190, 5192], [209, 5190, 5192]), [], [1]);
   s = evolve(cycle(s), 5192);
   s = pass(s);
@@ -100,7 +100,7 @@ it("P842 cannot activate if only opposing evolved Bench exists", () => {
   expect(actions(s)).not.toContainEqual(ability);
 });
 
-it("P109 Awakening directly evolves freshly entered source and activates Y582 gas", () => {
+it("GC-000481 Awakening directly evolves freshly entered source and activates GC-001820 gas", () => {
   const c = setup([209], [5210, 7], [permutation().slice(0, 45)]);
   c.decks.B[18] = 5211;
   let s = pass(opening(c));
@@ -120,31 +120,34 @@ it("P109 Awakening directly evolves freshly entered source and activates Y582 ga
   );
 });
 
-it.each([true, false])("Y593 can select Active + Bench; missing second evolution=%s", (missing) => {
-  const c = setup([5210, 5210, 5233], [209], [permutation().slice(0, missing ? 44 : 43)]);
-  c.decks.A[18] = 5211;
-  if (!missing) c.decks.A[19] = 5211;
-  let s = opening(c, [1]);
-  expect(legalTrainer(s, 5233)).toBe(false);
-  s = cycle(s);
-  expect(legalTrainer(s, 5233)).toBe(true);
-  s = cold(use(s, 5233));
-  expect(currentPrompt(s)).toMatchObject({ kind: "select_cards", zone: "field", min: 1, max: 2 });
-  expect(currentPrompt(s).candidates!.map((c) => c.host)).toEqual([0, 1]);
-  s = cold(select(s, ...currentPrompt(s).options.map(String)));
-  s = cold(select(s, search(s, 5211)));
-  if (missing) {
-    expect(currentPrompt(s).options).toEqual([]);
-    s = cold(select(s));
-  } else s = cold(select(s, search(s, 5211)));
-  expect(prints(s, [top(active(s)), top(s.players.A.bench[0]!)])).toEqual([
-    5211,
-    missing ? 5210 : 5211,
-  ]);
-  expect(s.players.A.deckEpoch).toBeGreaterThan(1);
-});
+it.each([true, false])(
+  "GC-001831 can select Active + Bench; missing second evolution=%s",
+  (missing) => {
+    const c = setup([5210, 5210, 5233], [209], [permutation().slice(0, missing ? 44 : 43)]);
+    c.decks.A[18] = 5211;
+    if (!missing) c.decks.A[19] = 5211;
+    let s = opening(c, [1]);
+    expect(legalTrainer(s, 5233)).toBe(false);
+    s = cycle(s);
+    expect(legalTrainer(s, 5233)).toBe(true);
+    s = cold(use(s, 5233));
+    expect(currentPrompt(s)).toMatchObject({ kind: "select_cards", zone: "field", min: 1, max: 2 });
+    expect(currentPrompt(s).candidates!.map((c) => c.host)).toEqual([0, 1]);
+    s = cold(select(s, ...currentPrompt(s).options.map(String)));
+    s = cold(select(s, search(s, 5211)));
+    if (missing) {
+      expect(currentPrompt(s).options).toEqual([]);
+      s = cold(select(s));
+    } else s = cold(select(s, search(s, 5211)));
+    expect(prints(s, [top(active(s)), top(s.players.A.bench[0]!)])).toEqual([
+      5211,
+      missing ? 5210 : 5211,
+    ]);
+    expect(s.players.A.deckEpoch).toBeGreaterThan(1);
+  },
+);
 
-it("P823 returns the other Pokemon's full evolution stack and attachments, not itself, even with empty deck", () => {
+it("GC-001259 returns the other Pokemon's full evolution stack and attachments, not itself, even with empty deck", () => {
   const c = setup([5220, 5220, 5221, 5221, 5222, 1, 31004], [209]);
   // Place draw-to-empty item into next own draw; this is a real legal engine action.
   c.decks.A[15] = 30016;
@@ -168,7 +171,7 @@ it("P823 returns the other Pokemon's full evolution stack and attachments, not i
   expect(prints(s, s.players.A.discard)).not.toContain(5221);
 });
 
-it("Y593 permits one host and excludes a freshly played Basic on a later turn", () => {
+it("GC-001831 permits one host and excludes a freshly played Basic on a later turn", () => {
   const c = setup([5210, 5210, 5233], [209], [permutation().slice(0, 44)]);
   c.decks.A[18] = 5211;
   let s = cycle(opening(c));

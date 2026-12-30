@@ -5,8 +5,8 @@ import { basic, order, scenario } from "./duel.js";
 import { G, source, play, check, notPlayable, testGame, hit, pass } from "./m71-fixture.js";
 import type { ScenarioStep } from "./table-scenarios.js";
 
-const stamp = source("Y1462"),
-  catcher = source("Y1406"),
+const stamp = source("GC-001564"),
+  catcher = source("GC-001520"),
   active = basic("low HP", { hp: 10 }),
   backup = basic("backup");
 const loss: ScenarioStep[] = [

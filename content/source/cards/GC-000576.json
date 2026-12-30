@@ -1,0 +1,49 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000576",
+      "printId": 13197,
+      "setCode": "CSV3C",
+      "collectorNumber": "034/130",
+      "slotText": { "E1137": "回复这只宝可梦「20」HP。" }
+    },
+    {
+      "gameplayId": "GC-000576",
+      "printId": 16089,
+      "setCode": "CSVL2C",
+      "collectorNumber": "096/052",
+      "slotText": {
+        "E1137": "回复这只宝可梦「20」HP。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000576",
+        "definitionId": "GC-000576.v1",
+        "name": "玛力露",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1137",
+            "name": "泡沫吸取",
+            "cost": [3, 11],
+            "damage": 20,
+            "a5Effect": [{ "kind": "heal", "target": "source", "amount": 20 }]
+          }
+        ]
+      }
+    }
+  ]
+}

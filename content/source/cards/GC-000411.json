@@ -1,0 +1,146 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000411",
+      "printId": 11898,
+      "setCode": "CSV1C",
+      "collectorNumber": "071/127",
+      "slotText": {
+        "E0050": "造成对手已经获得的奖赏卡张数×70伤害。",
+        "E0059": "给这只宝可梦也造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000411",
+      "printId": 13958,
+      "setCode": "CSVL1C",
+      "collectorNumber": "031/049",
+      "slotText": {
+        "E0050": "造成对手已经获得的奖赏卡张数×70伤害。",
+        "E0059": "给这只宝可梦也造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000411",
+      "printId": 13999,
+      "setCode": "CSVL1C",
+      "collectorNumber": "072/049",
+      "slotText": {
+        "E0050": "造成对手已经获得的奖赏卡张数×70伤害。",
+        "E0059": "给这只宝可梦也造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000411",
+      "printId": 14173,
+      "setCode": "CSVE2C1",
+      "collectorNumber": "074/207",
+      "slotText": {
+        "E0050": "造成对手已经获得的奖赏卡张数×70伤害。",
+        "E0059": "给这只宝可梦也造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000411",
+      "printId": 15428,
+      "setCode": "CBB3C",
+      "collectorNumber": "18 01/07",
+      "slotText": {
+        "E0050": "造成对手已经获得的奖赏卡张数×70伤害。",
+        "E0059": "给这只宝可梦也造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000411",
+      "printId": 15429,
+      "setCode": "CBB3C",
+      "collectorNumber": "18 02/07",
+      "slotText": {
+        "E0050": "造成对手已经获得的奖赏卡张数×70伤害。",
+        "E0059": "给这只宝可梦也造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000411",
+      "printId": 15430,
+      "setCode": "CBB3C",
+      "collectorNumber": "18 03/07",
+      "slotText": {
+        "E0050": "造成对手已经获得的奖赏卡张数×70伤害。",
+        "E0059": "给这只宝可梦也造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000411",
+      "printId": 15431,
+      "setCode": "CBB3C",
+      "collectorNumber": "18 04/07",
+      "slotText": {
+        "E0050": "造成对手已经获得的奖赏卡张数×70伤害。",
+        "E0059": "给这只宝可梦也造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000411",
+      "printId": 15432,
+      "setCode": "CBB3C",
+      "collectorNumber": "18 05/07",
+      "slotText": {
+        "E0050": "造成对手已经获得的奖赏卡张数×70伤害。",
+        "E0059": "给这只宝可梦也造成50伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000411",
+      "printId": 15433,
+      "setCode": "CBB3C",
+      "collectorNumber": "18 06/07",
+      "slotText": {
+        "E0050": "造成对手已经获得的奖赏卡张数×70伤害。",
+        "E0059": "给这只宝可梦也造成50伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000411",
+        "definitionId": "GC-000411.v1",
+        "name": "弃世猴",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 6,
+        "retreat": 2,
+        "stage": "stage2",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0050",
+            "name": "愤怒之拳",
+            "cost": [6],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 70,
+              "expr": { "kind": "taken_prizes", "scope": "opponent" }
+            }
+          },
+          {
+            "id": "E0059",
+            "name": "裂爆拳",
+            "cost": [6, 6],
+            "damage": 170,
+            "recoil": { "user": 50 }
+          }
+        ],
+        "evolvesFrom": "火暴猴",
+        "skipFrom": "猴怪"
+      }
+    }
+  ]
+}

@@ -30,7 +30,7 @@ const read = (file: string) => JSON.parse(readFileSync(new URL(file, root), "utf
 test.skipIf(!frozenSource)("M7.22a seven-column print and mirror evidence", () =>
   assertFrozenSourceEvidence([evidence]),
 );
-test("M7.22a preserves all nine other formats and 33 rosters from 95a09b7", () => {
+test("M7.22a preserves all nine other formats and 33 rosters, normalized to M3a permanent IDs", () => {
   const lock = read("authoring.lock.json");
   expect(lock.rosters).toHaveLength(33);
   expect(lock.formats).toHaveLength(10);
@@ -40,7 +40,7 @@ test("M7.22a preserves all nine other formats and 33 rosters from 95a09b7", () =
     createHash("sha256")
       .update(JSON.stringify([lock.formats.slice(1), lock.rosters]))
       .digest("hex"),
-  ).toBe("d8f7b9f350b3d3cf9783cf1c7ee796bcad4a7f8f1cc775eb0a1f759ea4f5f25f");
+  ).toBe("e4995bbb2f9302bdae7239c58a0897b15b469e81ec8fa8f91aa7bf8ad8acede6");
 });
 test("M7.22a registers only distinct prints with complete Standard evolution lines", () => {
   const key = "wishlab-std-meta-m722a";
@@ -80,5 +80,5 @@ test("M7.22a registers only distinct prints with complete Standard evolution lin
         ).toBe(true);
     }
   }
-  expect(prints.find((p) => p.printId === 22389)?.gameplayId).toBe("Y1397");
+  expect(prints.find((p) => p.printId === 22389)?.gameplayId).toBe("GC-001513");
 });

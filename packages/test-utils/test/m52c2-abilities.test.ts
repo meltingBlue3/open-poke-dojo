@@ -39,7 +39,7 @@ function radarReady(remaining: number, alternate = false) {
 }
 const radar = { kind: "ability", target: 0, slot: "F0453" } as const;
 test.each([1, 3])(
-  "P826 privately reorders %i cards, reject non-permutation and restore",
+  "GC-001264 privately reorders %i cards, reject non-permutation and restore",
   (remaining) => {
     const ready = radarReady(remaining);
     const deck = ready.players.B.deck.slice();
@@ -64,12 +64,12 @@ test.each([1, 3])(
     expect(actions(done)).not.toContainEqual(radar);
   },
 );
-test("P826 uses opponent deck nonempty, rejects empty even with own deck nonempty", () => {
+test("GC-001264 uses opponent deck nonempty, rejects empty even with own deck nonempty", () => {
   const s = radarReady(0);
   expect(s.players.A.deck.length).toBeGreaterThan(0);
   rejected(s, radar);
 });
-test("P826 reorder hidden variants have identical unprivileged views at both decision and settlement", () => {
+test("GC-001264 reorder hidden variants have identical unprivileged views at both decision and settlement", () => {
   const a = activate(radarReady(3), radar.slot);
   const b = activate(radarReady(3, true), radar.slot);
   const compare = (x: typeof a, y: typeof a) => {
@@ -100,7 +100,7 @@ function prizeReady(empty: boolean, alternate = false) {
   return checked(evolve(pass(s), 5194));
 }
 const swap = { kind: "ability", target: 0, slot: "F0271" } as const;
-test("P866 swaps one opponent face-down Prize with deck top, remains face-down and never publishes prints", () => {
+test("GC-001311 swaps one opponent face-down Prize with deck top, remains face-down and never publishes prints", () => {
   const ready = prizeReady(false);
   const a = activate(ready, swap.slot);
   expect(currentPrompt(a)).toMatchObject({
@@ -134,11 +134,11 @@ test("P866 swaps one opponent face-down Prize with deck top, remains face-down a
     expect(readFormal(done, observer)).toEqual(readFormal(other, observer));
   }
 });
-test("P866 rejects ability with opponent deck empty", () => {
+test("GC-001311 rejects ability with opponent deck empty", () => {
   rejected(prizeReady(true), swap);
 });
 
-test.each([1, 6])("P866 cannot select any of %i face-up rival Prizes", (n) => {
+test.each([1, 6])("GC-001311 cannot select any of %i face-up rival Prizes", (n) => {
   const c = formal(
     [5193, 5194],
     [31030, 30016],
@@ -160,7 +160,7 @@ test.each([1, 6])("P866 cannot select any of %i face-up rival Prizes", (n) => {
   }
 });
 
-test("P826 printed Brainwave damage scales with attached Psychic units", () => {
+test("GC-001264 printed Brainwave damage scales with attached Psychic units", () => {
   const c = neutralDefender(formal([5186, 5187, 5188, 1, 5, 5]));
   let s = attach(opening(seeded(c)), 1);
   s = attach(evolve(cycle(s), 5187), 5);

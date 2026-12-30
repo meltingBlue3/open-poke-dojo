@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { dump } from "./card-batch-io.mjs";
 import { refresh } from "./card-batch-sync.mjs";
 
-export async function createBatchSource(source) {
+export async function createBatchSource(source, gameplayId = "P163") {
   const save = (file, value) => dump(join(source, file), value);
   mkdirSync(join(source, "presets"), { recursive: true });
   save("release.json", { version: "batch-test" });
@@ -14,8 +14,8 @@ export async function createBatchSource(source) {
     second: { uri: "urn:test:second", revision: "v1" },
   });
   const definition = {
-    gameplayId: "P163",
-    definitionId: "P163.v1",
+    gameplayId,
+    definitionId: gameplayId + ".v1",
     name: "咕咕",
     category: "pokemon",
     basic: true,
@@ -34,7 +34,7 @@ export async function createBatchSource(source) {
     setCode: i === 0 ? "CSVM0" : "CSV1C",
     collectorNumber: String(printId),
   }));
-  save("cards/P163.json", { prints, revisions: [{ definition }] });
+  save("cards/" + gameplayId + ".json", { prints, revisions: [{ definition }] });
   save("reviewed-definitions.json", [definition.definitionId]);
   save("formats/01-standard.json", {
     id: "standard",

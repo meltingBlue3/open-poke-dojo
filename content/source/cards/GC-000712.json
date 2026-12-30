@@ -1,0 +1,45 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000712",
+      "printId": 11900,
+      "setCode": "CSV1C",
+      "collectorNumber": "073/127",
+      "slotText": {
+        "E2588": "选择对手战斗宝可梦所拥有的1个招式。在下一个对手的回合，受到这个招式影响的宝可梦，将无法使用被选择的招式。",
+        "E1625": "抛掷1次硬币如果为反面，则这个招式失败。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000712",
+        "definitionId": "GC-000712.v1",
+        "name": "恰雷姆",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 5, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2588",
+            "name": "精准击穴",
+            "cost": [6],
+            "damage": 30,
+            "a5Effect": [{ "kind": "behavior", "id": "lock.attack" }]
+          },
+          { "id": "E1625", "name": "单回踢", "cost": [6], "damage": 90, "coin": "fail_on_tails" }
+        ],
+        "evolvesFrom": "玛沙那"
+      }
+    }
+  ]
+}

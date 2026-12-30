@@ -1,0 +1,87 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000024",
+      "printId": 11370,
+      "setCode": "151C",
+      "collectorNumber": "007/151",
+      "slotText": {
+        "E0522": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000024",
+      "printId": 12517,
+      "setCode": "CSVE1C1",
+      "collectorNumber": "024/177",
+      "slotText": {
+        "E0522": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000024",
+      "printId": 14019,
+      "setCode": "CSVL1C",
+      "collectorNumber": "092/049",
+      "slotText": {
+        "E0522": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000024",
+      "printId": 15464,
+      "setCode": "PROMOSV151m3",
+      "collectorNumber": "099/SV-P",
+      "slotText": {
+        "E0522": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000024",
+        "definitionId": "GC-000024.v1",
+        "name": "杰尼龟",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0522",
+            "name": "缩入壳中",
+            "cost": [3],
+            "damage": 0,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  {
+                    "kind": "modifier",
+                    "side": "self",
+                    "modifier": {
+                      "kind": "prevent_attack_damage",
+                      "scope": "entity",
+                      "duration": "until_end_of_opponent_next_turn",
+                      "value": 1
+                    }
+                  }
+                ],
+                "tails": []
+              }
+            ]
+          },
+          { "id": "D1307", "name": "火箭头锤", "cost": [3, 3], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

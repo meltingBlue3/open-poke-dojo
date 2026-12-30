@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000381",
+      "printId": 16814,
+      "setCode": "CSVSC",
+      "collectorNumber": "043/066"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000381",
+        "definitionId": "GC-000381.v1",
+        "name": "普隆隆姆",
+        "category": "pokemon",
+        "hp": 150,
+        "attribute": 8,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1724", "name": "粗野冲刺", "cost": [8, 11, 11], "damage": 100 }],
+        "evolvesFrom": "噗隆隆"
+      }
+    }
+  ]
+}

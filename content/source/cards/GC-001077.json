@@ -1,0 +1,56 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001077",
+      "printId": 22840,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "051/086",
+      "slotText": {
+        "E1052": "在上一个对手的回合，如果自己的宝可梦受到招式的伤害而【昏厥】的话，则追加造成80伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-001077",
+      "printId": 22922,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "133/086",
+      "slotText": {
+        "E1052": "在上一个对手的回合，如果自己的宝可梦受到招式的伤害而【昏厥】的话，则追加造成80伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001077",
+        "definitionId": "GC-001077.v1",
+        "name": "代拉基翁",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 6,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1052",
+            "name": "报仇",
+            "cost": [6, 11],
+            "damage": 50,
+            "damageExpr": {
+              "kind": "if",
+              "cond": { "kind": "lost_on_last_opponent_turn", "byAttackDamage": true },
+              "then": { "kind": "const", "value": 80 }
+            }
+          },
+          { "id": "D2078", "name": "大地粉碎", "cost": [6, 6, 11], "damage": 100 }
+        ]
+      }
+    }
+  ]
+}

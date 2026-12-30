@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000300",
+      "printId": 17445,
+      "setCode": "CSV8C",
+      "collectorNumber": "068/207"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000300",
+        "definitionId": "GC-000300.v1",
+        "name": "光蚪仔",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0046", "name": "撞击", "cost": [11], "damage": 10 },
+          { "id": "D0469", "name": "电球", "cost": [4, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

@@ -19,13 +19,13 @@ import {
 } from "./m71-fixture.js";
 import { item, opening, pad, paired, prize, promote, secret } from "./m710-fixture.js";
 
-const clive = source("Y1351"),
-  ortega = source("Y1322"),
-  xerosic = source("Y1484"),
-  letter = source("Y1468"),
-  kofu = source("Y1488"),
-  archer = source("Y1623");
-const supporter = source("Y1295"),
+const clive = source("GC-001481"),
+  ortega = source("GC-001464"),
+  xerosic = source("GC-001584"),
+  letter = source("GC-001569"),
+  kofu = source("GC-001588"),
+  archer = source("GC-001695");
+const supporter = source("GC-001443"),
   emptyRival = item("discard rival", {
     kind: "move_hand",
     side: "opponent",

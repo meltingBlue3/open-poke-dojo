@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000482",
+      "printId": 11472,
+      "setCode": "151C",
+      "collectorNumber": "109/151",
+      "slotText": { "E0966": "令对手的战斗宝可梦陷入【混乱】状态。" }
+    },
+    {
+      "gameplayId": "GC-000482",
+      "printId": 15524,
+      "setCode": "CSVE2C2",
+      "collectorNumber": "086/207",
+      "slotText": {
+        "E0966": "令对手的战斗宝可梦陷入【混乱】状态。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000482",
+        "definitionId": "GC-000482.v1",
+        "name": "瓦斯弹",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0966",
+            "name": "奇异瓦斯",
+            "cost": [11, 11],
+            "damage": 20,
+            "a5Effect": [
+              { "kind": "condition", "side": "opponent", "spec": { "kind": "confusion" } }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

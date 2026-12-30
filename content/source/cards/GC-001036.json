@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001036",
+      "printId": 22798,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "009/086",
+      "slotText": {
+        "E1370": "抛掷1次硬币，如果为正面，则选择对手战斗宝可梦身上附着的1个能量，放于弃牌区。"
+      }
+    },
+    {
+      "gameplayId": "GC-001036",
+      "printId": 22883,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "094/086",
+      "slotText": {
+        "E1370": "抛掷1次硬币，如果为正面，则选择对手战斗宝可梦身上附着的1个能量，放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001036",
+        "definitionId": "GC-001036.v1",
+        "name": "敏捷虫",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1370",
+            "name": "酸液炸弹",
+            "cost": [1],
+            "damage": 50,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [
+                  { "kind": "discard_attached_energy", "target": "opponent_active", "count": 1 }
+                ],
+                "tails": []
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "小嘴蜗"
+      }
+    }
+  ]
+}

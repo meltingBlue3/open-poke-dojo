@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000617",
+      "printId": 13244,
+      "setCode": "CSV3C",
+      "collectorNumber": "081/130"
+    },
+    {
+      "gameplayId": "GC-000617",
+      "printId": 13968,
+      "setCode": "CSVL1C",
+      "collectorNumber": "041/049"
+    },
+    {
+      "gameplayId": "GC-000617",
+      "printId": 14006,
+      "setCode": "CSVL1C",
+      "collectorNumber": "079/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000617",
+        "definitionId": "GC-000617.v1",
+        "name": "狃拉",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1478", "name": "亮爪", "cost": [7], "damage": 20 }]
+      }
+    }
+  ]
+}

@@ -39,7 +39,7 @@ const counts = (a: number, b: number): ScenarioStep =>
     expect(s.players.B.active!.damageCounters).toBe(b);
   });
 it.each([0, 1])("Jet switches only when attached from hand to a bench slot %i", (slot) => {
-  const t = source("Y1329"),
+  const t = source("GC-001471"),
     bench = basic("jet passenger");
   testGame(
     [dummy, t, bench],
@@ -57,8 +57,8 @@ it.each([0, 1])("Jet switches only when attached from hand to a bench slot %i", 
   );
 });
 it("Boomerang returns after the host attack, but an opponent hammer keeps it discarded", () => {
-  const t = source("Y1493"),
-    hammer = source("Y29"),
+  const t = source("GC-001594"),
+    hammer = source("GC-001738"),
     mon = basic("boomer", {
       attacks: [
         {
@@ -87,7 +87,7 @@ it("Boomerang returns after the host attack, but an opponent hammer keeps it dis
   );
 });
 it("Medical heals the actual damaged bench host by 30, not the active", () => {
-  const t = source("Y1356");
+  const t = source("GC-001486");
   testGame(
     [dummy, t, basic("bench")],
     [
@@ -111,7 +111,7 @@ const reattach = (c: CardDefinition): CardDefinition => ({
     { kind: "attach_deck_energy", max: 1, specialOnly: true, energyName: c.name, sameHost: true },
   ],
 });
-it.each(["Y1356", "Y1548"])("%s does not trigger on a deck attachment", (gid) => {
+it.each(["GC-001486", "GC-001641"])("%s does not trigger on a deck attachment", (gid) => {
   const t = source(gid),
     item = reattach(t);
   testGame(
@@ -132,11 +132,11 @@ it.each(["Y1356", "Y1548"])("%s does not trigger on a deck attachment", (gid) =>
   );
 });
 it("Rich energy: ACE SPEC, draw four from hand", () => {
-  const t = source("Y1548");
+  const t = source("GC-001641");
   expect(t.ruleTags).toContain("ace_spec");
   testGame([dummy, t], [attach(t), check((s) => expect(s.players.A.hand).toHaveLength(10))]);
 });
-it.each(["Y1634", "Y646"])(
+it.each(["GC-001706", "GC-001839"])(
   "%s reserves two counters for active damage, never for bench damage",
   (gid) => {
     const t = source(gid);
@@ -144,7 +144,7 @@ it.each(["Y1634", "Y646"])(
       testGame(
         [dummy, t, basic("bench")],
         [
-          gid === "Y646" ? equip(t, slot) : attach(t, slot),
+          gid === "GC-001839" ? equip(t, slot) : attach(t, slot),
           pass,
           hit("wave"),
           counts(5, slot ? 0 : 2),
@@ -153,9 +153,9 @@ it.each(["Y1634", "Y646"])(
       );
   },
 );
-it.each(["Y1673", "Y1690"])("%s recomputes energy across evolution and expiry", (gid) => {
+it.each(["GC-001714", "GC-001724"])("%s recomputes energy across evolution and expiry", (gid) => {
   const t = source(gid),
-    prism = gid === "Y1673";
+    prism = gid === "GC-001714";
   const units = (expected: number[][]): ScenarioStep =>
     check((s, g) =>
       expect(queryEffectiveEnergyUnits(rulesPosition(s, g.scripts), s.players.A.active!)).toEqual(
@@ -180,7 +180,7 @@ it.each(["Y1673", "Y1690"])("%s recomputes energy across evolution and expiry", 
 it.each([true, false])(
   "Binding Mochi only adds 40 against active and only when poisoned: %s",
   (poison) => {
-    const t = source("Y1476"),
+    const t = source("GC-001578"),
       condition: CardDefinition = {
         ...identity("poison"),
         category: "trainer",
@@ -205,7 +205,7 @@ it.each([true, false])(
 );
 
 const mon = basic("second host"),
-  psych = source("Y461");
+  psych = source("GC-001788");
 const filler = (n: number) => Array<CardDefinition>(n).fill(G);
 const privateState = check((s, g) => {
   const copy = structuredClone(s),
@@ -215,7 +215,7 @@ const privateState = check((s, g) => {
   expect(restoreMatch(copy, g.config, g.scripts).status).not.toBe("restored");
 });
 it("Moonlit Hill requires basic Psychic in hand, heals all own damaged, once per turn", () => {
-  const t = source("Y1264"),
+  const t = source("GC-001423"),
     wave = basic("spread", {
       attacks: [
         { id: "wave", name: "wave", cost: [], damage: 50, targets: { all: true, benchDamage: 50 } },
@@ -240,7 +240,7 @@ it("Moonlit Hill requires basic Psychic in hand, heals all own damaged, once per
   );
 });
 it("Glass Trumpet gated by Tera, attaches to two distinct Colorless bench targets", () => {
-  const t = source("Y1519"),
+  const t = source("GC-001612"),
     c = pay(2),
     tera = basic("tera", { ruleTags: ["tera"] }),
     neutral = basic("neutral", { attribute: Energy.Colorless });
@@ -265,7 +265,7 @@ it("Glass Trumpet gated by Tera, attaches to two distinct Colorless bench target
   );
 });
 it("Poppy keeps one source and one other destination, 1 or 2 actual Energy cards", () => {
-  const t = source("Y1353");
+  const t = source("GC-001483");
   testGame(
     [dummy, t, mon, G, G],
     [
@@ -291,7 +291,7 @@ it("Poppy keeps one source and one other destination, 1 or 2 actual Energy cards
   );
 });
 it("Janine attaches to distinct Darkness hosts only and poisons the active iff attached", () => {
-  const t = source("Y1481"),
+  const t = source("GC-001582"),
     dark = basic("Dark", { attribute: Energy.Darkness }),
     energy: CardDefinition = {
       ...identity("dark energy"),
@@ -319,8 +319,8 @@ it("Janine attaches to distinct Darkness hosts only and poisons the active iff a
     );
 });
 it("Geeta seat-scoped lock covers a new arrival switched active, expires on time and never locks the rival", () => {
-  const t = source("Y1361"),
-    jet = source("Y1329"),
+  const t = source("GC-001489"),
+    jet = source("GC-001471"),
     newcomer = basic("newcomer");
   const blocked = check((_, g) => expect(g.actions().some((a) => a.kind === "attack")).toBe(false));
   testGame(
@@ -343,9 +343,9 @@ it("Geeta seat-scoped lock covers a new arrival switched active, expires on time
   );
 });
 it("Janine splits two basic Darkness cards across distinct hosts, permits zero and rejects a forged host", () => {
-  const t = source("Y1481"),
+  const t = source("GC-001582"),
     d = basic("eligible", { attribute: Energy.Darkness }),
-    energy = source("Y463");
+    energy = source("GC-001790");
   for (const n of [0, 2])
     testGame(
       [d, t, d, ...filler(12), energy, energy],
@@ -365,7 +365,7 @@ it("Janine splits two basic Darkness cards across distinct hosts, permits zero a
     );
 });
 it("Moonlit Hill will not accept ordinary hand cards or non-Psychic basic energy", () => {
-  const t = source("Y1264");
+  const t = source("GC-001423");
   testGame(
     [dummy, t, ...filler(14)],
     [

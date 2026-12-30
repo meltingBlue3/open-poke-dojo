@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000255",
+      "printId": 14277,
+      "setCode": "CSV4C",
+      "collectorNumber": "038/129",
+      "slotText": { "E2468": "给对手的1只备战宝可梦，也造成60伤害。[备战宝可梦不计算弱点、抗性。]" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000255",
+        "definitionId": "GC-000255.v1",
+        "name": "巴布土拨",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "stage2",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1515", "name": "音速伏特", "cost": [4], "damage": 40 },
+          {
+            "id": "E2468",
+            "name": "电气拳",
+            "cost": [4, 4],
+            "damage": 100,
+            "targets": { "benchDamage": 60, "count": 1 }
+          }
+        ],
+        "evolvesFrom": "布土拨",
+        "skipFrom": "布拨"
+      }
+    }
+  ]
+}

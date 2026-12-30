@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000431",
+      "printId": 13203,
+      "setCode": "CSV3C",
+      "collectorNumber": "040/130"
+    },
+    {
+      "gameplayId": "GC-000431",
+      "printId": 13294,
+      "setCode": "CSV3C",
+      "collectorNumber": "131/130"
+    },
+    {
+      "gameplayId": "GC-000431",
+      "printId": 14160,
+      "setCode": "CSVE2C1",
+      "collectorNumber": "044/207"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000431",
+        "definitionId": "GC-000431.v1",
+        "name": "凉脊龙",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1459", "name": "撞击", "cost": [3, 11], "damage": 30 }]
+      }
+    }
+  ]
+}

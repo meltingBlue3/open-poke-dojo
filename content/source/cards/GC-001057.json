@@ -1,0 +1,40 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001057",
+      "printId": 22865,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "076/086"
+    },
+    {
+      "gameplayId": "GC-001057",
+      "printId": 22945,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "156/086"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001057",
+        "definitionId": "GC-001057.v1",
+        "name": "毛头小鹰",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0153", "name": "啄", "cost": [11], "damage": 10 },
+          { "id": "D2089", "name": "滑翔", "cost": [11, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

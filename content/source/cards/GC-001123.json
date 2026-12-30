@@ -1,0 +1,62 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001123",
+      "printId": 21132,
+      "setCode": "CSVH5eC",
+      "collectorNumber": "035/049",
+      "slotText": {
+        "E2115": "选择对手战斗宝可梦所拥有的1个招式。在下一个对手的回合，受到这个招式影响的宝可梦将无法使用被选择的招式。",
+        "E1596": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001123",
+        "definitionId": "GC-001123.v1",
+        "name": "霸道熊猫",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 7,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2115",
+            "name": "无理取闹",
+            "cost": [7],
+            "damage": 30,
+            "a5Effect": [{ "kind": "behavior", "id": "lock.attack" }]
+          },
+          {
+            "id": "E1596",
+            "name": "力量冲撞",
+            "cost": [7, 7, 11],
+            "damage": 160,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "顽皮熊猫"
+      }
+    }
+  ]
+}

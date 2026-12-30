@@ -1,0 +1,59 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000552",
+      "printId": 20679,
+      "setCode": "CSVM2aC",
+      "collectorNumber": "010/031",
+      "slotText": {
+        "E0835": "抛掷3次硬币，造成正面次数×10伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000552",
+      "printId": 18724,
+      "setCode": "CSV9C",
+      "collectorNumber": "154/208",
+      "slotText": {
+        "E0835": "抛掷3次硬币，造成正面次数×10伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000552",
+        "definitionId": "GC-000552.v1",
+        "name": "咕咕",
+        "category": "pokemon",
+        "prizes": 1,
+        "basic": true,
+        "stage": "basic",
+        "hp": 70,
+        "attribute": 11,
+        "retreat": 1,
+        "weakness": {
+          "attribute": 4,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0835",
+            "name": "三刺击",
+            "cost": [11],
+            "damage": 0,
+            "coin": {
+              "count": 3,
+              "per": 10
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

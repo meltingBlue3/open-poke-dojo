@@ -1,0 +1,72 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001344",
+      "printId": 10331,
+      "setCode": "CS6bC",
+      "collectorNumber": "028/131",
+      "text": "1副卡组中只能放入1张光辉宝可梦卡。",
+      "slotText": {
+        "F0605": "在自己的回合可以使用1次。选择对手场上1只宝可梦身上放置的最多2个伤害指示物，转放于对手1只其他宝可梦身上。",
+        "E3545": "造成对手手牌张数×20点伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001344",
+        "definitionId": "GC-001344.v1",
+        "name": "光辉胡地",
+        "category": "pokemon",
+        "ruleTags": ["radiant"],
+        "hasRuleBox": true,
+        "basic": true,
+        "stage": "basic",
+        "hp": 130,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 2,
+        "abilities": [
+          {
+            "id": "F0605",
+            "name": "伤痛汤匙",
+            "quota": "entity",
+            "activation": {
+              "trigger": "manual",
+              "effect": [
+                {
+                  "kind": "behavior",
+                  "id": "rules.painful-spoons"
+                }
+              ]
+            }
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E3545",
+            "name": "意志控制者",
+            "cost": [5, 11],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 20,
+              "expr": {
+                "kind": "hand_cards",
+                "scope": "opponent"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

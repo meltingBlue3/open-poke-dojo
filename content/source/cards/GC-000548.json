@@ -1,0 +1,83 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000548",
+      "printId": 20128,
+      "setCode": "CSV10C",
+      "collectorNumber": "177/222"
+    },
+    {
+      "gameplayId": "GC-000548",
+      "printId": 20768,
+      "setCode": "PROMOSVEVENT04",
+      "collectorNumber": "336/SV-P"
+    },
+    {
+      "gameplayId": "GC-000548",
+      "printId": 23173,
+      "setCode": "CBB7C",
+      "collectorNumber": "08 01/07"
+    },
+    {
+      "gameplayId": "GC-000548",
+      "printId": 23174,
+      "setCode": "CBB7C",
+      "collectorNumber": "08 02/07"
+    },
+    {
+      "gameplayId": "GC-000548",
+      "printId": 23175,
+      "setCode": "CBB7C",
+      "collectorNumber": "08 03/07"
+    },
+    {
+      "gameplayId": "GC-000548",
+      "printId": 23176,
+      "setCode": "CBB7C",
+      "collectorNumber": "08 04/07"
+    },
+    {
+      "gameplayId": "GC-000548",
+      "printId": 23177,
+      "setCode": "CBB7C",
+      "collectorNumber": "08 05/07"
+    },
+    {
+      "gameplayId": "GC-000548",
+      "printId": 23178,
+      "setCode": "CBB7C",
+      "collectorNumber": "08 06/07"
+    },
+    {
+      "gameplayId": "GC-000548",
+      "printId": 23179,
+      "setCode": "CBB7C",
+      "collectorNumber": "08 07/07"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000548",
+        "definitionId": "GC-000548.v1",
+        "name": "大尾立",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1949", "name": "抓", "cost": [11], "damage": 40 },
+          { "id": "D0528", "name": "喷射头击", "cost": [11, 11], "damage": 70 }
+        ],
+        "evolvesFrom": "尾立"
+      }
+    }
+  ]
+}

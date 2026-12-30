@@ -1,0 +1,108 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001367",
+      "printId": 11372,
+      "setCode": "151C",
+      "collectorNumber": "009/151",
+      "slotText": {
+        "F0021": "这只宝可梦所受到的招式的伤害「-30」。",
+        "E0406": "从自己手牌将最多2张「基本【水】能量」放于弃牌区，造成其张数×140伤害。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001367",
+      "printId": 11535,
+      "setCode": "151C",
+      "collectorNumber": "176/151",
+      "slotText": {
+        "E0406": "从自己手牌将最多2张「基本【水】能量」放于弃牌区，造成其张数×140伤害。",
+        "F0021": "这只宝可梦所受到的招式的伤害「-30」。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001367",
+      "printId": 12490,
+      "setCode": "CSVE1pC",
+      "collectorNumber": "003/024",
+      "slotText": {
+        "E0406": "从自己手牌将最多2张「基本【水】能量」放于弃牌区，造成其张数×140伤害。",
+        "F0021": "这只宝可梦所受到的招式的伤害「-30」。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001367",
+      "printId": 12519,
+      "setCode": "CSVE1C1",
+      "collectorNumber": "026/177",
+      "slotText": {
+        "E0406": "从自己手牌将最多2张「基本【水】能量」放于弃牌区，造成其张数×140伤害。",
+        "F0021": "这只宝可梦所受到的招式的伤害「-30」。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001367",
+      "printId": 13939,
+      "setCode": "CSVL1C",
+      "collectorNumber": "012/049",
+      "slotText": {
+        "E0406": "从自己手牌将最多2张「基本【水】能量」放于弃牌区，造成其张数×140伤害。",
+        "F0021": "这只宝可梦所受到的招式的伤害「-30」。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    },
+    {
+      "gameplayId": "GC-001367",
+      "printId": 14048,
+      "setCode": "CSVL1C",
+      "collectorNumber": "121/049",
+      "slotText": {
+        "E0406": "从自己手牌将最多2张「基本【水】能量」放于弃牌区，造成其张数×140伤害。",
+        "F0021": "这只宝可梦所受到的招式的伤害「-30」。"
+      },
+      "text": "当宝可梦ex【昏厥】时，对手将拿取2张奖赏卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001367",
+        "definitionId": "GC-001367.v1",
+        "name": "水箭龟ex",
+        "category": "pokemon",
+        "hp": 330,
+        "attribute": 3,
+        "retreat": 3,
+        "stage": "stage2",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": ["ex"],
+        "prizes": 2,
+        "abilities": [
+          {
+            "id": "F0021",
+            "name": "坚硬甲壳",
+            "staticModifiers": [{ "kind": "damage_in", "scope": "self", "delta": -30 }]
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0406",
+            "name": "双重加农炮",
+            "cost": [3, 3],
+            "damage": 0,
+            "preDamageEffect": [{ "kind": "behavior", "id": "std.discard-up-to-two-basic-water" }],
+            "preDamageCount": { "step": 0, "per": 140 }
+          }
+        ],
+        "evolvesFrom": "卡咪龟",
+        "skipFrom": "杰尼龟"
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001193",
+      "printId": 17394,
+      "setCode": "CSV8C",
+      "collectorNumber": "017/207"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001193",
+        "definitionId": "GC-001193.v1",
+        "name": "睡睡菇",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0445", "name": "紧贴", "cost": [11], "damage": 10 }]
+      }
+    }
+  ]
+}

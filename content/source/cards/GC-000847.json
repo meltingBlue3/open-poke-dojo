@@ -1,0 +1,53 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000847",
+      "printId": 15605,
+      "setCode": "CSV6C",
+      "collectorNumber": "018/128",
+      "slotText": { "E2337": "在下一个自己的回合，这只宝可梦无法使用招式。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000847",
+        "definitionId": "GC-000847.v1",
+        "name": "鸭嘴炎兽",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 2,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1596", "name": "火焰", "cost": [2], "damage": 40 },
+          {
+            "id": "E2337",
+            "name": "火山高温",
+            "cost": [2, 2, 11],
+            "damage": 170,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "鸭嘴火兽"
+      }
+    }
+  ]
+}

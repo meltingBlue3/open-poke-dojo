@@ -19,10 +19,10 @@ import {
 } from "./m71-fixture.js";
 import type { ScenarioStep } from "./table-scenarios.js";
 
-const fire = source("Y458"),
-  water = source("Y459"),
-  psychic = source("Y461"),
-  dark = source("Y463");
+const fire = source("GC-001785"),
+  water = source("GC-001786"),
+  psychic = source("GC-001788"),
+  dark = source("GC-001790");
 const bench = (c: CardDefinition): ScenarioStep => ({
   handAct: (h, g) => ({ kind: "play", card: h(cardIndex(g, c)) }),
 });
@@ -35,14 +35,14 @@ const evolve = (c: CardDefinition, target = 0, candy?: CardDefinition): Scenario
   }),
 });
 test.each([
-  ["P179.16790", "P180.16791", "P181.16792"],
-  ["P624.14753", "P625.16807", "P0983.16808"],
-  ["P0599", "P0600", "P0601"],
+  ["GC-000570", "GC-000573", "GC-000575"],
+  ["GC-001049", "GC-001053", "GC-000418"],
+  ["GC-000139", "GC-000142", "GC-000143"],
 ])("full chain and Candy from %s reach only the matching second stage", (baseId, midId, endId) => {
   const a = source(baseId),
     b = source(midId),
     c = source(endId),
-    candy = source("Y89");
+    candy = source("GC-001865");
   const g = testGame(
     [a, b, c],
     [
@@ -77,17 +77,17 @@ test.each([
   expect(fast.s.players.A.discard).toContain("A:2");
 });
 test("Kingambit can pay the first attack on the turn of evolution, then the second", () => {
-  const end = source("P0983.16808"),
-    candy = source("Y89");
+  const end = source("GC-000418"),
+    candy = source("GC-001865");
   const g = testGame(
-    [source("P624.14753"), end, candy, dark, G],
+    [source("GC-001049"), end, candy, dark, G],
     [attach(dark), pass, pass, evolve(end, 0, candy), hit("D1720"), pass, attach(G), hit("D1721")],
   );
   expect(g.s.players.B.active!.damageCounters).toBe(14);
 });
 test("Ancient Dome Fossil is an Item in the hand, a Basic in play and a genuine Kabuto predecessor", () => {
-  const fossil = source("Y1269"),
-    kabuto = source("P1220");
+  const fossil = source("GC-001426"),
+    kabuto = source("GC-000504");
   const g = testGame(
     [dummy, fossil, kabuto],
     [
@@ -113,8 +113,8 @@ test("Ancient Dome Fossil is an Item in the hand, a Basic in play and a genuine 
 test.each([true, false])(
   "the fossil's intrinsic restrictions survive ability suppression=%s",
   (muted) => {
-    const fossil = source("Y1269"),
-      stadium = source("Y1632");
+    const fossil = source("GC-001426"),
+      stadium = source("GC-001704");
     const foe = basic("heavy", {
       attacks: [
         {
@@ -151,11 +151,11 @@ test.each([true, false])(
 test.each([true, false])(
   "coin bonus and failure keep their distinct base damage, heads=%s",
   (heads) => {
-    const bonus = testGame([source("P813.18597"), G], [attach(G), hit("E0495")], { tape: [heads] });
+    const bonus = testGame([source("GC-001248"), G], [attach(G), hit("E0495")], { tape: [heads] });
     expect(bonus.s.players.B.active!.damageCounters).toBe(heads ? 2 : 1);
     for (const [id, move, energy, n] of [
-      ["P403.12697", "E0793", L, 3],
-      ["P622.22500", "E0865", G, 6],
+      ["GC-000790", "E0793", L, 3],
+      ["GC-001045", "E0865", G, 6],
     ] as const) {
       const g = testGame(
         [source(id), energy, energy],
@@ -167,19 +167,19 @@ test.each([true, false])(
   },
 );
 test("three coin products use only heads; fixed recoil uses the user", () => {
-  const coin = testGame([source("P177.14710"), psychic], [attach(psychic), hit("E0044")], {
+  const coin = testGame([source("GC-000566"), psychic], [attach(psychic), hit("E0044")], {
     tape: [true, false, true],
   });
   expect(coin.s.players.B.active!.damageCounters).toBe(2);
-  const recoil = testGame([source("P852.18677"), F], [attach(F), hit("E0110")]);
+  const recoil = testGame([source("GC-001300"), F], [attach(F), hit("E0110")]);
   expect(recoil.s.players.A.active!.damageCounters).toBe(1);
   expect(recoil.s.players.B.active!.damageCounters).toBe(3);
 });
 test.each([
-  ["P0041", "E0195", dark, "poison", 1],
-  ["P322.14256", "E0004", fire, "burn", 2],
-  ["P872.16233", "E0009", water, "sleep", 1],
-  ["P333.18047", "E2991", G, "confusion", 1],
+  ["GC-000014", "E0195", dark, "poison", 1],
+  ["GC-000725", "E0004", fire, "burn", 2],
+  ["GC-001316", "E0009", water, "sleep", 1],
+  ["GC-000736", "E2991", G, "confusion", 1],
 ] as const)(
   "status attack on %s keeps its printed damage and checkup effect",
   (id, attack, energy, kind, counters) => {
@@ -193,7 +193,7 @@ test.each([
 test("the sole bench attack selects a real bench target and ignores weakness and resistance", () => {
   const b = basic("weak", { weakness: { attribute: Energy.Fire, factor: 2 } });
   const g = testGame(
-    [source("P776.22182"), fire, G],
+    [source("GC-001217"), fire, G],
     [attach(fire), pass, pass, attach(G), hit("E1747"), host()],
     { B: [dummy, b], bench: { B: [1] } },
   );
@@ -201,16 +201,16 @@ test("the sole bench attack selects a real bench target and ignores weakness and
   expect(g.s.players.B.bench[0]!.damageCounters).toBe(4);
 });
 test("draw and opponent mill each touch exactly the source amount", () => {
-  const draw = testGame([source("P225.12683"), G], [attach(G), hit("E0011")]);
+  const draw = testGame([source("GC-000630"), G], [attach(G), hit("E0011")]);
   expect(draw.s.players.A.hand.slice(-2)).toEqual(["A:14", "A:15"]);
-  const mill = testGame([source("P633.18687"), dark], [attach(dark), hit("E2774")]);
+  const mill = testGame([source("GC-001064"), dark], [attach(dark), hit("E2774")]);
   expect(mill.s.players.B.discard).toEqual(["B:13"]);
 });
 test.each([0, 2])(
   "private basic energy search takes %i and shuffles only the remaining deck",
   (n) => {
     const g = testGame(
-      [source("P779.11861"), water],
+      [source("GC-001221"), water],
       [
         attach(water),
         hit("E1146"),
@@ -227,28 +227,28 @@ test.each([0, 2])(
     expect(g.s.players.A.hand).toHaveLength(6 + n);
   },
 );
-test.each(["P736.16192", "P016.11379", "P220.20053"])(
+test.each(["GC-001172", "GC-000042", "GC-000624"])(
   "bench search of %s respects names and actual space",
   (id) => {
     const c = source(id),
-      move = id === "P736.16192" ? "E2630" : "E0001";
+      move = id === "GC-001172" ? "E2630" : "E0001";
     const g = testGame(
       [c, G, ...Array<CardDefinition>(12).fill(G), dummy, c],
       [
         attach(G),
         hit(move),
-        check((_, g) => expect(g.prompt("A").options).toHaveLength(id === "P736.16192" ? 1 : 2)),
+        check((_, g) => expect(g.prompt("A").options).toHaveLength(id === "GC-001172" ? 1 : 2)),
         pick(1),
       ],
       { tape: [order(45)] },
     );
-    expect(g.s.players.A.bench[0]?.layers[0]?.card).toBe(id === "P736.16192" ? "A:15" : "A:14");
+    expect(g.s.players.A.bench[0]?.layers[0]?.card).toBe(id === "GC-001172" ? "A:15" : "A:14");
   },
 );
 test("Bellsprout keeps the rival from retreating for one turn", () => {
   const b = basic("pivot", { retreat: 0 });
   const g = testGame(
-    [source("P069.11432"), G, G],
+    [source("GC-000150"), G, G],
     [
       attach(G),
       pass,
@@ -263,21 +263,21 @@ test("Bellsprout keeps the rival from retreating for one turn", () => {
   );
   expect(g.actions().some((a) => a.kind === "retreat")).toBe(true);
 });
-test.each(["P273.16176", "P0821"])(
+test.each(["GC-000668", "GC-000179"])(
   "the next opposing attack alone receives the modifier from %s",
   (id) => {
     const foe = basic("attack", { attacks: [{ id: "hit", name: "hit", damage: 40, cost: [] }] });
     const g = testGame(
       [source(id), G],
-      [attach(G), hit(id === "P0821" ? "E1660" : "E2532"), hit("hit")],
+      [attach(G), hit(id === "GC-000179" ? "E1660" : "E2532"), hit("hit")],
       { B: [foe] },
     );
-    expect(g.s.players.A.active!.damageCounters).toBe(id === "P0821" ? 2 : 1);
+    expect(g.s.players.A.active!.damageCounters).toBe(id === "GC-000179" ? 2 : 1);
   },
 );
 test("Karrablast lets the opponent choose the replacement after the hit", () => {
   const g = testGame(
-    [source("P588.21103"), G],
+    [source("GC-000989"), G],
     [
       attach(G),
       hit("E0458"),
@@ -290,16 +290,16 @@ test("Karrablast lets the opponent choose the replacement after the hit", () => 
 });
 test.each([true, false])("Tympole discards an opposing Energy only on heads=%s", (heads) => {
   const g = testGame(
-    [source("P535.14688"), water],
+    [source("GC-000917"), water],
     [attach(water), pass, attach(G), pass, hit("E2723"), ...(heads ? [pick()] : [])],
     { B: [dummy, G], tape: [heads] },
   );
   expect(g.s.players.B.discard).toHaveLength(Number(heads));
 });
 test("Marnie's Scraggy discards one attached card even when that card provides multiple units", () => {
-  const energy = source("Y1635");
+  const energy = source("GC-001707");
   const g = testGame(
-    [source("P0559"), dark, dark, G],
+    [source("GC-000121"), dark, dark, G],
     [
       attach(dark),
       pass,

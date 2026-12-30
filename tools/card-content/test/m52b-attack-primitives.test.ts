@@ -116,26 +116,29 @@ test.each([
   [1, false],
   [2, false],
   [2, true],
-] as const)("P821 strips %i enemy Tools before damage, protection=%s", (count, protectedField) => {
-  let s = fixtureStart([chick, psychic], {
-    B: [protectedField ? protectedHost : host, armor, health],
-  });
-  s = pass(attach(s, psychic));
-  if (count > 0) s = tool(s, armor);
-  if (count > 1) s = tool(s, health);
-  s = pass(s);
-  expect(queryEffectiveMaxHP(rulesPosition(s), active(s, "B"))).toBe(count === 2 ? 130 : 100);
-  s = attack(s, "E0936");
-  expect(active(s, "B").damageCounters).toBe(protectedField ? 0 : 1);
-  expect(queryEffectiveMaxHP(rulesPosition(s), active(s, "B"))).toBe(protectedField ? 130 : 100);
-  expect(prints(s, s.players.B.discard)).toEqual(
-    protectedField ? [] : [armor, health].slice(0, count),
-  );
-  expect(active(s, "B").attachments).toHaveLength(protectedField ? count : 0);
-  resume(s);
-});
+] as const)(
+  "GC-001255 strips %i enemy Tools before damage, protection=%s",
+  (count, protectedField) => {
+    let s = fixtureStart([chick, psychic], {
+      B: [protectedField ? protectedHost : host, armor, health],
+    });
+    s = pass(attach(s, psychic));
+    if (count > 0) s = tool(s, armor);
+    if (count > 1) s = tool(s, health);
+    s = pass(s);
+    expect(queryEffectiveMaxHP(rulesPosition(s), active(s, "B"))).toBe(count === 2 ? 130 : 100);
+    s = attack(s, "E0936");
+    expect(active(s, "B").damageCounters).toBe(protectedField ? 0 : 1);
+    expect(queryEffectiveMaxHP(rulesPosition(s), active(s, "B"))).toBe(protectedField ? 130 : 100);
+    expect(prints(s, s.players.B.discard)).toEqual(
+      protectedField ? [] : [armor, health].slice(0, count),
+    );
+    expect(active(s, "B").attachments).toHaveLength(protectedField ? count : 0);
+    resume(s);
+  },
+);
 
-test("P822 fixed three flips deal forty per Head", () => {
+test("GC-001257 fixed three flips deal forty per Head", () => {
   let s = start([chick, corvisquire, psychic, psychic, psychic], {
     B: [dragapultV],
     tape: [true, false, true],
@@ -148,7 +151,7 @@ test("P822 fixed three flips deal forty per Head", () => {
   resume(s);
 });
 
-test("Y585 requires three units but counts every attached energy unit, including double", () => {
+test("GC-001823 requires three units but counts every attached energy unit, including double", () => {
   let s = fixtureStart([cramorant, vmax, double, psychic, psychic], {
     B: [dragapultV],
     tape: [true, false, true, false],
@@ -163,7 +166,7 @@ test("Y585 requires three units but counts every attached energy unit, including
   resume(s);
 });
 
-test("Y585 zero energy cannot declare naturally; waived cost resolves without an empty coin group", () => {
+test("GC-001823 zero energy cannot declare naturally; waived cost resolves without an empty coin group", () => {
   let s = fixtureStart([cramorant, vmax, waiver], { B: [dragapultV] });
   s = evolve(cycle(s), vmax);
   expect(moves(s)).not.toContain("E4902");
@@ -179,7 +182,7 @@ test.each([
   [true, false],
   [false, false],
   [true, true],
-] as const)("P840 Shell heads=%s, opposing Y581 piercing=%s", (heads, piercing) => {
+] as const)("GC-001276 Shell heads=%s, opposing GC-001819 piercing=%s", (heads, piercing) => {
   let s = start([dragapultV, dragapultVmax, psychic], {
     B: [applin, psychic, chick],
     benchB: [2],

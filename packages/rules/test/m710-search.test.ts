@@ -27,16 +27,16 @@ import {
 import { field, opening, pad, paired, secret } from "./m710-fixture.js";
 import type { ScenarioGame } from "./table-scenarios.js";
 
-const ethan = source("Y1621"),
-  clavell = source("Y1260"),
-  receiver = source("Y1613"),
-  ball = source("Y1611"),
-  bell = source("Y1518"),
-  larry = source("Y1566"),
-  cass = source("Y1482"),
-  drone = source("Y1317"),
-  salvatore = source("Y1420");
-const fire = source("Y458"),
+const ethan = source("GC-001693"),
+  clavell = source("GC-001419"),
+  receiver = source("GC-001685"),
+  ball = source("GC-001683"),
+  bell = source("GC-001611"),
+  larry = source("GC-001652"),
+  cass = source("GC-001583"),
+  drone = source("GC-001459"),
+  salvatore = source("GC-001532");
+const fire = source("GC-001785"),
   base = basic("火箭队的甲"),
   evolution = basic("火箭队的乙", {
     basic: false,
@@ -98,10 +98,10 @@ test("Transceiver requires a Supporter and matches the name fragment anywhere", 
     requires: "none",
     effect: [],
   };
-  find(receiver, [base, ball, supporter, ethan, source("Y1624")], [2, 4], 1);
+  find(receiver, [base, ball, supporter, ethan, source("GC-001696")], [2, 4], 1);
 });
 test.each([true, false])("Great Ball searches exactly one Rocket stage, heads=%s", (heads) => {
-  find(ball, [dummy, base, evolution, source("P886"), receiver], [heads ? 2 : 1], 1, heads);
+  find(ball, [dummy, base, evolution, source("GC-001329"), receiver], [heads ? 2 : 1], 1, heads);
 });
 test.each([ball, ethan, clavell, receiver])(
   "$name can fail a filtered search and still shuffles",
@@ -138,13 +138,19 @@ test("Call Bell is legal on the second player's first turn only and searches Sup
   );
   expect(reveals(g)).toEqual(["B:15"]);
 });
-test.each([ethan, clavell, receiver, ball, drone, salvatore, source("Y1520"), source("Y1422")])(
-  "$name cannot search an empty deck",
-  (card) => {
-    const empty = drain("self");
-    testGame([dummy, card, empty], [...opening, play(empty), notPlayable(card)]);
-  },
-);
+test.each([
+  ethan,
+  clavell,
+  receiver,
+  ball,
+  drone,
+  salvatore,
+  source("GC-001613"),
+  source("GC-001534"),
+])("$name cannot search an empty deck", (card) => {
+  const empty = drain("self");
+  testGame([dummy, card, empty], [...opening, play(empty), notPlayable(card)]);
+});
 test("Bell still requires a deck in the opening window", () => {
   const empty = drain("self");
   testGame([dummy], [pass, play(empty), notPlayable(bell)], { B: [dummy, bell, empty] });
@@ -282,7 +288,7 @@ const invalidPlan = check((s, g) => {
   expect(restoreMatch(save, g.config, g.scripts).status).not.toBe("restored");
 });
 test("Salvatore evolves a just-benched host with an Ability and excludes printed Abilities", () => {
-  const watch = source("Y1632");
+  const watch = source("GC-001704");
   const g = paired((swap) => ({
     A: [
       ...pad([dummy, salvatore, hostWithAbility, watch, G, L]),

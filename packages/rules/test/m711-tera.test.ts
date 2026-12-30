@@ -6,10 +6,10 @@ import { equip, evolve } from "./m710-fixture.js";
 import type { ScenarioStep } from "./table-scenarios.js";
 
 const lines = [
-  ["Y1442"],
-  ["Y1444"],
-  ["P004.14646", "P005.11368", "Y1181.14732"],
-  ["P443.14723", "P444.14724", "Y1334"],
+  ["GC-001549"],
+  ["GC-001551"],
+  ["GC-000012", "GC-000016", "GC-001366"],
+  ["GC-000821", "GC-000822", "GC-001473"],
 ];
 const wave = basic("spread and bench recoil", {
   attacks: [
@@ -42,7 +42,7 @@ function prepare(ids: string[], slot: number) {
   const steps: ScenarioStep[] = [];
   for (const stage of chain.slice(1)) {
     steps.push(pass, pass, evolve(stage, slot));
-    if (stage.gameplayId === "Y1181.14732") steps.push(opt(0));
+    if (stage.gameplayId === "GC-001366") steps.push(opt(0));
   }
   return { chain, steps };
 }

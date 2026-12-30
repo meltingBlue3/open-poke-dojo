@@ -12,9 +12,9 @@ function fixture() {
   const { facts } = authoringSchema.parse(
     authoringInput(resolve(root, "content/source")),
   ).eligibility;
-  const y87 = read("content/source/cards/Y87.json");
+  const y87 = read("content/source/cards/GC-001861.json");
   const old = y87.prints.find((p: { printId: number }) => p.printId === 4340) ?? {
-    gameplayId: "Y87",
+    gameplayId: "GC-001861",
     printId: 4340,
     setCode: "CS1DC",
     collectorNumber: "174/207",
@@ -25,7 +25,7 @@ function fixture() {
     old,
   );
   x.revisions.push(...y87.revisions);
-  x.reviewedDefinitions.push("T0308.1");
+  x.reviewedDefinitions.push("GC-001861.v1");
   const baseline = deriveMembership(x).lock.formats[0];
   x.eligibility.facts = facts.filter((f: { printId: number }) => [11938, 4340].includes(f.printId));
   x.eligibility.policies = source;
@@ -48,7 +48,9 @@ test("source-policy admits exact reviewed practice print and pins old witness wi
   expect(got.lock.formats[0]).toEqual(baseline);
   expect(bodyFormat.playablePrintIds).toEqual([4340, 11938]);
   expect(f.playablePrints).toBe("4340,11938");
-  expect(bodyFormat.effectiveDefinitions).toEqual([{ gameplayId: "Y87", definitionId: "T0308.1" }]);
+  expect(bodyFormat.effectiveDefinitions).toEqual([
+    { gameplayId: "GC-001861", definitionId: "GC-001861.v1" },
+  ]);
   expect(f.contributingFactsCount).toBe(2);
   expect(f.rules).toMatchObject({
     firstTurn: { attack: false, supporter: false },
@@ -62,7 +64,7 @@ test("source-policy admits exact reviewed practice print and pins old witness wi
   expect(() => deriveMembership(altered.x)).toThrow(/STALE_CATALOG_WITNESS_DEFINITION/);
   const notReviewed = fixture().x;
   notReviewed.reviewedDefinitions = notReviewed.reviewedDefinitions.filter(
-    (id) => id !== "T0308.1",
+    (id) => id !== "GC-001861.v1",
   );
   expect(deriveMembership(notReviewed).body.formats[1]!.playablePrintIds).toEqual([]);
 });

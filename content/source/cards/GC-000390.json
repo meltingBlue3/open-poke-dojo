@@ -1,0 +1,54 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000390",
+      "printId": 16034,
+      "setCode": "CSVL2C",
+      "collectorNumber": "041/052",
+      "slotText": {
+        "E4260": "从自己牌库中选择1张从这只宝可梦进化而来的卡牌，放于这只宝可梦身上进行进化。并重洗牌库。"
+      }
+    },
+    {
+      "gameplayId": "GC-000390",
+      "printId": 16077,
+      "setCode": "CSVL2C",
+      "collectorNumber": "084/052",
+      "slotText": {
+        "E4260": "从自己牌库中选择1张从这只宝可梦进化而来的卡牌，放于这只宝可梦身上进行进化。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000390",
+        "definitionId": "GC-000390.v1",
+        "name": "晶光芽",
+        "category": "pokemon",
+        "hp": 40,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E4260",
+            "name": "觉醒",
+            "cost": [6],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "evolve_from_deck", "target": "source", "ignoreTiming": true },
+              { "kind": "shuffle_deck" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000231",
+      "printId": 18057,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "041/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000231",
+        "definitionId": "GC-000231.v1",
+        "name": "爱吃豚",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0088", "name": "冲撞", "cost": [11], "damage": 10 }]
+      }
+    }
+  ]
+}

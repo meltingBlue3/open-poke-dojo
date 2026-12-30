@@ -1,0 +1,44 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000743",
+      "printId": 14291,
+      "setCode": "CSV4C",
+      "collectorNumber": "052/129",
+      "slotText": { "E0001": "选择自己牌库中最多2张【基础】宝可梦，放于备战区。并重洗牌库。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000743",
+        "definitionId": "GC-000743.v1",
+        "name": "太阳岩",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0001",
+            "name": "呼朋引伴",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "search_deck", "filter": "bench_basic", "max": 2 },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          { "id": "D1521", "name": "日光束", "cost": [5, 11], "damage": 50 }
+        ]
+      }
+    }
+  ]
+}

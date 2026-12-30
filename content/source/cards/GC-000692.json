@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000692",
+      "printId": 13266,
+      "setCode": "CSV3C",
+      "collectorNumber": "103/130",
+      "slotText": { "E2877": "抛掷1次硬币如果为正面，则追加造成60伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000692",
+        "definitionId": "GC-000692.v1",
+        "name": "过动猿",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 11,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1249", "name": "正面对决", "cost": [11, 11], "damage": 40 },
+          {
+            "id": "E2877",
+            "name": "锐利之爪",
+            "cost": [11, 11, 11],
+            "damage": 60,
+            "coin": { "count": 1, "per": 60 }
+          }
+        ],
+        "evolvesFrom": "懒人獭"
+      }
+    }
+  ]
+}

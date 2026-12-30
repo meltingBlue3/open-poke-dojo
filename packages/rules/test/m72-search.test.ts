@@ -4,9 +4,9 @@ import { basic, observers, order } from "./duel.js";
 import { G, source, pass, play, check, pick, prompt, testGame } from "./m71-fixture.js";
 import type { ScenarioStep } from "./table-scenarios.js";
 
-const jacq = source("Y1213"),
-  brock = source("Y1620"),
-  evo = source("P886");
+const jacq = source("GC-001392"),
+  brock = source("GC-001692"),
+  evo = source("GC-001329");
 const first = basic("first basic"),
   second = basic("second basic");
 const privateView = check((s, g) => {

@@ -1,0 +1,61 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000085",
+      "printId": 20105,
+      "setCode": "CSV10C",
+      "collectorNumber": "154/222",
+      "slotText": { "E0548": "在下一个自己的回合，这只宝可梦无法使用招式。" }
+    },
+    {
+      "gameplayId": "GC-000085",
+      "printId": 21888,
+      "setCode": "PROMOSVEVENT05",
+      "collectorNumber": "399/SV-P",
+      "slotText": {
+        "E0548": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000085",
+        "definitionId": "GC-000085.v1",
+        "name": "大吾的金属怪",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 8,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0548",
+            "name": "金属之刃",
+            "cost": [8, 11],
+            "damage": 70,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "大吾的铁哑铃"
+      }
+    }
+  ]
+}

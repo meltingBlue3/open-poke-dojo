@@ -1,0 +1,75 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000363",
+      "printId": 11865,
+      "setCode": "CSV1C",
+      "collectorNumber": "038/127",
+      "slotText": {
+        "E0445": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害和效果影响。"
+      }
+    },
+    {
+      "gameplayId": "GC-000363",
+      "printId": 11957,
+      "setCode": "CSV1C",
+      "collectorNumber": "130/127",
+      "slotText": {
+        "E0445": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害和效果影响。"
+      }
+    },
+    {
+      "gameplayId": "GC-000363",
+      "printId": 14087,
+      "setCode": "MISSION03",
+      "collectorNumber": "053/SV-P",
+      "slotText": {
+        "E0445": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害和效果影响。"
+      }
+    },
+    {
+      "gameplayId": "GC-000363",
+      "printId": 14096,
+      "setCode": "MISSION03",
+      "collectorNumber": "062/SV-P",
+      "slotText": {
+        "E0445": "抛掷1次硬币如果为正面，则在下一个对手的回合，这只宝可梦不受到招式的伤害和效果影响。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000363",
+        "definitionId": "GC-000363.v1",
+        "name": "海地鼠",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0445",
+            "name": "扭打",
+            "cost": [3],
+            "damage": 10,
+            "a5Effect": [
+              {
+                "kind": "random_branch",
+                "heads": [{ "kind": "behavior", "id": "std.protect-next-attack-turn" }],
+                "tails": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

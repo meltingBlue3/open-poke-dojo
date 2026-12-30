@@ -1,0 +1,46 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001694",
+      "printId": 20160,
+      "setCode": "CSV10C",
+      "collectorNumber": "209/222",
+      "text": "从牌库上方抽取卡牌，直到自己的手牌变为5张为止。如果自己场上所有宝可梦都为「火箭队的宝可梦」的话，则直到自己的手牌变为8张为止。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001694",
+      "printId": 20208,
+      "setCode": "CSV10C",
+      "collectorNumber": "257/222",
+      "text": "从牌库上方抽取卡牌，直到自己的手牌变为5张为止。如果自己场上所有宝可梦都为「火箭队的宝可梦」的话，则直到自己的手牌变为8张为止。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001694",
+      "printId": 20229,
+      "setCode": "CSV10C",
+      "collectorNumber": "278/222",
+      "text": "从牌库上方抽取卡牌，直到自己的手牌变为5张为止。如果自己场上所有宝可梦都为「火箭队的宝可梦」的话，则直到自己的手牌变为8张为止。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001694",
+      "printId": 22055,
+      "setCode": "CSVH6C",
+      "collectorNumber": "049/054",
+      "text": "从牌库上方抽取卡牌，直到自己的手牌变为5张为止。如果自己场上所有宝可梦都为「火箭队的宝可梦」的话，则直到自己的手牌变为8张为止。|在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001694",
+        "definitionId": "GC-001694.v1",
+        "name": "火箭队的雅典娜",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "deck",
+        "effect": [{ "kind": "behavior", "id": "std.rocket-arianna" }],
+        "supporterKey": "rocket"
+      }
+    }
+  ]
+}

@@ -79,7 +79,7 @@ test("audit and opening validate every binding before deduplicating its register
   ).toBe("unresolved_ruling");
 });
 
-test.each(["Y1410", "Y1628"])(
+test.each(["GC-001524", "GC-001700"])(
   "passive %s must supply required parameters even in shorthand",
   (key) => {
     const scripts = createRulesScriptSet();

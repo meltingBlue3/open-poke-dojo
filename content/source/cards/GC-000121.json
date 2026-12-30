@@ -1,0 +1,42 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000121",
+      "printId": 20093,
+      "setCode": "CSV10C",
+      "collectorNumber": "142/222",
+      "slotText": { "E1718": "选择对手战斗宝可梦身上附着的1个能量，放于弃牌区。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000121",
+        "definitionId": "GC-000121.v1",
+        "name": "玛俐的滑滑小子",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1718",
+            "name": "咬碎",
+            "cost": [7, 7, 11],
+            "damage": 50,
+            "a5Effect": [
+              { "kind": "discard_attached_energy", "target": "opponent_active", "count": 1 }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

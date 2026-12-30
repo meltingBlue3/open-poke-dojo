@@ -1,0 +1,62 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000582",
+      "printId": 18035,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "019/049",
+      "slotText": {
+        "E1843": "抛掷1次硬币如果为正面，则追加造成30伤害。",
+        "E1595": "在下一个自己的回合，这只宝可梦无法使用招式。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000582",
+        "definitionId": "GC-000582.v1",
+        "name": "玛力露丽",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1843",
+            "name": "嬉闹",
+            "cost": [11],
+            "damage": 30,
+            "coin": { "count": 1, "per": 30 }
+          },
+          {
+            "id": "E1595",
+            "name": "力量冲撞",
+            "cost": [5, 11, 11],
+            "damage": 140,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_next_turn_of",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "evolvesFrom": "玛力露"
+      }
+    }
+  ]
+}

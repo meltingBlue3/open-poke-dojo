@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001273",
+      "printId": 16293,
+      "setCode": "CSV7C",
+      "collectorNumber": "127/204"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001273",
+        "definitionId": "GC-001273.v1",
+        "name": "小炭仔",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 6,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1670", "name": "滚动冲撞", "cost": [6], "damage": 10 },
+          { "id": "D1671", "name": "力量宝石", "cost": [6, 11], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

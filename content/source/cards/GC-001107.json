@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001107",
+      "printId": 18736,
+      "setCode": "CSV9C",
+      "collectorNumber": "166/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001107",
+        "definitionId": "GC-001107.v1",
+        "name": "火箭雀",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1874", "name": "高速飞行", "cost": [11, 11], "damage": 50 }],
+        "evolvesFrom": "小箭雀"
+      }
+    }
+  ]
+}

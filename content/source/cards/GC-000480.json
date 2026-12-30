@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000480",
+      "printId": 11471,
+      "setCode": "151C",
+      "collectorNumber": "108/151",
+      "slotText": { "E2687": "在下一个对手的回合，受到这个招式影响的宝可梦，无法使用招式。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000480",
+        "definitionId": "GC-000480.v1",
+        "name": "大舌头",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 11,
+        "retreat": 4,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2687",
+            "name": "舌舔制约",
+            "cost": [11, 11, 11],
+            "damage": 70,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "opponent",
+                "modifier": {
+                  "kind": "cannot_attack",
+                  "scope": "entity",
+                  "duration": "until_end_of_opponent_next_turn",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

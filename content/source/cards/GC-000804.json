@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000804",
+      "printId": 18613,
+      "setCode": "CSV9C",
+      "collectorNumber": "043/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000804",
+        "definitionId": "GC-000804.v1",
+        "name": "无壳海兔",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 3,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1836", "name": "射水", "cost": [11, 11], "damage": 30 }]
+      }
+    }
+  ]
+}

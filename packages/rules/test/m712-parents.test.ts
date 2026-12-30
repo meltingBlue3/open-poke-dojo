@@ -130,7 +130,7 @@ const hidden = check((s, g) => {
     expect(JSON.stringify(v)).not.toContain("searchRef");
   }
 });
-const water = source("Y459");
+const water = source("GC-001786");
 const fakeWater: CardDefinition = {
   ...identity("special water"),
   category: "energy",

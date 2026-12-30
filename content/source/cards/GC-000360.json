@@ -1,0 +1,62 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000360",
+      "printId": 15651,
+      "setCode": "CSV6C",
+      "collectorNumber": "064/128",
+      "slotText": {
+        "E2524": "选择对手战斗宝可梦身上附着的1个能量，放于弃牌区。",
+        "E1666": "如果这只宝可梦身上附着了【钢】能量的话，则追加造成120伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000360",
+        "definitionId": "GC-000360.v1",
+        "name": "巨锻匠",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "stage2",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2524",
+            "name": "破坏一击",
+            "cost": [5],
+            "damage": 30,
+            "a5Effect": [
+              { "kind": "discard_attached_energy", "target": "opponent_active", "count": 1 }
+            ]
+          },
+          {
+            "id": "E1666",
+            "name": "合金重锤",
+            "cost": [5],
+            "damage": 60,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "gte",
+                "expr": { "kind": "attached_energy_units", "scope": "self", "attribute": 8 },
+                "min": 1
+              },
+              "then": { "kind": "const", "value": 120 }
+            }
+          }
+        ],
+        "evolvesFrom": "巧锻匠",
+        "skipFrom": "小锻匠"
+      }
+    }
+  ]
+}

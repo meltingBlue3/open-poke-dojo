@@ -1,0 +1,61 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000351",
+      "printId": 11892,
+      "setCode": "CSV1C",
+      "collectorNumber": "065/127",
+      "slotText": { "E0807": "选择自己弃牌区中的1张物品，在给对手看过之后，加入手牌。" }
+    },
+    {
+      "gameplayId": "GC-000351",
+      "printId": 11960,
+      "setCode": "CSV1C",
+      "collectorNumber": "133/127",
+      "slotText": {
+        "E0807": "选择自己弃牌区中的1张物品，在给对手看过之后，加入手牌。"
+      }
+    },
+    {
+      "gameplayId": "GC-000351",
+      "printId": 12482,
+      "setCode": "CSVH1pC",
+      "collectorNumber": "001/006",
+      "slotText": {
+        "E0807": "选择自己弃牌区中的1张物品，在给对手看过之后，加入手牌。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000351",
+        "definitionId": "GC-000351.v1",
+        "name": "小锻匠",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0807",
+            "name": "铁屑捡拾",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "recover_discard", "destination": "hand", "max": 1, "filters": ["item"] }
+            ]
+          },
+          { "id": "D1390", "name": "妖精之风", "cost": [5, 11, 11], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

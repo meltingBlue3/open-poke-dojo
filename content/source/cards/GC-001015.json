@@ -1,0 +1,50 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001015",
+      "printId": 22195,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "025/049",
+      "slotText": { "E1848": "造成自己场上的宝可梦数量×20伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001015",
+        "definitionId": "GC-001015.v1",
+        "name": "大宇怪",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1848",
+            "name": "宇宙打击",
+            "cost": [5],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 20,
+              "expr": {
+                "kind": "board_count",
+                "side": "self",
+                "zone": "board",
+                "predicate": { "kind": "category", "value": "pokemon" }
+              }
+            }
+          }
+        ],
+        "evolvesFrom": "小灰怪"
+      }
+    }
+  ]
+}

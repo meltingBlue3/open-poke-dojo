@@ -1,0 +1,46 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000248",
+      "printId": 12701,
+      "setCode": "CSV2C",
+      "collectorNumber": "043/128"
+    },
+    {
+      "gameplayId": "GC-000248",
+      "printId": 15266,
+      "setCode": "CSVH3pC",
+      "collectorNumber": "004/006"
+    },
+    {
+      "gameplayId": "GC-000248",
+      "printId": 16166,
+      "setCode": "PROMOSV08",
+      "collectorNumber": "096/SV-P"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000248",
+        "definitionId": "GC-000248.v1",
+        "name": "布拨",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D0133", "name": "殴打", "cost": [11], "damage": 10 },
+          { "id": "D0061", "name": "电气踢", "cost": [4, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

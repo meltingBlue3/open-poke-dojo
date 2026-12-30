@@ -1,0 +1,50 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000560",
+      "printId": 14698,
+      "setCode": "CSV5C",
+      "collectorNumber": "041/129",
+      "slotText": { "E2254": "如果这只宝可梦身上附着了【水】能量的话，则追加造成120伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000560",
+        "definitionId": "GC-000560.v1",
+        "name": "电灯怪",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 4,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1563", "name": "光亮弹", "cost": [11, 11], "damage": 50 },
+          {
+            "id": "E2254",
+            "name": "水流电光",
+            "cost": [4, 4, 11],
+            "damage": 80,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "gte",
+                "expr": { "kind": "attached_energy_units", "scope": "self", "attribute": 3 },
+                "min": 1
+              },
+              "then": { "kind": "const", "value": 120 }
+            }
+          }
+        ],
+        "evolvesFrom": "灯笼鱼"
+      }
+    }
+  ]
+}

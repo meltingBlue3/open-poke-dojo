@@ -21,20 +21,20 @@ import { command, currentPrompt, opening, trainerAction } from "../src/index.js"
 import { config, actions, answer, act, attach, cycle, evolve, pass, use } from "./scenarios.js";
 
 export const formalIds = [
-  "P824",
-  "P825",
-  "P826",
-  "Y552",
-  "P866",
-  "P170",
-  "P171",
-  "P163",
-  "P164",
-  "P659",
-  "P660",
-  "Y586",
-  "Y588",
-  "Y591",
+  "GC-001260",
+  "GC-001262",
+  "GC-001264",
+  "GC-001812",
+  "GC-001311",
+  "GC-000557",
+  "GC-000559",
+  "GC-000549",
+  "GC-000553",
+  "GC-001100",
+  "GC-001102",
+  "GC-001824",
+  "GC-001826",
+  "GC-001829",
 ];
 export function formal(a: number[], b: number[] = [31030], prep: EffectNode[] = []): MatchConfig {
   const c = config(a, b, [], prep);

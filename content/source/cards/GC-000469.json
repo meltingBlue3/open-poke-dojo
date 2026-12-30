@@ -1,0 +1,73 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000469",
+      "printId": 19200,
+      "setCode": "CSVNC",
+      "collectorNumber": "010/040",
+      "slotText": {
+        "E0531": "选择自己牌库中1张「基本【草】能量」，附着于自己的宝可梦身上。并重洗牌库。",
+        "E0403": "在下一个自己的回合，这只宝可梦无法使用「厄诡重锤」。"
+      }
+    },
+    {
+      "gameplayId": "GC-000469",
+      "printId": 20751,
+      "setCode": "PROMOSVEVENT04",
+      "collectorNumber": "319/SV-P",
+      "slotText": {
+        "E0531": "选择自己牌库中1张「基本【草】能量」，附着于自己的宝可梦身上。并重洗牌库。",
+        "E0403": "在下一个自己的回合，这只宝可梦无法使用「厄诡重锤」。"
+      }
+    },
+    {
+      "gameplayId": "GC-000469",
+      "printId": 20868,
+      "setCode": "CSVH5C",
+      "collectorNumber": "003/058",
+      "slotText": {
+        "E0531": "选择自己牌库中1张「基本【草】能量」，附着于自己的宝可梦身上。并重洗牌库。",
+        "E0403": "在下一个自己的回合，这只宝可梦无法使用「厄诡重锤」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000469",
+        "definitionId": "GC-000469.v1",
+        "name": "厄诡椪 碧草面具",
+        "category": "pokemon",
+        "hp": 110,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0531",
+            "name": "草之神乐",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "attach_deck_energy", "max": 1, "attribute": 1 },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          {
+            "id": "E0403",
+            "name": "厄诡重锤",
+            "cost": [1, 1, 11],
+            "damage": 120,
+            "a5Effect": [{ "kind": "behavior", "id": "std.lock-executed-slot-next-turn" }]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000729",
+      "printId": 12716,
+      "setCode": "CSV2C",
+      "collectorNumber": "058/128",
+      "slotText": {
+        "E1605": "选择自己牌库中最多2张基本能量，以任意方式附着于自己的宝可梦身上。并重洗牌库。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000729",
+        "definitionId": "GC-000729.v1",
+        "name": "噗噗猪",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1605",
+            "name": "力量舞步",
+            "cost": [5],
+            "damage": 0,
+            "a5Effect": [{ "kind": "attach_deck_energy", "max": 2 }, { "kind": "shuffle_deck" }]
+          },
+          { "id": "D1420", "name": "意念头锤", "cost": [5, 11, 11], "damage": 100 }
+        ],
+        "evolvesFrom": "跳跳猪"
+      }
+    }
+  ]
+}

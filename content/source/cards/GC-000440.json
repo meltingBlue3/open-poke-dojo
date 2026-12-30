@@ -1,0 +1,58 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000440",
+      "printId": 11463,
+      "setCode": "151C",
+      "collectorNumber": "100/151",
+      "slotText": { "E0707": "抛掷1次硬币如果为正面，则追加造成20伤害。" }
+    },
+    {
+      "gameplayId": "GC-000440",
+      "printId": 11527,
+      "setCode": "151C",
+      "collectorNumber": "164/151",
+      "slotText": {
+        "E0707": "抛掷1次硬币如果为正面，则追加造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000440",
+      "printId": 12533,
+      "setCode": "CSVE1C1",
+      "collectorNumber": "042/177",
+      "slotText": {
+        "E0707": "抛掷1次硬币如果为正面，则追加造成20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000440",
+        "definitionId": "GC-000440.v1",
+        "name": "霹雳电球",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0707",
+            "name": "滚动攻击",
+            "cost": [4],
+            "damage": 10,
+            "coin": { "count": 1, "per": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

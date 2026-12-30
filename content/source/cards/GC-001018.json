@@ -1,0 +1,44 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001018",
+      "printId": 17410,
+      "setCode": "CSV8C",
+      "collectorNumber": "033/207",
+      "slotText": { "E1697": "选择自己牌库中的1张【基础】宝可梦，放于备战区。并重洗牌库。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001018",
+        "definitionId": "GC-001018.v1",
+        "name": "烛光灵",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1697",
+            "name": "呼朋引伴",
+            "cost": [2],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "search_deck", "filter": "bench_basic", "max": 1 },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          { "id": "D1752", "name": "火种", "cost": [2, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

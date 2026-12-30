@@ -1,0 +1,51 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000406",
+      "printId": 14694,
+      "setCode": "CSV5C",
+      "collectorNumber": "037/129",
+      "slotText": {
+        "E2926": "给对手所有的备战宝可梦，也各造成10伤害。[备战宝可梦不计算弱点、抗性。]",
+        "E2311": "抛掷3次硬币，造成正面次数×100伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000406",
+        "definitionId": "GC-000406.v1",
+        "name": "浩大鲸",
+        "category": "pokemon",
+        "hp": 170,
+        "attribute": 3,
+        "retreat": 4,
+        "stage": "stage1",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2926",
+            "name": "雪崩",
+            "cost": [3],
+            "damage": 30,
+            "targets": { "benchDamage": 10, "all": true }
+          },
+          {
+            "id": "E2311",
+            "name": "滚动滑梯",
+            "cost": [3, 3, 3],
+            "damage": 0,
+            "coin": { "count": 3, "per": 100 }
+          }
+        ],
+        "evolvesFrom": "走鲸"
+      }
+    }
+  ]
+}

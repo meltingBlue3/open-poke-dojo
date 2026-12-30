@@ -62,27 +62,33 @@ const choose = (c: CardDefinition, n = 1) =>
     return { kind: "select_cards", cards };
   });
 const empty = drain("self");
-it.each(["Y1297", "Y1471", "Y1537", "Y1421", "Y1352", "Y1349", "Y1618", "Y1361"])(
-  "%s cannot play into an empty library",
-  (gid) => {
-    const t = source(gid);
-    testGame([dummy, t, empty], [pass, pass, play(empty), notPlayable(t)]);
-  },
-);
-it.each(["Y1471", "Y1297", "Y1537"])(
+it.each([
+  "GC-001445",
+  "GC-001573",
+  "GC-001629",
+  "GC-001533",
+  "GC-001482",
+  "GC-001479",
+  "GC-001690",
+  "GC-001489",
+])("%s cannot play into an empty library", (gid) => {
+  const t = source(gid);
+  testGame([dummy, t, empty], [pass, pass, play(empty), notPlayable(t)]);
+});
+it.each(["GC-001573", "GC-001445", "GC-001629"])(
   "%s only inspects the exact printed top slice; selection is private and rest shuffles",
   (gid) => {
     const t = source(gid),
-      item = source("Y196"),
-      isD = gid === "Y1537",
-      isBill = gid === "Y1297",
+      item = source("GC-001727"),
+      isD = gid === "GC-001629",
+      isBill = gid === "GC-001445",
       n = isBill ? 8 : 7;
-    const before = gid === "Y1471" ? 46 : 45,
+    const before = gid === "GC-001573" ? 46 : 45,
       picked = isBill ? 1 : 2;
     testGame(
       [dummy, t, ...filler(13), grass, item, grass],
       [
-        ...(gid === "Y1471" ? [] : [pass, pass]),
+        ...(gid === "GC-001573" ? [] : [pass, pass]),
         play(t),
         view(n),
         ...(isBill ? [] : [pick(0), privateState]),
@@ -94,7 +100,7 @@ it.each(["Y1471", "Y1297", "Y1537"])(
   },
 );
 it("Explorer takes two unfiltered privately and discards other four; no shuffle", () => {
-  const t = source("Y1421");
+  const t = source("GC-001533");
   testGame(
     [dummy, t],
     [
@@ -110,7 +116,7 @@ it("Explorer takes two unfiltered privately and discards other four; no shuffle"
     ],
   );
 });
-it.each(["Y1606", "Y1379"])("%s only recovers printed discard identities", (gid) => {
+it.each(["GC-001679", "GC-001503"])("%s only recovers printed discard identities", (gid) => {
   const t = source(gid),
     cost: CardDefinition = {
       ...identity("discard any"),
@@ -131,11 +137,11 @@ it.each(["Y1606", "Y1379"])("%s only recovers printed discard identities", (gid)
       pick(),
       check((s) => expect(s.players.A.discard).toHaveLength(2)),
     ],
-    { tape: gid === "Y1606" ? [order(46)] : [] },
+    { tape: gid === "GC-001679" ? [order(46)] : [] },
   );
 });
 it("Roark draws even if no energy in discard and retrieves one when present", () => {
-  const t = source("Y1377"),
+  const t = source("GC-001501"),
     cost = pay(1);
   for (const recover of [true, false])
     testGame(
@@ -158,7 +164,7 @@ const handCard = (g: ScenarioGame, s: MatchState, c: CardDefinition) =>
     (x) => g.config.content.prints[s.instances[x]!.printId]!.gameplayId === c.gameplayId,
   );
 it("Dendra puts the chosen hand card on bottom then fills to five", () => {
-  const t = source("Y1259");
+  const t = source("GC-001418");
   testGame(
     [dummy, t, mon],
     [
@@ -176,7 +182,7 @@ it("Dendra puts the chosen hand card on bottom then fills to five", () => {
   );
 });
 it("Morty pays one card then draws the opposing bench count, not the own bench count", () => {
-  const t = source("Y1425");
+  const t = source("GC-001537");
   testGame([dummy, t], [pass, pass, notPlayable(t)]);
   testGame(
     [dummy, t],
@@ -194,7 +200,7 @@ it("Morty pays one card then draws the opposing bench count, not the own bench c
   );
 });
 it("MC draws two or four at the three-prize boundary", () => {
-  const t = source("Y1618"),
+  const t = source("GC-001690"),
     victim = basic("prizes", { hp: 10, prizes: 3, ruleTags: ["GX", "tag_team"] });
   testGame(
     [dummy, t],
@@ -214,7 +220,7 @@ it("MC draws two or four at the three-prize boundary", () => {
   );
 });
 it("Student counts prior discarded copies, excludes the current copy and rule-box targets", () => {
-  const t = source("Y1352"),
+  const t = source("GC-001482"),
     cost: CardDefinition = {
       ...identity("pay one"),
       category: "trainer",
@@ -241,7 +247,7 @@ it("Student counts prior discarded copies, excludes the current copy and rule-bo
   );
 });
 it.each([true, false])("Larry: explicit coin branch, reveal and shuffle (%s)", (heads) => {
-  const t = source("Y1349"),
+  const t = source("GC-001479"),
     evo = basic("evolution", { basic: false, stage: "stage1", evolvesFrom: mon.name });
   testGame(
     [dummy, t, ...filler(13), mon, evo],
@@ -260,9 +266,9 @@ it.each([true, false])("Larry: explicit coin branch, reveal and shuffle (%s)", (
   );
 });
 it.each([0, 2])(
-  "Y1486 returns %i Pokémon and searches no more than the count actually returned",
+  "GC-001586 returns %i Pokémon and searches no more than the count actually returned",
   (n) => {
-    const t = source("Y1486");
+    const t = source("GC-001586");
     testGame(
       [dummy, t, mon, grass],
       [
@@ -285,11 +291,11 @@ it.each([0, 2])(
     testGame([dummy, t], [pass, pass, notPlayable(t)]);
   },
 );
-it.each(["Y196", "Y29"])(
+it.each(["GC-001727", "GC-001738"])(
   "%s scans opponent bench, matches only allowed energy, and obeys coin",
   (gid) => {
     const t = source(gid),
-      enh = gid === "Y29";
+      enh = gid === "GC-001738";
     for (const heads of enh ? [true] : [true, false])
       testGame(
         [dummy, t],
@@ -312,7 +318,7 @@ it.each(["Y196", "Y29"])(
   },
 );
 it("Lisia chooses an opposing basic, then confuses the actual incoming active", () => {
-  const t = source("Y1544");
+  const t = source("GC-001637");
   testGame([dummy, t], [pass, pass, notPlayable(t)]);
   testGame(
     [dummy, t],
@@ -327,7 +333,7 @@ it("Lisia chooses an opposing basic, then confuses the actual incoming active", 
   );
 });
 it("Bianca only heals a damaged Pokémon at 30 HP or less", () => {
-  const t = source("Y1424"),
+  const t = source("GC-001536"),
     h = basic("small", { hp: 40 });
   testGame(
     [h, t],
@@ -370,7 +376,7 @@ it("RFC: look_top bottom preserves the two unchosen cards in order, not a privat
   );
 });
 it("Dendra cannot be the last hand card; with another it bottoms it then refills", () => {
-  const t = source("Y1259");
+  const t = source("GC-001418");
   for (const count of [4, 6]) {
     const cost = pay(count);
     testGame(

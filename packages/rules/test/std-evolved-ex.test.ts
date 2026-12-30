@@ -24,22 +24,22 @@ import {
 } from "./m71-fixture.js";
 import { equip, evolve, opening, pad, paired, secret } from "./m710-fixture.js";
 
-const venusaur = source("Y1180");
-const blastoise = source("Y1182");
-const garchomp = source("Y1334");
-const cynthia = source("Y1587");
-const water = source("Y459");
-const ivysaur = source("P002.11365");
-const wartortle = source("P008.11371");
-const gabite = source("P444.14724");
-const cynthiaGabite = source("P0444");
+const venusaur = source("GC-001364");
+const blastoise = source("GC-001367");
+const garchomp = source("GC-001473");
+const cynthia = source("GC-001665");
+const water = source("GC-001786");
+const ivysaur = source("GC-000004");
+const wartortle = source("GC-000026");
+const gabite = source("GC-000822");
+const cynthiaGabite = source("GC-000100");
 const ability = (slot: string, target = 0): { act: Action } => ({
   act: { kind: "ability", slot, target },
 });
 
 test("Venusaur evolves from its real legal chain and heals 60 only while active, once per turn, then inflicts both conditions", () => {
   const g = testGame(
-    [source("P001.11364"), ivysaur, venusaur, G, G, G],
+    [source("GC-000001"), ivysaur, venusaur, G, G, G],
     [
       attach(G),
       pass,
@@ -70,7 +70,7 @@ test.each([0, 1, 2])(
     const g = paired((swap) => ({
       A: [
         ...pad(
-          [source("P007.11370"), wartortle, blastoise, water, water, water, water, G, special],
+          [source("GC-000024"), wartortle, blastoise, water, water, water, water, G, special],
           13,
         ),
         ...secret(swap),
@@ -103,7 +103,7 @@ test("Hydro Lander selects one to three public basic Fighting and distributes fr
   const payment = pay(2);
   const g = paired((swap) => ({
     A: [
-      ...pad([source("P443.14723"), dummy, dummy, gabite, garchomp, F, payment], 13),
+      ...pad([source("GC-000821"), dummy, dummy, gabite, garchomp, F, payment], 13),
       F,
       F,
       ...secret(swap),
@@ -136,16 +136,16 @@ test("Hydro Lander selects one to three public basic Fighting and distributes fr
 
 test("Hydro Lander still hits for 160 with no Fighting discard or bench", () => {
   const g = testGame(
-    [source("P443.14723"), gabite, garchomp, F],
+    [source("GC-000821"), gabite, garchomp, F],
     [attach(F), ...opening, evolve(gabite), ...opening, evolve(garchomp), hit("E0476")],
   );
   expect(g.s.players.B.active!.damageCounters).toBe(16);
 });
 
 test("Cynthia's real chain retains +70 HP from Power Weight and can decline draw before discarding all energy", () => {
-  const weight = source("Y1614");
+  const weight = source("GC-001686");
   const g = testGame(
-    [source("P0443"), cynthiaGabite, cynthia, weight, F, F],
+    [source("GC-000099"), cynthiaGabite, cynthia, weight, F, F],
     [
       equip(weight),
       attach(F),
@@ -168,13 +168,13 @@ test("Cynthia's real chain retains +70 HP from Power Weight and can decline draw
 });
 
 test("Sonic Dive computes Double Turbo damage before discarding its two energy units", () => {
-  const turbo = source("Y935");
+  const turbo = source("GC-001876");
   const hitTarget = basic("bench defender", {
     hp: 400,
     weakness: { attribute: Energy.Water, factor: 2 },
   });
   const g = testGame(
-    [source("P443.14723"), gabite, garchomp, turbo],
+    [source("GC-000821"), gabite, garchomp, turbo],
     [
       attach(turbo),
       ...opening,
@@ -194,7 +194,7 @@ test("Sonic Dive computes Double Turbo damage before discarding its two energy u
 test("Hydro Lander caps four eligible discard cards to three and permits the same bench host for all", () => {
   const payment = pay(4);
   const g = testGame(
-    [...pad([source("P443.14723"), dummy, gabite, garchomp, F, F, payment], 13), F, F, F],
+    [...pad([source("GC-000821"), dummy, gabite, garchomp, F, F, payment], 13), F, F, F],
     [
       attach(F),
       ...opening,
@@ -222,7 +222,7 @@ test("Hydro Lander caps four eligible discard cards to three and permits the sam
 test("Wartortle recovers one to three revealed basic Water, never Fighting or special energy", () => {
   const payment = pay(3);
   const g = testGame(
-    [source("P007.11370"), wartortle, water, water, F, special, payment],
+    [source("GC-000024"), wartortle, water, water, F, special, payment],
     [
       attach(water),
       play(payment),
@@ -242,7 +242,7 @@ test("Wartortle recovers one to three revealed basic Water, never Fighting or sp
 
 test("Cynthia's Gabite searches only a named Cynthia Pokémon, reveals the result, and cannot repeat", () => {
   const g = testGame(
-    [...pad([source("P0443"), cynthiaGabite, F], 15), cynthia, dummy],
+    [...pad([source("GC-000099"), cynthiaGabite, F], 15), cynthia, dummy],
     [
       ...opening,
       evolve(cynthiaGabite),
@@ -264,7 +264,7 @@ test("Cynthia's Gabite searches only a named Cynthia Pokémon, reveals the resul
   ).toContain("A:15");
 });
 
-const candy = source("Y89");
+const candy = source("GC-001865");
 const candyEvolve = (card: typeof venusaur) => ({
   handAct: (h: (index: number) => string, g: ScenarioGame): Action => ({
     kind: "evolve",
@@ -274,10 +274,10 @@ const candyEvolve = (card: typeof venusaur) => ({
   }),
 });
 test.each([
-  [source("P001.11364"), venusaur],
-  [source("P007.11370"), blastoise],
-  [source("P443.14723"), garchomp],
-  [source("P0443"), cynthia],
+  [source("GC-000001"), venusaur],
+  [source("GC-000024"), blastoise],
+  [source("GC-000821"), garchomp],
+  [source("GC-000099"), cynthia],
 ])("Rare Candy evolves actual $name line", (base, ex) => {
   const g = testGame([base, ex, candy], [...opening, candyEvolve(ex)]);
   expect(g.s.players.A.active!.layers).toHaveLength(2);
@@ -285,8 +285,8 @@ test.each([
   expect(g.s.players.A.discard).toContain("A:2");
 });
 test.each([
-  [source("P443.14723"), cynthia],
-  [source("P0443"), garchomp],
+  [source("GC-000821"), cynthia],
+  [source("GC-000099"), garchomp],
 ])("Rare Candy cannot cross named and ordinary Garchomp families", (base, ex) => {
   testGame(
     [base, ex, candy],

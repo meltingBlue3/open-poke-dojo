@@ -1,0 +1,80 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001531",
+      "printId": 20725,
+      "setCode": "CSVM2cC",
+      "collectorNumber": "025/032",
+      "text": "选择自己弃牌区中的宝可梦（除「拥有规则的宝可梦」外）和基本能量合计最多3张，在给对手看过之后，加入手牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001531",
+      "printId": 16359,
+      "setCode": "CSV7C",
+      "collectorNumber": "193/204",
+      "text": "选择自己弃牌区中的宝可梦（除「拥有规则的宝可梦」外）和基本能量合计最多3张，在给对手看过之后，加入手牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001531",
+      "printId": 16396,
+      "setCode": "CSV7C",
+      "collectorNumber": "230/204",
+      "text": "选择自己弃牌区中的宝可梦（除「拥有规则的宝可梦」外）和基本能量合计最多3张，在给对手看过之后，加入手牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001531",
+      "printId": 16412,
+      "setCode": "CSV7C",
+      "collectorNumber": "246/204",
+      "text": "选择自己弃牌区中的宝可梦（除「拥有规则的宝可梦」外）和基本能量合计最多3张，在给对手看过之后，加入手牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001531",
+      "printId": 17305,
+      "setCode": "PROMOSVEVENT02",
+      "collectorNumber": "199/SV-P",
+      "text": "选择自己弃牌区中的宝可梦（除「拥有规则的宝可梦」外）和基本能量合计最多3张，在给对手看过之后，加入手牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001531",
+      "printId": 18319,
+      "setCode": "CSVH4C",
+      "collectorNumber": "049/059",
+      "text": "选择自己弃牌区中的宝可梦（除「拥有规则的宝可梦」外）和基本能量合计最多3张，在给对手看过之后，加入手牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001531",
+      "printId": 19526,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "189/208",
+      "text": "选择自己弃牌区中的宝可梦（除「拥有规则的宝可梦」外）和基本能量合计最多3张，在给对手看过之后，加入手牌。|在自己的回合只可以使用1张支援者卡。"
+    },
+    {
+      "gameplayId": "GC-001531",
+      "printId": 22042,
+      "setCode": "CSVH6C",
+      "collectorNumber": "043/054",
+      "text": "选择自己弃牌区中的宝可梦（除「拥有规则的宝可梦」外）和基本能量合计最多3张，在给对手看过之后，加入手牌。|在自己的回合只可以使用1张支援者卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001531",
+        "definitionId": "GC-001531.v1",
+        "name": "水莲的照顾",
+        "category": "trainer",
+        "subtype": "supporter",
+        "requires": "none",
+        "effect": [
+          {
+            "kind": "recover_discard",
+            "destination": "hand",
+            "filters": ["no_rule_pokemon", "basic_energy"],
+            "max": 3
+          }
+        ]
+      }
+    }
+  ]
+}

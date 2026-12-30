@@ -19,11 +19,11 @@ import {
 } from "./m71-fixture.js";
 import { equip, evolve, opening } from "./m710-fixture.js";
 
-const tusk = source("Y1200.15668"),
-  togepi = source("P175.18643"),
-  togetic = source("P176.14285"),
-  togekiss = source("P468.14286"),
-  leftovers = source("Y1242");
+const tusk = source("GC-001380"),
+  togepi = source("GC-000563"),
+  togetic = source("GC-000564"),
+  togekiss = source("GC-000848"),
+  leftovers = source("GC-001399");
 const silence: CardScript = {
   id: "test.native-silence",
   onQuerySuppression: ({ slot: ability }) => ["F0265", "F0500"].includes(ability.id),
@@ -54,7 +54,7 @@ test("Great Tusk mills the precise top five mandatory cards on own turn and not 
 test.each([false, true])(
   "only the controller sees which Z source resolves first (tool first=%s)",
   (toolFirst) => {
-    const glass = source("Y1477");
+    const glass = source("GC-001579");
     const g = testGame(
       [tusk, glass, ...Array(24).fill(G)],
       [

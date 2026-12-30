@@ -25,12 +25,12 @@ import {
 } from "./m71-fixture.js";
 import { equip, field, pad, paired, prize, promote, secret } from "./m710-fixture.js";
 
-const band = source("Y521"),
-  vest = source("Y1209"),
-  tower = source("Y1491");
-const turbo = source("Y1320"),
-  gain = source("Y94"),
-  hq = source("Y1381");
+const band = source("GC-001805"),
+  vest = source("GC-001388"),
+  tower = source("GC-001592");
+const turbo = source("GC-001462"),
+  gain = source("GC-001877"),
+  hq = source("GC-001505");
 const fighter = basic("fighter", { attribute: Energy.Fighting });
 const attacker = basic("wave", {
   attacks: [
@@ -123,7 +123,7 @@ test("Tower turns off the actual Counter Gain discount", () => {
   );
 });
 
-test.each([band, vest, gain, source("Y1614"), source("Y1532"), turbo])(
+test.each([band, vest, gain, source("GC-001686"), source("GC-001624"), turbo])(
   "an occupied slot rejects $name even when suppressed",
   (tool: CardDefinition) => {
     testGame(
@@ -195,7 +195,7 @@ test.each([false, true])("Turbo resolves with zero cards, bench available=%s", (
   expect(g.s.current).toBe("B");
 });
 test("Tower prevents the granted attack and the end-turn discard until replaced", () => {
-  const beach = source("Y1327");
+  const beach = source("GC-001469");
   const g = testGame(
     [dummy, turbo, G, tower, beach],
     [

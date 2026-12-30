@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000234",
+      "printId": 13909,
+      "setCode": "MISSION02",
+      "collectorNumber": "039/SV-P"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000234",
+        "definitionId": "GC-000234.v1",
+        "name": "团珠蛛",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 1,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1489", "name": "钩住", "cost": [1, 1], "damage": 40 }]
+      }
+    }
+  ]
+}

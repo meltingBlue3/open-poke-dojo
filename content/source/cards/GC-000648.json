@@ -1,0 +1,46 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000648",
+      "printId": 15655,
+      "setCode": "CSV6C",
+      "collectorNumber": "068/128"
+    },
+    {
+      "gameplayId": "GC-000648",
+      "printId": 16098,
+      "setCode": "CSVL2C",
+      "collectorNumber": "105/052"
+    },
+    {
+      "gameplayId": "GC-000648",
+      "printId": 17070,
+      "setCode": "PROMO21",
+      "collectorNumber": "242/SV-P"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000648",
+        "definitionId": "GC-000648.v1",
+        "name": "幼基拉斯",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1610", "name": "推打", "cost": [6], "damage": 10 },
+          { "id": "D1611", "name": "正面对决", "cost": [6, 6], "damage": 30 }
+        ]
+      }
+    }
+  ]
+}

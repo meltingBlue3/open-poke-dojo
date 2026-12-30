@@ -11,12 +11,12 @@ import { basic, duel, identity, observers, slot } from "./duel.js";
 import { source } from "./m71-fixture.js";
 
 const berryCases = [
-  ["Y1410", Energy.Water],
-  ["Y1473", Energy.Psychic],
-  ["Y1474", Energy.Fire],
-  ["Y1533", Energy.Darkness],
-  ["Y1534", Energy.Metal],
-  ["Y1565", Energy.Dragon],
+  ["GC-001524", Energy.Water],
+  ["GC-001575", Energy.Psychic],
+  ["GC-001576", Energy.Fire],
+  ["GC-001625", Energy.Darkness],
+  ["GC-001626", Energy.Metal],
+  ["GC-001651", Energy.Dragon],
 ] as const;
 
 const move = { id: "hit", name: "Hit", cost: [], damage: 100 };
@@ -131,7 +131,7 @@ test.each([
 ] satisfies [string, AttackSlotDefinition, typeof defender, Partial<typeof defender>, number][])(
   "real Fire berry is not consumed by %s",
   (_, attack, target, user, damage) => {
-    const g = start(source("Y1474"), Energy.Fire, attack, target, user);
+    const g = start(source("GC-001576"), Energy.Fire, attack, target, user);
     g.act(hit);
     expect(g.s.players.B.active!.damageCounters).toBe(damage);
     expect(g.s.players.B.active!.attachments).toHaveLength(1);
@@ -141,7 +141,7 @@ test.each([
 );
 
 test("tool suppression preserves the actual Fire berry", () => {
-  const g = start(source("Y1474"), Energy.Fire, move, defender, {}, toolsOff);
+  const g = start(source("GC-001576"), Energy.Fire, move, defender, {}, toolsOff);
   g.act(hit);
   expect(g.s.players.B.active!.damageCounters).toBe(10);
   expect(g.s.players.B.active!.attachments).toHaveLength(1);
@@ -150,7 +150,7 @@ test("tool suppression preserves the actual Fire berry", () => {
 });
 
 test("A4 simultaneous recipients consume only applied real berries", () => {
-  const tool = source("Y1474");
+  const tool = source("GC-001576");
   const attack = { ...move, targets: { benchDamage: 40, all: true } };
   const g = duel({
     A: [basic("attacker", { attribute: Energy.Fire, attacks: [attack] })],
@@ -171,11 +171,11 @@ test("A4 simultaneous recipients consume only applied real berries", () => {
 });
 
 const stadiumCases = [
-  ["Y1428", "steel", Energy.Metal, true],
-  ["Y1428", "ordinary", Energy.Fighting, false],
-  ["Y1627", "大吾的铁哑铃", Energy.Metal, true],
-  ["Y1627", "大吾的宝可梦", Energy.Psychic, true],
-  ["Y1627", "非大吾的宝可梦", Energy.Fighting, false],
+  ["GC-001540", "steel", Energy.Metal, true],
+  ["GC-001540", "ordinary", Energy.Fighting, false],
+  ["GC-001699", "大吾的铁哑铃", Energy.Metal, true],
+  ["GC-001699", "大吾的宝可梦", Energy.Psychic, true],
+  ["GC-001699", "非大吾的宝可梦", Energy.Fighting, false],
 ] as const;
 for (const [id, name, attribute, matches] of stadiumCases)
   for (const owner of ["A", "B"] as const)

@@ -1,0 +1,50 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000450",
+      "printId": 18205,
+      "setCode": "CSVH4C",
+      "collectorNumber": "010/059",
+      "slotText": {
+        "E3232": "给对手的1只备战宝可梦，也造成20伤害。[备战宝可梦不计算弱点、抗性。]",
+        "E3547": "在下一个自己的回合，这只宝可梦无法使用「意念之刃」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000450",
+        "definitionId": "GC-000450.v1",
+        "name": "铁武者",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 5,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": ["future"],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E3232",
+            "name": "双子镭射",
+            "cost": [11],
+            "damage": 20,
+            "targets": { "benchDamage": 20, "count": 1 }
+          },
+          {
+            "id": "E3547",
+            "name": "意念之刃",
+            "cost": [5, 5, 11],
+            "damage": 120,
+            "a5Effect": [{ "kind": "behavior", "id": "std.lock-executed-slot-next-turn" }]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000404",
+      "printId": 12693,
+      "setCode": "CSV2C",
+      "collectorNumber": "035/128",
+      "slotText": {
+        "E0654": "这个招式的伤害，会被减少相当于这只宝可梦身上放置的伤害指示物数量×20的数值。"
+      }
+    },
+    {
+      "gameplayId": "GC-000404",
+      "printId": 15059,
+      "setCode": "CSVH3C",
+      "collectorNumber": "008/064",
+      "slotText": {
+        "E0654": "这个招式的伤害，会被减少相当于这只宝可梦身上放置的伤害指示物数量×20的数值。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000404",
+        "definitionId": "GC-000404.v1",
+        "name": "浩大鲸",
+        "category": "pokemon",
+        "hp": 180,
+        "attribute": 3,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 8, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1218", "name": "头突", "cost": [11, 11], "damage": 50 },
+          {
+            "id": "E0654",
+            "name": "扫除冲撞",
+            "cost": [3, 11, 11],
+            "damage": 200,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": -20,
+              "expr": { "kind": "damage_counters", "scope": "self" }
+            }
+          }
+        ],
+        "evolvesFrom": "走鲸"
+      }
+    }
+  ]
+}

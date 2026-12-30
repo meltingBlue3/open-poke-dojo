@@ -1,0 +1,69 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001086",
+      "printId": 18717,
+      "setCode": "CSV9C",
+      "collectorNumber": "147/208",
+      "slotText": {
+        "E0839": "将这只宝可梦身上附着的所有能量放于弃牌区，给对手的3只宝可梦，各造成110伤害。[备战宝可梦不计算弱点、抗性。]",
+        "F0236": "如果对手的弃牌区中，有名字中带有「阿克罗玛」的卡牌的话，则这只宝可梦使用「三重冰霜」所需能量，变为1个【无】能量。"
+      }
+    },
+    {
+      "gameplayId": "GC-001086",
+      "printId": 19329,
+      "setCode": "PROMOGIFT03",
+      "collectorNumber": "290/SV-P",
+      "slotText": {
+        "E0839": "将这只宝可梦身上附着的所有能量放于弃牌区，给对手的3只宝可梦，各造成110伤害。[备战宝可梦不计算弱点、抗性。]",
+        "F0236": "如果对手的弃牌区中，有名字中带有「阿克罗玛」的卡牌的话，则这只宝可梦使用「三重冰霜」所需能量，变为1个【无】能量。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001086",
+        "definitionId": "GC-001086.v1",
+        "name": "酋雷姆",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 10,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": null,
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0236",
+            "name": "反等离子",
+            "script": "std.anti-plasma"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E0839",
+            "name": "三重冰霜",
+            "cost": [3, 3, 8, 8, 11],
+            "damage": 110,
+            "targets": {
+              "zone": "any_opponent",
+              "count": 3
+            },
+            "a5Effect": [
+              {
+                "kind": "discard_attached_energy",
+                "target": "active",
+                "count": "all"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

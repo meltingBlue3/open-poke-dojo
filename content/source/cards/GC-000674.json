@@ -1,0 +1,31 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000674",
+      "printId": 18027,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "011/049"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000674",
+        "definitionId": "GC-000674.v1",
+        "name": "长翅鸥",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D0037", "name": "振翅", "cost": [11], "damage": 20 }]
+      }
+    }
+  ]
+}

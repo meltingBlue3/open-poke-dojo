@@ -1,0 +1,45 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001618",
+      "printId": 18754,
+      "setCode": "CSV9C",
+      "collectorNumber": "184/208",
+      "slotText": {
+        "T0404": "只要这只宝可梦在战斗场上，对手的【基础】宝可梦，使用招式所需能量，就会增加1个【无】能量。"
+      },
+      "text": "这张卡牌，可以作为HP为60的【无】属性的【基础】宝可梦，放于场上。这张卡牌，不会陷入特殊状态，也无法撤退。\n如果在自己的回合的话，则可将处于场上的这张卡牌放于弃牌区。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001618",
+        "definitionId": "GC-001618.v1",
+        "name": "古老的根状化石",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [],
+        "asPokemon": {
+          "gameplayId": "GC-001618",
+          "definitionId": "GC-001618.v1",
+          "name": "古老的根状化石",
+          "category": "pokemon",
+          "basic": true,
+          "stage": "basic",
+          "hp": 60,
+          "attribute": 11,
+          "retreat": 0,
+          "cannotRetreat": true,
+          "immuneConditions": true,
+          "weakness": null,
+          "resistance": null,
+          "attacks": [],
+          "prizes": 1,
+          "abilities": [{ "id": "T0404", "name": "原始之根", "script": "std.primordial-root" }]
+        }
+      }
+    }
+  ]
+}

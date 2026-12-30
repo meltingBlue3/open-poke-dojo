@@ -1,0 +1,59 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000022",
+      "printId": 11427,
+      "setCode": "151C",
+      "collectorNumber": "064/151",
+      "slotText": { "E0740": "将这只宝可梦与备战宝可梦互换。" }
+    },
+    {
+      "gameplayId": "GC-000022",
+      "printId": 11524,
+      "setCode": "151C",
+      "collectorNumber": "161/151",
+      "slotText": {
+        "E0740": "将这只宝可梦与备战宝可梦互换。"
+      }
+    },
+    {
+      "gameplayId": "GC-000022",
+      "printId": 14164,
+      "setCode": "CSVE2C1",
+      "collectorNumber": "060/207",
+      "slotText": {
+        "E0740": "将这只宝可梦与备战宝可梦互换。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000022",
+        "definitionId": "GC-000022.v1",
+        "name": "勇基拉",
+        "category": "pokemon",
+        "hp": 80,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 7, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0740",
+            "name": "瞬移攻击",
+            "cost": [5],
+            "damage": 30,
+            "a5Effect": [{ "kind": "switch_active", "side": "self", "target": "active" }]
+          }
+        ],
+        "evolvesFrom": "凯西"
+      }
+    }
+  ]
+}

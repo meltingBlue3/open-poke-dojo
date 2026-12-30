@@ -9,14 +9,14 @@ import { basic, identity, observers, slot } from "./duel.js";
 import * as f from "./m71-fixture.js";
 import { equip, evolve, field, opening } from "./m710-fixture.js";
 
-const tool = f.source("Y37.11942"),
-  baton = f.source("Y1414"),
-  cod = f.source("P0976.15628"),
-  fish = f.source("P367.20009"),
-  ray = f.source("P026.11389"),
-  pearl = f.source("P366.20008"),
-  pika = f.source("P025.11388"),
-  water = f.source("Y459");
+const tool = f.source("GC-001755"),
+  baton = f.source("GC-001527"),
+  cod = f.source("GC-000408"),
+  fish = f.source("GC-000766"),
+  ray = f.source("GC-000066"),
+  pearl = f.source("GC-000765"),
+  pika = f.source("GC-000061"),
+  water = f.source("GC-001786");
 const victim = basic("Water victim", { hp: 150, attribute: Energy.Water, retreat: 4 });
 const hitter = basic("Lethal attacker", {
   attacks: [{ id: "strike", name: "strike", cost: [], damage: 300 }],

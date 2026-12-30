@@ -7,27 +7,27 @@ import { runCardScenario, type ScenarioStep } from "./table-scenarios.js";
 
 // Checked-in membership: the delivery manifest and external SQLite are not CI inputs.
 const ids = `
-P001.14645 P010.21098 P0194.15988 P0228 P0263 P0315 P035.22190
-P0554 P056.14303 P058.22369 P074.21117 P077.16778 P079.19368 P081.18625
-P0906.11206 P0909.15610 P0912.13057 P0915.14349 P0915.16818 P0915.18057 P0917.13909
-P0919.15601 P0919.16774 P0919.22177 P0921.14275 P0924.15083 P0926.13762 P0928.19971
-P0932.17059 P0935.13910 P0935.16009 P0935.16781 P0935.17054 P0935.18603 P0938.15272
-P0938.17445 P0942.13250 P0944.18695 P0948.15665 P0948.16776 P0948.16982 P0951.18585
-P0955.14093 P0955.16796 P0960.14266 P0965.16813 P0967.16819 P0971.16798 P0974.14693
-P1008.16794 P102.19338 P104.22200 P109.20764 P111.17478 P114.16167 P116.15613
-P125.16241 P125.20017 P127.19340 P131.16783 P143.16817 P150.16795 P165.17380
-P167.16171 P175.18643 P179.16790 P183.16784 P183.18646 P190.21139 P204.22171
-P215.19442 P228.17408 P228.19443 P231.14718 P255.16202 P270.20733 P276.22208
-P278.18027 P285.22172 P299.21882 P307.16282 P307.16800 P309.20024 P318.14683
-P318.16221 P324.18021 P335.14344 P341.17431 P353.21123 P374.21125 P418.14259
-P418.22184 P422.18613 P427.19483 P431.18049 P436.19457 P447.16802 P449.19429
-P456.21113 P459.21115 P506.14345 P509.15677 P513.22178 P548.18017 P557.15594
-P559.14742 P562.18656 P572.22210 P582.15622 P602.14703 P610.17528 P619.15657
-P624.16806 P627.18733 P636.18022 P643.16780 P656.16786 P667.19361 P672.14241
-P679.14322 P708.14663 P714.18738 P739.17492 P744.14308 P744.18042 P749.16291
-P753.22175 P755.17394 P769.18663 P780.18053 P808.13255 P808.16811 P833.17437
-P837.16293 P850.21108 P859.16979 P859.18692 P868.22197 P878.21135 Y1302
-Y1302.16236 Y1595
+GC-000002 GC-000029 GC-000051 GC-000057 GC-000068 GC-000073 GC-000080
+GC-000119 GC-000123 GC-000134 GC-000153 GC-000158 GC-000168 GC-000173
+GC-000193#11206 GC-000206 GC-000218 GC-000226 GC-000230 GC-000231 GC-000234
+GC-000239 GC-000240 GC-000241 GC-000251 GC-000259 GC-000263 GC-000268
+GC-000279 GC-000284 GC-000287 GC-000288 GC-000289 GC-000291 GC-000298
+GC-000300 GC-000312 GC-000316 GC-000322 GC-000323 GC-000324 GC-000335
+GC-000343 GC-000346 GC-000365 GC-000375 GC-000386 GC-000395 GC-000401
+GC-000457 GC-000474 GC-000478 GC-000483 GC-000485 GC-000489 GC-000494
+GC-000508 GC-000510 GC-000514 GC-000522 GC-000532 GC-000543 GC-000555
+GC-000556 GC-000563 GC-000570 GC-000577 GC-000579 GC-000586 GC-000602
+GC-000619 GC-000637 GC-000638 GC-000642 GC-000657 GC-000666 GC-000671
+GC-000674 GC-000687 GC-000698 GC-000708 GC-000709 GC-000715 GC-000719
+GC-000720 GC-000727 GC-000740 GC-000745 GC-000753 GC-000772 GC-000799
+GC-000800 GC-000804 GC-000811 GC-000813 GC-000817 GC-000826 GC-000831
+GC-000839 GC-000842 GC-000879 GC-000884 GC-000890 GC-000932 GC-000945
+GC-000950 GC-000955 GC-000967 GC-000981 GC-001008 GC-001024 GC-001038
+GC-001050 GC-001056 GC-001071 GC-001082 GC-001095 GC-001112 GC-001118
+GC-001129 GC-001153 GC-001159 GC-001176 GC-001185 GC-001186 GC-001189
+GC-001192 GC-001193 GC-001213 GC-001225 GC-001240 GC-001242 GC-001270
+GC-001273 GC-001297 GC-001305 GC-001306 GC-001313 GC-001323 GC-001450
+GC-001451 GC-001673
 `
   .trim()
   .split(/\s+/u);
@@ -107,7 +107,7 @@ test("all 142 primary prints match the independent SQLite field projection", () 
       ]),
     ]);
   expect(createHash("sha256").update(JSON.stringify(rows)).digest("hex")).toBe(
-    "8792a034553ed3463589bb518ef2741e073774f26ec97a80131cc7c8cb1e38f5",
+    "c3f8f929ffc05077127da88cf49454d2860b537c234cff5efb0c8951bce29c5b",
   );
 });
 
@@ -122,9 +122,9 @@ function energy(attribute: EnergyAttributeCode): CardDefinition {
 const pass: ScenarioStep = { act: { kind: "pass" } };
 const attach: ScenarioStep = { handAct: (hand) => ({ kind: "attach", card: hand(0), target: 0 }) };
 const samples = [
-  { attacker: "P010.21098", defender: "P0932.17059", slot: 0, damage: 40 }, // 20 × 2
-  { attacker: "P0917.13909", defender: "P0965.16813", slot: 0, damage: 10 }, // 40 − 30
-  { attacker: "P010.21098", defender: "P0965.16813", slot: 0, damage: 0 }, // max(0, 20 − 30)
+  { attacker: "GC-000029", defender: "GC-000279", slot: 0, damage: 40 }, // 20 × 2
+  { attacker: "GC-000234", defender: "GC-000375", slot: 0, damage: 10 }, // 40 − 30
+  { attacker: "GC-000029", defender: "GC-000375", slot: 0, damage: 0 }, // max(0, 20 − 30)
 ];
 test.each(samples)("$attacker attack $slot against $defender deals $damage", (sample) => {
   const a = load(sample.attacker).card,
@@ -140,13 +140,13 @@ test.each(samples)("$attacker attack $slot against $defender deals $damage", (sa
 });
 
 test("the same Zigzagoon switches from its first attack to its second on its next turn", () => {
-  const a = load("P0263").card;
+  const a = load("GC-000068").card;
   const [first, second] = a.attacks;
   const e = energy(Energy.Grass);
   const game = runCardScenario({
     name: "choose both attack slots",
     A: [a, e, e],
-    B: [load("P001.14645").card],
+    B: [load("GC-000002").card],
     steps: [
       attach,
       { act: { kind: "attack", attack: first!.id } },
@@ -159,21 +159,21 @@ test("the same Zigzagoon switches from its first attack to its second on its nex
   expect(game.s.players.B.active!.damageCounters).toBe(3);
 });
 
-test.each(["P0919.15601", "P0955.14093", "P215.19442"])(
+test.each(["GC-000239", "GC-000343", "GC-000619"])(
   "%s retreats without paying or discarding any energy",
   (gid) => {
     const zero = load(gid).card;
     expect(zero.retreat).toBe(0);
     const game = runCardScenario({
       name: "zero retreat",
-      A: [zero, load("P010.21098").card],
-      B: [load("P0932.17059").card],
+      A: [zero, load("GC-000029").card],
+      B: [load("GC-000279").card],
       bench: { A: [1] },
       steps: [{ act: { kind: "retreat", bench: 0, discard: [] } }],
     });
     const layer = game.s.players.A.active!.layers[0]!;
     const id = game.s.instances[layer.card]!.printId;
-    expect(game.config.content.prints[id]!.gameplayId).toBe("P010.21098");
+    expect(game.config.content.prints[id]!.gameplayId).toBe("GC-000029");
     expect(game.s.players.A.discard).toEqual([]);
   },
 );

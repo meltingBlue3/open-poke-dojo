@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000304",
+      "printId": 13217,
+      "setCode": "CSV3C",
+      "collectorNumber": "054/130",
+      "slotText": { "E0002": "从自己牌库上方抽取1张卡牌。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000304",
+        "definitionId": "GC-000304.v1",
+        "name": "电海燕",
+        "category": "pokemon",
+        "hp": 50,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0002",
+            "name": "招来",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 1 }]
+          },
+          { "id": "D1468", "name": "滑翔", "cost": [4, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}

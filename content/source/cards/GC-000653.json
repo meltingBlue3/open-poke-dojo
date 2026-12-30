@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000653",
+      "printId": 16279,
+      "setCode": "CSV7C",
+      "collectorNumber": "113/204"
+    },
+    {
+      "gameplayId": "GC-000653",
+      "printId": 19424,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "087/208"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000653",
+        "definitionId": "GC-000653.v1",
+        "name": "沙基拉斯",
+        "category": "pokemon",
+        "hp": 90,
+        "attribute": 6,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1660", "name": "沙沫", "cost": [11], "damage": 20 },
+          { "id": "D0408", "name": "头突", "cost": [11, 11, 11], "damage": 60 }
+        ],
+        "evolvesFrom": "幼基拉斯"
+      }
+    }
+  ]
+}

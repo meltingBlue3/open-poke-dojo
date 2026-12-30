@@ -18,8 +18,8 @@ import {
 } from "./m71-fixture.js";
 import { draw, item, opening, pad, paired, prize, promote, secret } from "./m710-fixture.js";
 
-const ticket = source("Y1607"),
-  daisy = source("Y1324");
+const ticket = source("GC-001680"),
+  daisy = source("GC-001466");
 const reveal = { kind: "behavior", id: "resource.reveal_prize", params: { attribute: 1 } } as const;
 const expose = item("expose", reveal);
 const privateChoice = check((s, g) => {

@@ -1,0 +1,68 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001001",
+      "printId": 17387,
+      "setCode": "CSV8C",
+      "collectorNumber": "010/207",
+      "slotText": {
+        "E3003": "如果这只宝可梦身上附着了【雷】能量的话，则追加造成80伤害。",
+        "F0382": "这只宝可梦所使用的招式，给对手战斗场上的拥有特性的宝可梦造成的伤害「+50」。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001001",
+        "definitionId": "GC-001001.v1",
+        "name": "电蜘蛛",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 1,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": {
+          "attribute": 2,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [
+          {
+            "id": "F0382",
+            "name": "复眼",
+            "script": "std.active-ability-bonus-50"
+          }
+        ],
+        "attacks": [
+          {
+            "id": "E3003",
+            "name": "麻麻网",
+            "cost": [1, 11],
+            "damage": 50,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "gte",
+                "expr": {
+                  "kind": "attached_energy_units",
+                  "scope": "self",
+                  "attribute": 4
+                },
+                "min": 1
+              },
+              "then": {
+                "kind": "const",
+                "value": 80
+              }
+            }
+          }
+        ],
+        "evolvesFrom": "电电虫"
+      }
+    }
+  ]
+}

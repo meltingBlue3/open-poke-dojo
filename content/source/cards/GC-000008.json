@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000008",
+      "printId": 20073,
+      "setCode": "CSV10C",
+      "collectorNumber": "122/222",
+      "slotText": { "E1519": "抛掷1次硬币，如果为反面，则这个招式失败。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000008",
+        "definitionId": "GC-000008.v1",
+        "name": "火箭队的尼多兰",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E1519", "name": "偷袭", "cost": [7], "damage": 30, "coin": "fail_on_tails" }
+        ]
+      }
+    }
+  ]
+}

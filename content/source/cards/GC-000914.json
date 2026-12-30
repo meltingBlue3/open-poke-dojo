@@ -1,0 +1,32 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000914",
+      "printId": 13254,
+      "setCode": "CSV3C",
+      "collectorNumber": "091/130"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000914",
+        "definitionId": "GC-000914.v1",
+        "name": "龙头地鼠",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 8,
+        "retreat": 2,
+        "stage": "stage1",
+        "weakness": { "attribute": 2, "factor": 2 },
+        "resistance": { "attribute": 1, "amount": 30 },
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1482", "name": "突刺", "cost": [8], "damage": 60 }],
+        "evolvesFrom": "螺钉地鼠"
+      }
+    }
+  ]
+}

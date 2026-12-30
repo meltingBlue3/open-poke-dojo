@@ -1,0 +1,37 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000722",
+      "printId": 20004,
+      "setCode": "CSV10C",
+      "collectorNumber": "053/222"
+    },
+    {
+      "gameplayId": "GC-000722",
+      "printId": 22377,
+      "setCode": "PROMOSVEVENT06",
+      "collectorNumber": "459/SV-P"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000722",
+        "definitionId": "GC-000722.v1",
+        "name": "吼吼鲸",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 3,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1917", "name": "冲浪", "cost": [11, 11, 11], "damage": 60 }]
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000072",
+      "printId": 11394,
+      "setCode": "151C",
+      "collectorNumber": "031/151",
+      "slotText": { "E1835": "在下一个对手的回合，这只宝可梦不会受到【基础】宝可梦的招式的伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000072",
+        "definitionId": "GC-000072.v1",
+        "name": "尼多后",
+        "category": "pokemon",
+        "hp": 170,
+        "attribute": 7,
+        "retreat": 3,
+        "stage": "stage2",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1835",
+            "name": "女王压制",
+            "cost": [7, 11],
+            "damage": 90,
+            "a5Effect": [
+              {
+                "kind": "modifier",
+                "side": "self",
+                "modifier": {
+                  "kind": "prevent_attack_damage",
+                  "scope": "entity",
+                  "value": 1,
+                  "duration": "until_end_of_opponent_next_turn",
+                  "filter": { "attackerPredicate": { "kind": "basic", "value": true } }
+                }
+              }
+            ]
+          },
+          { "id": "D1317", "name": "撞倒", "cost": [7, 7, 11], "damage": 160 }
+        ],
+        "evolvesFrom": "尼多娜",
+        "skipFrom": "尼多兰"
+      }
+    }
+  ]
+}

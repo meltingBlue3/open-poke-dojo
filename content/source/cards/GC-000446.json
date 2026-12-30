@@ -1,0 +1,56 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000446",
+      "printId": 16299,
+      "setCode": "CSV7C",
+      "collectorNumber": "133/204",
+      "slotText": {
+        "E1810": "如果场上有竞技场的话，则给对手所有的备战宝可梦，也各造成30伤害，将那张竞技场放于弃牌区。[备战宝可梦不计算弱点、抗性。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000446",
+        "definitionId": "GC-000446.v1",
+        "name": "古鼎鹿",
+        "category": "pokemon",
+        "hp": 140,
+        "attribute": 6,
+        "retreat": 3,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 1,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1810",
+            "name": "大地龟裂",
+            "cost": [6],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "std.stadium-bench-blast"
+              }
+            ]
+          },
+          {
+            "id": "D1676",
+            "name": "头突",
+            "cost": [6, 6, 11],
+            "damage": 110
+          }
+        ]
+      }
+    }
+  ]
+}

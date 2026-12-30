@@ -158,8 +158,8 @@ test("Poison gas suppresses opponents only while Active, not the same gas, and p
 
 test("Dragapult has three prizes, pierces defender effects, and freely allocates five bench counters", () => {
   const candidate = { ...profile, content: structuredClone(profile.content) };
-  // Y580 and Y581 use their admitted definitions; only the defender is modified.
-  const def = candidate.content.definitions.P163!;
+  // GC-001818 and GC-001819 use their admitted definitions; only the defender is modified.
+  const def = candidate.content.definitions["GC-000549"]!;
   if (def.category !== "pokemon") throw Error("expected Pokemon");
   def.hp = 300;
   def.abilities = [
@@ -183,6 +183,9 @@ test("Dragapult has three prizes, pierces defender effects, and freely allocates
   s = answer(resume(s), "A", { kind: "allocate_counters", allocations: [2, 3] });
   expect(s.players.B.bench.map((e) => e.damageCounters)).toEqual([2, 3]);
   expect(active(s, "B").damageCounters).toBe(16);
-  expect(candidate.content.definitions.Y581).toMatchObject({ prizes: 3, ruleTags: ["VMAX"] });
+  expect(candidate.content.definitions["GC-001819"]).toMatchObject({
+    prizes: 3,
+    ruleTags: ["VMAX"],
+  });
   resume(s);
 });

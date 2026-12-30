@@ -1,0 +1,43 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000013",
+      "printId": 14671,
+      "setCode": "CSV5C",
+      "collectorNumber": "014/129",
+      "slotText": { "E1409": "给这只宝可梦也造成10伤害。" }
+    },
+    {
+      "gameplayId": "GC-000013",
+      "printId": 15463,
+      "setCode": "PROMOSV151m2",
+      "collectorNumber": "098/SV-P",
+      "slotText": {
+        "E1409": "给这只宝可梦也造成10伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000013",
+        "definitionId": "GC-000013.v1",
+        "name": "小火龙",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 2,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "E1409", "name": "高温冲撞", "cost": [2], "damage": 30, "recoil": { "user": 10 } }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000052",
+      "printId": 17099,
+      "setCode": "CBB4C",
+      "collectorNumber": "05 01/07",
+      "slotText": { "E0119": "抛掷1次硬币如果为正面，则追加造成20伤害。" }
+    },
+    {
+      "gameplayId": "GC-000052",
+      "printId": 17100,
+      "setCode": "CBB4C",
+      "collectorNumber": "05 02/07",
+      "slotText": {
+        "E0119": "抛掷1次硬币如果为正面，则追加造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000052",
+      "printId": 17101,
+      "setCode": "CBB4C",
+      "collectorNumber": "05 03/07",
+      "slotText": {
+        "E0119": "抛掷1次硬币如果为正面，则追加造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000052",
+      "printId": 17102,
+      "setCode": "CBB4C",
+      "collectorNumber": "05 04/07",
+      "slotText": {
+        "E0119": "抛掷1次硬币如果为正面，则追加造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000052",
+      "printId": 17103,
+      "setCode": "CBB4C",
+      "collectorNumber": "05 05/07",
+      "slotText": {
+        "E0119": "抛掷1次硬币如果为正面，则追加造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000052",
+      "printId": 17104,
+      "setCode": "CBB4C",
+      "collectorNumber": "05 06/07",
+      "slotText": {
+        "E0119": "抛掷1次硬币如果为正面，则追加造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000052",
+      "printId": 17105,
+      "setCode": "CBB4C",
+      "collectorNumber": "05 07/07",
+      "slotText": {
+        "E0119": "抛掷1次硬币如果为正面，则追加造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000052",
+      "printId": 22204,
+      "setCode": "CSVH6eC",
+      "collectorNumber": "034/049",
+      "slotText": {
+        "E0119": "抛掷1次硬币如果为正面，则追加造成20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000052",
+        "definitionId": "GC-000052.v1",
+        "name": "帕底亚 乌波",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0119",
+            "name": "打滚",
+            "cost": [7],
+            "damage": 10,
+            "coin": { "count": 1, "per": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

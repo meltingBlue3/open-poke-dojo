@@ -1,0 +1,60 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000676",
+      "printId": 13951,
+      "setCode": "CSVL1C",
+      "collectorNumber": "024/049"
+    },
+    {
+      "gameplayId": "GC-000676",
+      "printId": 12711,
+      "setCode": "CSV2C",
+      "collectorNumber": "053/128"
+    },
+    {
+      "gameplayId": "GC-000676",
+      "printId": 13993,
+      "setCode": "CSVL1C",
+      "collectorNumber": "066/049"
+    },
+    {
+      "gameplayId": "GC-000676",
+      "printId": 12790,
+      "setCode": "CSV2C",
+      "collectorNumber": "132/128"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000676",
+        "definitionId": "GC-000676.v1",
+        "name": "拉鲁拉丝",
+        "category": "pokemon",
+        "basic": true,
+        "stage": "basic",
+        "hp": 70,
+        "attribute": 5,
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "retreat": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "D0880",
+            "name": "精神射击",
+            "cost": [5, 11],
+            "damage": 30
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001677",
+      "printId": 20140,
+      "setCode": "CSV10C",
+      "collectorNumber": "189/222",
+      "text": "回复自己1只宝可梦「60」HP。然后，选择回复了HP的宝可梦身上附着的1个能量，放于弃牌区。|在自己的回合可以使用任意张物品卡。"
+    },
+    {
+      "gameplayId": "GC-001677",
+      "printId": 21081,
+      "setCode": "CSVH5aC",
+      "collectorNumber": "007/023",
+      "text": "回复自己1只宝可梦「60」HP。然后，选择回复了HP的宝可梦身上附着的1个能量，放于弃牌区。|在自己的回合可以使用任意张物品卡。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001677",
+        "definitionId": "GC-001677.v1",
+        "name": "好伤药",
+        "category": "trainer",
+        "subtype": "item",
+        "requires": "none",
+        "effect": [
+          { "kind": "behavior", "id": "std.heal-one-damaged-60" },
+          { "kind": "behavior", "id": "std.discard-energy-after-healing" }
+        ]
+      }
+    }
+  ]
+}

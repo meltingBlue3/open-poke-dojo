@@ -242,8 +242,11 @@ function assignGameplay(sourceCards, byId) {
   for (const [gid, sigs] of occupied) for (const sig of sigs) owners.set(sig, gid);
   return (r) => {
     const { id } = r;
+    if (r.canonicalId && !r.provisional) return r.canonicalId;
     if (typeof r.gid !== "string" || !/^[a-zA-Z0-9_-]+$/u.test(r.gid))
       throw Error("Unsafe source identity: " + id);
+    // A provisional can only emit a manual draft, never invent a dotted formal ID.
+    if (r.provisional) return r.gid;
     const sig = identityKey(r);
     const base = occupied.get(r.gid) ?? [baseline.get(r.gid)];
     const gid = r.legacyId ?? owners.get(sig) ?? (base.includes(sig) ? r.gid : r.gid + "." + r.id);

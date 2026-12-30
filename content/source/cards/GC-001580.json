@@ -1,0 +1,25 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001580",
+      "printId": 17567,
+      "setCode": "CSV8C",
+      "collectorNumber": "190/207",
+      "text": "身上放有这张卡牌的宝可梦，在战斗场上受到对手宝可梦的招式的伤害时，选择使用了招式的宝可梦身上附着的1个能量，转附于对手的备战宝可梦身上。|在自己的回合可以将任意张宝可梦道具卡，放于自己的宝可梦身上。每只宝可梦身上只可以放1张宝可梦道具卡，并保持附加状态。"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001580",
+        "definitionId": "GC-001580.v1",
+        "name": "手持循环扇",
+        "category": "trainer",
+        "subtype": "pokemon_tool",
+        "requires": "none",
+        "effect": [],
+        "script": "std.fan-transfer"
+      }
+    }
+  ]
+}

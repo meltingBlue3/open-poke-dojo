@@ -57,7 +57,7 @@ function classifyGroups(pending) {
         signature: key,
         ...(r.canonicalId ? { provisional: r.provisional } : {}),
         printId: r.id,
-        gameplayId: r.gid,
+        gameplayId: r.provisional ? r.gid : (r.canonicalId ?? r.gid),
         name: r.name,
         printIds: [],
         gameplayIds: new Set(),
@@ -66,7 +66,7 @@ function classifyGroups(pending) {
     }
     const g = sets.get(key);
     g.printIds.push(r.id);
-    g.gameplayIds.add(r.gid);
+    g.gameplayIds.add(r.provisional ? r.gid : (r.canonicalId ?? r.gid));
     g.products.add(r.set);
   }
   const groups = Object.fromEntries(buckets.map((b) => [b, []]));

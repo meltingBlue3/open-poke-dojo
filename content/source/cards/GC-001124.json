@@ -1,0 +1,57 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001124",
+      "printId": 18052,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "036/049",
+      "slotText": { "E1301": "选择自己弃牌区中的1张基本能量，附着于备战宝可梦身上。" }
+    },
+    {
+      "gameplayId": "GC-001124",
+      "printId": 22152,
+      "setCode": "CSVH6aC",
+      "collectorNumber": "005/023",
+      "slotText": {
+        "E1301": "选择自己弃牌区中的1张基本能量，附着于备战宝可梦身上。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001124",
+        "definitionId": "GC-001124.v1",
+        "name": "多丽米亚",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1301",
+            "name": "能量辅助",
+            "cost": [11],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "attach_effect_energy",
+                "zone": "discard",
+                "max": 1,
+                "min": 1,
+                "target": "bench"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

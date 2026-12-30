@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000625",
+      "printId": 20054,
+      "setCode": "CSV10C",
+      "collectorNumber": "103/222"
+    },
+    {
+      "gameplayId": "GC-000625",
+      "printId": 21864,
+      "setCode": "MISSION10",
+      "collectorNumber": "375/SV-P"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000625",
+        "definitionId": "GC-000625.v1",
+        "name": "长毛猪",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 6,
+        "retreat": 3,
+        "stage": "stage1",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1930", "name": "怪力", "cost": [11], "damage": 20 },
+          { "id": "D1931", "name": "獠牙突刺", "cost": [6, 6], "damage": 50 }
+        ],
+        "evolvesFrom": "小山猪"
+      }
+    }
+  ]
+}

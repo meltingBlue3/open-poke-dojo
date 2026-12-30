@@ -1,0 +1,37 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000539",
+      "printId": 14329,
+      "setCode": "CSV4C",
+      "collectorNumber": "090/129"
+    },
+    {
+      "gameplayId": "GC-000539",
+      "printId": 20841,
+      "setCode": "CSVH5C",
+      "collectorNumber": "021/058"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000539",
+        "definitionId": "GC-000539.v1",
+        "name": "迷你龙",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 10,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": null,
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [{ "id": "D1533", "name": "尾鞭", "cost": [11], "damage": 20 }]
+      }
+    }
+  ]
+}

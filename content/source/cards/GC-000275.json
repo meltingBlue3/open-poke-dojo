@@ -1,0 +1,41 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000275",
+      "printId": 18059,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "043/049",
+      "slotText": { "E1661": "从自己牌库上方抽取2张卡牌。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000275",
+        "definitionId": "GC-000275.v1",
+        "name": "怒鹦哥",
+        "category": "pokemon",
+        "hp": 70,
+        "attribute": 11,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": { "attribute": 6, "amount": 30 },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1661",
+            "name": "叼",
+            "cost": [11],
+            "damage": 0,
+            "a5Effect": [{ "kind": "draw_cards", "side": "self", "count": 2 }]
+          },
+          { "id": "D1659", "name": "巨声", "cost": [11, 11], "damage": 40 }
+        ]
+      }
+    }
+  ]
+}

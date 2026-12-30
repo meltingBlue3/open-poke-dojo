@@ -1,0 +1,58 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001275",
+      "printId": 16295,
+      "setCode": "CSV7C",
+      "collectorNumber": "129/204",
+      "slotText": {
+        "E2273": "追加造成这只宝可梦身上附着的【火】能量数量×80伤害。",
+        "E1875": "将对手牌库上方2张卡牌放于弃牌区。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001275",
+        "definitionId": "GC-001275.v1",
+        "name": "巨炭山",
+        "category": "pokemon",
+        "hp": 180,
+        "attribute": 6,
+        "retreat": 4,
+        "stage": "stage2",
+        "weakness": { "attribute": 1, "factor": 2 },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E2273",
+            "name": "沥青连射",
+            "cost": [6],
+            "damage": 40,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 80,
+              "expr": { "kind": "attached_energy_units", "scope": "self", "attribute": 2 }
+            }
+          },
+          {
+            "id": "E1875",
+            "name": "山崩",
+            "cost": [6, 11, 11, 11],
+            "damage": 150,
+            "a5Effect": [
+              { "kind": "behavior", "id": "rules.discard-opponent-top", "params": { "count": 2 } }
+            ]
+          }
+        ],
+        "evolvesFrom": "大炭车",
+        "skipFrom": "小炭仔"
+      }
+    }
+  ]
+}

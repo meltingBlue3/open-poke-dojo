@@ -1,0 +1,63 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000367",
+      "printId": 16235,
+      "setCode": "CSV7C",
+      "collectorNumber": "069/204",
+      "slotText": {
+        "E0439": "选择自己牌库中的1张物品，在给对手看过之后，加入手牌。并重洗牌库。",
+        "E0475": "给这只宝可梦也造成20伤害。"
+      }
+    },
+    {
+      "gameplayId": "GC-000367",
+      "printId": 19385,
+      "setCode": "CSV9.5C",
+      "collectorNumber": "048/208",
+      "slotText": {
+        "E0439": "选择自己牌库中的1张物品，在给对手看过之后，加入手牌。并重洗牌库。",
+        "E0475": "给这只宝可梦也造成20伤害。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000367",
+        "definitionId": "GC-000367.v1",
+        "name": "海地鼠",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 3,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 4, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E0439",
+            "name": "意外收获",
+            "cost": [3],
+            "damage": 0,
+            "a5Effect": [
+              { "kind": "search_deck", "filter": "item", "max": 1, "reveal": true },
+              { "kind": "shuffle_deck" }
+            ]
+          },
+          {
+            "id": "E0475",
+            "name": "水流炸弹",
+            "cost": [3, 3],
+            "damage": 40,
+            "recoil": { "user": 20 }
+          }
+        ]
+      }
+    }
+  ]
+}

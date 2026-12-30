@@ -1,0 +1,48 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-001405",
+      "printId": 18020,
+      "setCode": "CSVH4eC",
+      "collectorNumber": "004/049",
+      "slotText": { "E2514": "如果对手的战斗宝可梦为【1阶进化】宝可梦的话，则追加造成90伤害。" }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-001405",
+        "definitionId": "GC-001405.v1",
+        "name": "帕底亚 肯泰罗",
+        "category": "pokemon",
+        "hp": 130,
+        "attribute": 2,
+        "retreat": 2,
+        "stage": "basic",
+        "weakness": { "attribute": 3, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1803", "name": "后踢", "cost": [2], "damage": 30 },
+          {
+            "id": "E2514",
+            "name": "真气冲撞",
+            "cost": [2, 11, 11],
+            "damage": 90,
+            "damageExpr": {
+              "kind": "if",
+              "cond": {
+                "kind": "opponent_active_matches",
+                "predicate": { "kind": "stage", "value": "stage1" }
+              },
+              "then": { "kind": "const", "value": 90 }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

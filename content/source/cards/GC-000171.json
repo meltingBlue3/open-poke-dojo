@@ -1,0 +1,34 @@
+{
+  "prints": [
+    {
+      "gameplayId": "GC-000171",
+      "printId": 12694,
+      "setCode": "CSV2C",
+      "collectorNumber": "036/128"
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "GC-000171",
+        "definitionId": "GC-000171.v1",
+        "name": "小磁怪",
+        "category": "pokemon",
+        "hp": 60,
+        "attribute": 4,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": { "attribute": 6, "factor": 2 },
+        "resistance": null,
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          { "id": "D1413", "name": "冲撞", "cost": [4], "damage": 10 },
+          { "id": "D1414", "name": "高速球", "cost": [11, 11], "damage": 20 }
+        ]
+      }
+    }
+  ]
+}
