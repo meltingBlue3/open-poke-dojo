@@ -1,0 +1,73 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P571.22848",
+      "printId": 22848,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "059/086",
+      "slotText": {
+        "E1035": "造成对手备战宝可梦数量×30伤害。",
+        "E1239": "选择对手战斗宝可梦所拥有的1个招式，作为这个招式使用。"
+      }
+    },
+    {
+      "gameplayId": "P571.22848",
+      "printId": 22930,
+      "setCode": "CSV10.6C",
+      "collectorNumber": "141/086",
+      "slotText": {
+        "E1035": "造成对手备战宝可梦数量×30伤害。",
+        "E1239": "选择对手战斗宝可梦所拥有的1个招式，作为这个招式使用。"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P571.22848",
+        "definitionId": "P571.22848.v1",
+        "name": "索罗亚克",
+        "category": "pokemon",
+        "hp": 120,
+        "attribute": 7,
+        "retreat": 1,
+        "stage": "stage1",
+        "weakness": {
+          "attribute": 1,
+          "factor": 2
+        },
+        "resistance": null,
+        "basic": false,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1035",
+            "name": "意志劫持",
+            "cost": [7],
+            "damage": 0,
+            "damageExpr": {
+              "kind": "mul",
+              "factor": 30,
+              "expr": {
+                "kind": "bench_count",
+                "scope": "opponent"
+              }
+            }
+          },
+          {
+            "id": "E1239",
+            "name": "移花接木",
+            "cost": [11, 11, 11],
+            "damage": 0,
+            "copy": {
+              "from": "opponent"
+            }
+          }
+        ],
+        "evolvesFrom": "索罗亚"
+      }
+    }
+  ]
+}

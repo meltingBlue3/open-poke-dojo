@@ -1,0 +1,57 @@
+{
+  "prints": [
+    {
+      "gameplayId": "P203.17455",
+      "printId": 17455,
+      "setCode": "CSV8C",
+      "collectorNumber": "078/207",
+      "slotText": {
+        "E1634": "给自己的1只备战宝可梦，也造成10伤害。[备战宝可梦不计算弱点、抗性。]"
+      }
+    }
+  ],
+  "revisions": [
+    {
+      "definition": {
+        "gameplayId": "P203.17455",
+        "definitionId": "P203.17455.v1",
+        "name": "麒麟奇",
+        "category": "pokemon",
+        "hp": 100,
+        "attribute": 5,
+        "retreat": 1,
+        "stage": "basic",
+        "weakness": {
+          "attribute": 7,
+          "factor": 2
+        },
+        "resistance": {
+          "attribute": 6,
+          "amount": 30
+        },
+        "basic": true,
+        "ruleTags": [],
+        "prizes": 1,
+        "abilities": [],
+        "attacks": [
+          {
+            "id": "E1634",
+            "name": "双向头击",
+            "cost": [11],
+            "damage": 30,
+            "a5Effect": [
+              {
+                "kind": "behavior",
+                "id": "std.attack-bench-damage",
+                "params": {
+                  "side": "self",
+                  "amount": 10
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
