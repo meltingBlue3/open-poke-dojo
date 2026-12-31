@@ -529,12 +529,14 @@
 }
 .mobile-players {
   width: 100%;
+  position: relative;
   max-width: 560px;
   margin-inline: auto;
   padding: 0 12px;
 }
 .mobile-match .table-players {
   padding: 0;
+  min-width: 0;
 }
 .mobile-match .seat-info:nth-child(2) {
   display: none;
@@ -542,6 +544,23 @@
 .mobile-match .seat-info small {
   color: inherit;
   font-size: 10px;
+}
+.mobile-players .seat-name-row {
+  flex-wrap: nowrap;
+}
+.mobile-players .seat-name-row b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.seat-gx-used {
+  flex: none;
+  border-radius: 4px;
+  background: #162946;
+  color: #ffe5a1;
+  font-size: 10px;
+  font-weight: 800;
+  padding-inline: 4px;
 }
 .mobile-match .match-controls {
   flex: none;
@@ -1128,9 +1147,6 @@
 .pzoom:hover {
   background: var(--blue);
   transform: scale(1.08);
-}
-.mobile-match .match-controls {
-  flex-shrink: 1;
 }
 .mobile-match .match-controls button {
   padding: 5px;
@@ -1997,6 +2013,7 @@
   border-bottom: 1px solid var(--line);
 }
 .mobile-match .solo-mirror-bar {
+  position: relative;
   width: fit-content;
   max-width: min(320px, calc(100% - 24px));
   margin: 4px auto 0;
@@ -2459,7 +2476,7 @@
   left: max(18px, calc(50% - 462px));
   top: 374px;
   transform: none;
-  z-index: 32;
+  z-index: var(--z-floating);
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -2473,20 +2490,28 @@
   text-align: left;
   cursor: zoom-in;
   box-shadow: 0 12px 28px rgba(15, 25, 45, 0.38);
-  animation: opd-spot-in 0.22s ease both;
+  animation: opd-spot-in calc(220ms * var(--fx-speed)) ease both;
 }
 .mobile-match .spot {
-  top: max(6px, var(--battle-safe-top, 0px));
-  left: max(10px, calc(50% - 270px));
-  right: max(10px, calc(50% - 270px));
-  max-width: none;
-  width: auto;
-  z-index: 44;
-  transform: none;
-  padding: 5px 10px 5px 6px;
-  gap: 8px;
-  border-radius: 14px;
-  animation: opd-spot-in-mobile 0.2s ease both;
+  /* Free strip between the bench (172px from the seam) and active card. */
+  top: calc(50% - 202px);
+  left: 50%;
+  translate: -50% 0;
+  max-width: 76%;
+  width: max-content;
+  padding: 4px 10px;
+  animation: opd-spot-in-mobile calc(200ms * var(--fx-speed)) ease both;
+}
+.mobile-match .spot-meta {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+.mobile-match .spot-tag {
+  flex: none;
+}
+.mobile-match :is(.spot-thumb, .spot-sub) {
+  display: none;
 }
 .spot-thumb {
   flex-shrink: 0;
@@ -2673,10 +2698,7 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  animation: opd-coin-pop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-[data-anim="fast"] .provisional-coin {
-  animation-duration: 0.14s;
+  animation: opd-coin-pop calc(360ms * var(--fx-speed, 1)) var(--ease-fan) both;
 }
 .provisional-coin span {
   font-size: 11px;
@@ -2696,70 +2718,6 @@
   font-size: 12px;
   font-weight: 800;
   color: var(--ink2);
-}
-
-/* D2-3: Prize Picker Grid & Flip/Select Transitions */
-.prize-pick-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  max-width: 266px;
-  margin: 0 auto;
-}
-.prize-pick-slot {
-  border: 2px solid transparent;
-  border-radius: 11px;
-  padding: 2px;
-  background: none;
-  cursor: default;
-  transition:
-    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.18s ease,
-    box-shadow 0.2s ease;
-}
-[data-anim="fast"] .prize-pick-slot,
-[data-anim="fast"] .prize-slot-inner {
-  transition-duration: 0.08s;
-}
-.prize-pick-slot.avail {
-  cursor: pointer;
-}
-.prize-pick-slot.avail:hover {
-  transform: translateY(-4px) scale(1.03);
-}
-.prize-pick-slot.picked {
-  border-color: var(--blue);
-  box-shadow: 0 8px 18px rgba(47, 134, 246, 0.34);
-  transform: translateY(-5px) scale(1.04);
-}
-.prize-pick-slot.just-picked .prize-slot-inner {
-  transform: perspective(420px) rotateY(14deg);
-}
-.prize-pick-slot.empty {
-  opacity: 0.18;
-}
-.prize-slot-inner {
-  position: relative;
-  transition: transform 0.22s ease;
-}
-.prize-pick-order {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--blue);
-  color: #ffffff;
-  border: 1.5px solid #ffffff;
-  font-size: 10.5px;
-  font-weight: 900;
-  box-shadow: 0 2px 6px rgba(15, 25, 45, 0.35);
-}
-.prize-slot-gone {
-  width: 100%;
-  aspect-ratio: 1 / 1.3967;
-  border-radius: 8px;
-  border: 1.5px dashed var(--line);
 }
 
 /* D2-4: Shared Prompt Modal Semantic Classes */
@@ -2783,11 +2741,6 @@
   border-radius: 22px;
   outline: none;
   box-shadow: 0 22px 52px rgba(15, 25, 45, 0.36);
-}
-.prize-dialog {
-  width: min(92vw, 400px);
-  padding: 22px;
-  text-align: center;
 }
 .search-dialog {
   width: min(96vw, 760px);
@@ -2971,7 +2924,7 @@
   border: 1.5px solid rgba(255, 255, 255, 0.22);
   box-shadow: 0 14px 36px rgba(10, 18, 36, 0.44);
   max-width: calc(100vw - 24px);
-  animation: coin-toast-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: coin-toast-in calc(220ms * var(--fx-speed)) var(--ease-fan);
 }
 .web-match .coin-flip-toast {
   left: calc((100vw - var(--battle-sidebar-w, 0px)) / 2);
@@ -4083,7 +4036,7 @@
   padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
 }
 
-/* Dark Playmat ("极夜星海") Full Contrast Adaptation (#10) */
+/* Contrast adjustments shared by dark playmats. */
 .match[data-playmat-tone="dark"] .table-bench i,
 .match[data-playmat-tone="dark"] .prize-slot {
   border-color: rgba(191, 219, 254, 0.45);

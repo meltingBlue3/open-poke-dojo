@@ -1,3 +1,4 @@
+import playmatStyles from "../fx/playmat.module.css";
 import type { CSSProperties, ReactNode } from "react";
 import type { Action } from "@open-poke-dojo/engine";
 import { CardFace, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
@@ -12,6 +13,7 @@ type CenterSeamProps = {
   toolsSuppressed: boolean;
   useStadium: Action | undefined;
   turnBadge: ReactNode;
+  sweepKey?: string;
   passAction: Action | null;
   onSelectStadium: (card: CardPresentation) => void;
   onFireAction: (action: Action) => void;
@@ -105,6 +107,14 @@ export function BattleCenterSeam(props: CenterSeamProps) {
       data-has-spectator={isSpectator ? "true" : "false"}
       style={dividerColor ? ({ "--playmat-divider": dividerColor } as CSSProperties) : undefined}
     >
+      {props.sweepKey && !mobileGuideBanner && (
+        <span
+          key={props.sweepKey}
+          aria-hidden="true"
+          className={playmatStyles.sweep}
+          data-fx="turn"
+        />
+      )}
       {mobileGuideBanner ? (
         <>
           {isMobile && stadiumCard && (

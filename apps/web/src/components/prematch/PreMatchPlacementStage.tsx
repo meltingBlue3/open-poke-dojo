@@ -36,7 +36,7 @@ export function PreMatchPlacementStage({
       </div>
 
       <PlacementPreview model={model} />
-      <PlacementHand model={model} />
+      <PlacementHand key={`${model.prompt.seat}-${model.prompt.generation}`} model={model} />
       <PlacementConfirmation model={model} />
     </div>
   );

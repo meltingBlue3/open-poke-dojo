@@ -37,13 +37,14 @@ export function BattlePiles({
   return (
     <>
       <div className="table-piles" data-count={player.deck}>
-        <div className="pile-stack">
+        <div className="pile-stack" data-fx-anchor="deck">
           <TableBack backId={backId} width={pileW} />
           <span>牌库 {player.deck}</span>
         </div>
         <button
           type="button"
           className="pile-stack discard-stack"
+          data-fx-anchor="discard"
           data-count={player.discard.length}
           style={{ width: pileW }}
           aria-label={opponent ? "查看对手弃牌堆" : "查看我方弃牌堆"}
@@ -63,6 +64,7 @@ export function BattlePiles({
       <button
         type="button"
         className="lost-zone"
+        data-fx-anchor="lost"
         data-count={player.lostZone.length}
         data-empty={player.lostZone.length === 0 ? "true" : "false"}
         aria-label={name + " 放逐区"}
@@ -94,7 +96,12 @@ export function BattlePrizeTrack({
   return (
     <div className="table-prizes" data-count={prizes.filter(Boolean).length}>
       {prizes.map((has, idx) => (
-        <div className="prize-slot" key={idx} style={{ width: prizeW, aspectRatio: "1 / 1.3967" }}>
+        <div
+          className="prize-slot"
+          data-fx-anchor={`prize${idx}`}
+          key={idx}
+          style={{ width: prizeW, aspectRatio: "1 / 1.3967" }}
+        >
           {has &&
             (faceUpPrizes?.[idx] && catalog[faceUpPrizes[idx]!] ? (
               <CardFace card={catalog[faceUpPrizes[idx]!]!} width={prizeW} density="micro" />

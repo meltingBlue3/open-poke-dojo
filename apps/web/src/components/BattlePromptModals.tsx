@@ -1,7 +1,7 @@
 import type { SeatId, Decision, PlayerPrompt } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { useBattleSession } from "../services/battleSession";
-import { canPeekBoard, isBoardDirectPrompt } from "./battle/logic/promptTargets";
+import { canPeekBoard, isBoardDirectPrompt, isPrizePrompt } from "./battle/logic/promptTargets";
 import { usePromptModalState } from "./battle/prompts/usePromptModalState";
 import { renderSelectCardsPrompt } from "./battle/prompts/SelectCardsPrompt";
 import { CopyAttackPromptModal } from "./battle/prompts/CopyAttackPromptModal";
@@ -67,10 +67,11 @@ export function BattlePromptModals({
   );
 
   // 1. Prize Picker: 2x3 6-slot grid with smooth selection/flip transitions
-  if (prompt.kind === "prize" || (prompt.kind === "choose_option" && Boolean(prizeAction))) {
+  if (isPrizePrompt(prompt, promptMeta)) {
     const prizePlayer = envelope.view.players[prompt.targetSeat ?? seat];
     return (
       <PrizePromptModal
+        key={`${seat}-${prompt.generation}`}
         prizeAction={prizeAction}
         prompt={prompt}
         catalog={catalog}

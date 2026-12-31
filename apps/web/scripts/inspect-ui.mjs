@@ -398,10 +398,13 @@ async function inspectBattle(opts, prefix) {
     cli,
     "test",
     "app.spec.ts",
+    "abcd-mirror.spec.ts",
+    "battle-ending.spec.ts",
+    "csv3c.spec.ts",
     "m51b2-recovery.spec.ts",
     "m720-prompts.spec.ts",
     "--grep",
-    "Gardevoir ex: Embrace and counters|discard inspector exposes|opponent bench selection|turn-end order",
+    "A–D practice imports|live mulligans|claims the final pair|CSV3C exports play|Gardevoir ex: Embrace and counters|discard inspector exposes|opponent bench selection|turn-end order",
     ...opts.viewports.map((key) => "--project=" + VIEWPORTS[key].label),
   ];
   const result = await new Promise((resolve, reject) => {

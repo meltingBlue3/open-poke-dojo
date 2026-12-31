@@ -1,0 +1,343 @@
+.match :global(.opd-lunge-up),
+.match :global(.opd-lunge-down) {
+  animation-duration: calc(var(--dur-attack) * var(--fx-speed));
+}
+
+.match :global(.opd-coin-spinning) {
+  animation-duration: calc(1100ms * var(--fx-speed));
+}
+
+.match :global(.opd-hit-shake) {
+  animation-delay: calc(var(--impact-delay, 0ms) * var(--fx-speed));
+  animation-duration: calc(var(--dur-hit) * var(--fx-speed));
+}
+
+/* Recoil and outgoing damage may be part of the same resolution. */
+@media (prefers-reduced-motion: no-preference) {
+  .match :global(.opd-lunge-up) {
+    --lunge: opd-attack-lunge-up;
+  }
+  .match :global(.opd-lunge-down) {
+    --lunge: opd-attack-lunge-down;
+  }
+
+  .match :global(.opd-hit-shake):is(:global(.opd-lunge-up), :global(.opd-lunge-down)) {
+    --impact: opd-hit-shake;
+    animation:
+      var(--lunge) calc(var(--dur-attack) * var(--fx-speed)) var(--ease-fan),
+      var(--impact) calc(var(--dur-hit) * var(--fx-speed)) ease-out
+        calc(var(--impact-delay, 0ms) * var(--fx-speed));
+    animation-composition: replace, add;
+  }
+}
+
+:is(.layer, .match) :global(.field-dmg-float) {
+  animation-duration: calc(var(--dur-dmg) * var(--fx-speed));
+  animation-delay: calc(var(--impact-delay, 0ms) * var(--fx-speed));
+  animation-fill-mode: both;
+  paint-order: stroke fill;
+}
+
+.layer :global(.field-dmg-float) {
+  font-size: calc(24px * var(--fx-scale));
+}
+
+.pulse {
+  position: absolute;
+  translate: -50% -50%;
+  color: #a6fff0;
+  --span: var(--dur-pop);
+}
+
+.pulse::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 11%;
+  box-shadow:
+    0 0 0 2px currentColor,
+    0 0 16px currentColor,
+    inset 0 0 10px currentColor;
+  animation: fx-ring calc(var(--span) * var(--fx-speed)) ease-out
+    calc(var(--delay) * var(--fx-speed)) both;
+}
+
+.pulse:is([data-fx="ability"], [data-fx="cast"]) {
+  --span: 740ms;
+  color: #63c2ff;
+}
+
+.pulse:is([data-fx="ability"], [data-fx="cast"], [data-fx="lost"])::before {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  inset: 50% auto auto 50%;
+  width: 100%;
+  translate: -50% -50%;
+}
+
+.pulse[data-fx="cast"] {
+  color: #ffe190;
+}
+
+.pulse[data-fx="charge"] {
+  color: #ffe190;
+}
+
+.pulse[data-fx="block"] {
+  color: #a5e6ff;
+}
+
+.pulse[data-fx="block"] svg {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  translate: -50% -50%;
+  fill: #124889d4;
+  filter: drop-shadow(0 0 5px #6ccfff);
+  animation: fx-block calc(760ms * var(--fx-speed)) ease-out both;
+}
+
+.pulse[data-fx="status"] {
+  color: #e4a7ff;
+}
+
+.pulse:is([data-fx="evolve"], [data-fx="stadium"]) {
+  color: #fff2ae;
+}
+
+.pulse[data-fx="lost"] {
+  color: #8efff4;
+}
+
+.pulse:is([data-fx="ability"], [data-fx="cast"])::before {
+  animation-name: fx-wave;
+}
+
+.pulse:is(
+    [data-fx="charge"],
+    [data-fx="block"],
+    [data-fx="status"],
+    [data-fx="evolve"],
+    [data-fx="stadium"]
+  )::before {
+  animation-name: fx-gather;
+}
+
+.pulse[data-fx="lost"]::before {
+  animation-name: fx-vortex;
+  background: conic-gradient(from 35deg, transparent, #66edda, transparent, #ad79ff, transparent);
+  mask: radial-gradient(circle, transparent 24%, #000 54%, transparent 66%);
+}
+
+.pulse[data-fx="shuffle"] {
+  color: #fce9a6;
+  --span: 540ms;
+}
+
+.pulse[data-fx="shuffle"] > .copy {
+  position: absolute;
+  inset: 0;
+  --cut: 30%;
+  animation: fx-cut calc(var(--span) * var(--fx-speed)) ease-in-out both;
+}
+
+.pulse[data-fx="shuffle"] > .copy:nth-child(2) {
+  --cut: -30%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pulse[data-fx="shuffle"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 8%;
+    background: linear-gradient(115deg, transparent 39%, #fffbd6d9, transparent 61%) no-repeat 150%
+      0 / 300% 100%;
+    animation: fx-sheen calc(var(--span) * var(--fx-speed)) ease-in-out both;
+  }
+}
+
+@keyframes fx-sheen {
+  0%,
+  18% {
+    background-position: 130% 0;
+  }
+  100% {
+    background-position: -30% 0;
+  }
+}
+
+.label {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  translate: -50% -50%;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: #0b213af2;
+  box-shadow: 0 3px 10px #04193166;
+  padding: 0.24em 0.65em;
+  font-weight: 800;
+  font-size: clamp(9px, calc(12px * var(--fx-scale)), 16px);
+  line-height: 1.35;
+  white-space: nowrap;
+  max-width: min(34vw, 12em);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: fx-caption calc(1.05s * var(--fx-speed)) ease-out both;
+}
+
+@keyframes fx-caption {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  20%,
+  72% {
+    opacity: 1;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes fx-ring {
+  from {
+    scale: 0.9;
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.9;
+  }
+  to {
+    scale: 1.15;
+    opacity: 0;
+  }
+}
+
+@keyframes fx-gather {
+  from {
+    scale: 1.18;
+    opacity: 0;
+  }
+  48% {
+    scale: 0.97;
+    opacity: 1;
+  }
+  to {
+    scale: 1.15;
+    opacity: 0;
+  }
+}
+
+@keyframes fx-wave {
+  0% {
+    scale: 0.28;
+    opacity: 0;
+  }
+  32% {
+    opacity: 1;
+  }
+  100% {
+    scale: 1.65;
+    opacity: 0;
+  }
+}
+
+@keyframes fx-block {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+  }
+  23% {
+    opacity: 1;
+    scale: 1.16;
+  }
+  47%,
+  68% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+@keyframes fx-cut {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  25%,
+  76% {
+    opacity: 1;
+    transform: translateX(var(--cut)) rotate(-7deg);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(calc(-1 * var(--cut))) rotate(7deg);
+  }
+}
+
+@keyframes fx-vortex {
+  from {
+    opacity: 0.1;
+    rotate: 0deg;
+    scale: 1.4;
+  }
+  34% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    rotate: 285deg;
+    scale: 0.3;
+  }
+}
+
+@keyframes fx-fade {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match :global(.mat) :global(.spot),
+  .match :global(.coin-flip-toast),
+  .match :global(.provisional-coin),
+  .match
+    :is(
+      :global(.opd-lunge-up),
+      :global(.opd-lunge-down),
+      :global(.opd-hit-shake),
+      :global(.opd-active-turn-ring),
+      :global(.opd-coin-spinning)
+    ),
+  .pulse::before,
+  .pulse[data-fx="shuffle"] > .copy {
+    animation: none;
+  }
+
+  .pulse::before,
+  .pulse[data-fx="shuffle"] > .copy {
+    display: none;
+  }
+
+  .layer .label,
+  .pulse[data-fx="block"] svg,
+  :is(.match, .layer) :global(.field-dmg-float) {
+    animation: fx-fade 700ms ease-out both;
+  }
+
+  :is(.match, .layer) :global(.field-dmg-float) {
+    translate: -50% 0;
+  }
+}

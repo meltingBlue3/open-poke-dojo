@@ -1,6 +1,7 @@
 import { useState, type ReactNode, type RefObject } from "react";
 import type { Decision, PlayerPrompt } from "@open-poke-dojo/engine";
-import { CardFace, CardBackSvg } from "@open-poke-dojo/ui";
+import { CardFace, CardBackSvg, UiIcon } from "@open-poke-dojo/ui";
+import styles from "./prizeFlip.module.css";
 
 import type { BattleCatalog } from "../../../utils/battleHud";
 export interface PrizePromptModalProps {
@@ -16,6 +17,35 @@ export interface PrizePromptModalProps {
   onChangeSelected: (updater: (prev: number[]) => number[]) => void;
   peekButton: ReactNode;
   onSubmitDecision: (decision: Decision) => void;
+}
+
+function PrizeFlip({
+  card,
+  cardBackId,
+  selectable,
+  pickOrder,
+}: {
+  card: BattleCatalog[string] | undefined;
+  cardBackId: string;
+  selectable: boolean;
+  pickOrder: number;
+}) {
+  return (
+    <div className={styles.inner} data-prize-flip>
+      <div className={styles.front}>
+        {card ? (
+          <CardFace card={card} width="100%" density="compact" />
+        ) : (
+          <CardBackSvg backId={cardBackId} width="100%" highlighted={selectable} />
+        )}
+      </div>
+      {/* The selection back is a receipt. Only a projected face can reveal a prize. */}
+      <div className={styles.back} aria-hidden="true">
+        <UiIcon name="check" size={24} />
+        {pickOrder >= 0 && <span className={styles.order}>#{pickOrder + 1}</span>}
+      </div>
+    </div>
+  );
 }
 
 export function PrizePromptModal({
@@ -66,9 +96,10 @@ export function PrizePromptModal({
       aria-label="选择奖赏卡"
       data-testid="prize-picker-modal"
       data-anim={animationSpeed}
-      className="prompt-scrim prize-scrim"
+      data-taking={!prizeAction || undefined}
+      className={"prompt-scrim " + styles.scrim}
     >
-      <div ref={dialogRef} tabIndex={-1} className="prompt-card prize-dialog">
+      <div ref={dialogRef} tabIndex={-1} className={"prompt-card " + styles.dialog}>
         <div className="prompt-modal-hd center">
           <h3 className="prompt-title">
             {reveal
@@ -90,7 +121,7 @@ export function PrizePromptModal({
                 ? "与对手牌库最上方的卡互换，两张卡均保持背面。"
                 : "点击闪烁金光的奖赏卡槽位收入手牌"}
         </p>
-        <div className="prize-pick-grid">
+        <div className={styles.grid}>
           {prizes.map((hasCard, slot) => {
             const selectable = hasCard && legalSlots.has(slot);
             const pickOrder = selectedNumbers.indexOf(slot);
@@ -101,25 +132,23 @@ export function PrizePromptModal({
                 key={slot}
                 type="button"
                 data-testid={`prize-slot-btn-${slot}`}
+                data-prize-choice={slot}
+                aria-label={`奖赏卡 ${slot + 1}`}
+                aria-pressed={picked || justPicked}
                 disabled={!selectable}
                 onClick={() => toggleSlot(slot)}
-                className={`prize-pick-slot ${selectable ? "avail" : ""} ${picked ? "picked" : ""} ${justPicked ? "just-picked" : ""} ${!hasCard ? "empty" : ""}`.trim()}
+                className={styles.slot}
+                data-empty={!hasCard || undefined}
               >
                 {hasCard ? (
-                  <div className="prize-slot-inner">
-                    {faceUpPrizes?.[slot] && catalog[faceUpPrizes[slot]!] ? (
-                      <CardFace
-                        card={catalog[faceUpPrizes[slot]!]!}
-                        width="100%"
-                        density="compact"
-                      />
-                    ) : (
-                      <CardBackSvg backId={cardBackId} width="100%" highlighted={selectable} />
-                    )}
-                    {picked && <span className="prize-pick-order">#{pickOrder + 1}</span>}
-                  </div>
+                  <PrizeFlip
+                    card={catalog[faceUpPrizes?.[slot] ?? ""]}
+                    cardBackId={cardBackId}
+                    selectable={selectable}
+                    pickOrder={pickOrder}
+                  />
                 ) : (
-                  <div className="prize-slot-gone" />
+                  <div className={styles.gone} />
                 )}
               </button>
             );

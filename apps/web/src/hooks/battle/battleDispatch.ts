@@ -4,16 +4,12 @@ import type { useBattleUiState } from "./useBattleUiState";
 
 export function makeBattleDispatch(
   { seat, dispatchBattleAction, dispatchBattleDecision }: UseBattleInteractionParams,
-  { state: { setMobileSheetOpen, setMode }, setAttackAnim }: ReturnType<typeof useBattleUiState>,
+  { state: { setMobileSheetOpen, setMode } }: ReturnType<typeof useBattleUiState>,
 ) {
   const fireAction = (action: Action) => {
     setMobileSheetOpen(false);
     if (action.kind !== "card_action" || !action.targets?.length) {
       setMode({ kind: "idle" });
-    }
-    if (action.kind === "attack") {
-      setAttackAnim("self");
-      window.setTimeout(() => setAttackAnim(null), 420);
     }
     void dispatchBattleAction(seat, action);
   };

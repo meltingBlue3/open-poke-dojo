@@ -79,6 +79,7 @@ export function DamageAndStatusBadges({ hud }: { hud: CardInPlayHud }) {
 
       {hud.statuses && hud.statuses.length > 0 && (
         <div
+          className="opd-status-badges"
           style={{
             position: "absolute",
             top: compact ? -5 : -6,

@@ -1,0 +1,134 @@
+.screen :global(.pm-vs) {
+  color: var(--navy);
+}
+
+.screen :global(.pm-notice-banner):global(.mulligan) {
+  width: min(100%, 604px);
+  gap: 6px;
+  padding: 8px 12px;
+  flex-wrap: nowrap;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.page {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.page button {
+  display: grid;
+  place-items: center;
+  background: #ffffff24;
+  border-radius: 50%;
+  border: none;
+  color: inherit;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+}
+
+.page button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  width: min(100%, 304px);
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .screen :global(.pm-notice-banner):global(.mulligan) {
+    flex-direction: column;
+  }
+  .summary {
+    width: 100%;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+
+  .screen[data-mobile="true"]
+    :global(.prematch-stage):has(:global(.mulligan))
+    :global(.pm-preview-well) {
+    flex-direction: row;
+    justify-content: center;
+    padding: 10px 6px;
+    gap: 12px;
+  }
+  .screen :global(.prematch-stage):has(:global(.mulligan)) :global(.pm-preview-bench-row) {
+    gap: 5px;
+  }
+  .screen[data-mobile="true"]
+    :global(.prematch-stage):has(:global(.mulligan))
+    :global(.pm-slot-btn):global(.bench-slot) {
+    width: min(11vw, 44px);
+  }
+  .screen :global(.pm-confirm-bar):not(:has(:global(.pm-decline-btn))) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cards > div {
+    animation: pm-cut calc(840ms * var(--fx-speed)) ease-in-out both;
+  }
+
+  .screen :global(.prematch-stage):has(:global(.mulligan)) {
+    --redeal: 410ms;
+  }
+
+  .hand[data-deal="placement"] :global(.pm-hand-item) {
+    animation: pm-deal calc(400ms * var(--fx-speed)) cubic-bezier(0.2, 0.74, 0.34, 1)
+      calc((var(--redeal, 0ms) + var(--deal-index) * 50ms) * var(--fx-speed)) both;
+  }
+}
+
+@keyframes pm-deal {
+  from {
+    translate: 38% -22%;
+    rotate: 9deg;
+    scale: 0.75;
+    opacity: 0;
+  }
+  70% {
+    translate: -3% 0;
+    rotate: -1deg;
+    scale: 1.03;
+    opacity: 1;
+  }
+  to {
+    translate: none;
+    rotate: none;
+    scale: 1;
+    opacity: 1;
+  }
+}
+
+@keyframes pm-cut {
+  0%,
+  25%,
+  100% {
+    translate: none;
+    rotate: none;
+  }
+  53% {
+    translate: calc(var(--cut-index) * 98%) 0;
+    rotate: calc(var(--cut-index) * 4deg);
+  }
+  65% {
+    translate: calc(var(--cut-index) * 85%) 0;
+    rotate: calc(var(--cut-index) * -3deg);
+  }
+}

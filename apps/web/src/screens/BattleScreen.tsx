@@ -6,6 +6,7 @@ import { renderBattleHeader } from "../components/battle/screen/BattleHeaderCont
 import { renderInspector } from "../components/battle/screen/BattleInspector";
 import { createBattleContextMenu } from "../components/battle/screen/battleContextMenu";
 import { BattleMainBoard } from "../components/battle/screen/BattleMainBoard";
+import { BattleFxLayer } from "../components/battle/fx/BattleFxLayer";
 import { BattleDesktopRail } from "../components/battle/screen/BattleDesktopRail";
 import { BattleScreenModals } from "../components/battle/screen/BattleScreenModals";
 import { renderCoinToast } from "../components/battle/screen/BattleCoinToast";
@@ -13,9 +14,17 @@ import "./battle.css";
 import "../components/battle/battleBoardPolish.css";
 import "../components/battle/battleInspector.css";
 import "../components/battle/battlePrompts.css";
+import playmatStyles from "../components/battle/fx/playmat.module.css";
+import feedback from "../components/battle/fx/feedback.module.css";
 
-export function BattleScreen() {
-  const session = useBattleScreenSession();
+export function BattleScreen({
+  opening = false,
+  closing = false,
+}: {
+  opening?: boolean;
+  closing?: boolean;
+}) {
+  const session = useBattleScreenSession(opening);
   const { activeMatch, env, setRoute } = session;
   if (!activeMatch || !env) {
     return (
@@ -47,15 +56,25 @@ export function BattleScreen() {
   const inspectorEl = renderInspector(model);
   return (
     <div
-      className={isPortraitBoard ? "match mobile-match" : "match web-match"}
+      className={[
+        "match",
+        isPortraitBoard ? "mobile-match" : "web-match",
+        playmatStyles.screen,
+        feedback.match,
+      ].join(" ")}
       data-testid="battle-screen"
+      inert={closing}
+      data-closing={closing || undefined}
       data-touch={isTouchInput ? "true" : "false"}
       data-board-layout={isPortraitBoard ? "portrait" : "landscape"}
       data-sidebar-collapsed={sidebarCollapsed ? "true" : "false"}
       data-spectator={isSpectator ? "true" : "false"}
       data-playmat-tone={playmatTone}
+      data-anim={account.settings.animationSpeed}
       style={
         {
+          "--fx-speed": model.fx.speed,
+          "--battle-scale": model.safeScale,
           "--battle-sidebar-w": `${effectiveSidebarWidth}px`,
           "--playmat-divider": playmat.dividerColor,
           ...(isPortraitBoard ? { background: playmat.playerGradient } : {}),
@@ -89,8 +108,9 @@ export function BattleScreen() {
         />
       )}
       <BattleMainBoard model={model} header={header} />
+      <BattleFxLayer model={model} />
       <BattleDesktopRail model={model} header={header} inspectorEl={inspectorEl} />
-      <BattleScreenModals model={model} inspectorEl={inspectorEl} />
+      {!closing && <BattleScreenModals model={model} inspectorEl={inspectorEl} />}
       {renderCoinToast(model)}
     </div>
   );

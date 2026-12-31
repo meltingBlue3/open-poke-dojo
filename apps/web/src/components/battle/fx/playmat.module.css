@@ -1,0 +1,178 @@
+.mat {
+  --turn-light: #8de9c8;
+  --turn-ink: #09614a;
+  --turn-base: #e2f8ef;
+  --mat-shade: #07102159;
+}
+
+.mat :global(.table-active):empty {
+  aspect-ratio: 1 / var(--ratio);
+  pointer-events: none;
+}
+
+.mat[data-turn-side="opp"] {
+  --turn-light: #ffd19d;
+  --turn-ink: #823e14;
+  --turn-base: #fff0db;
+}
+
+.screen[data-playmat-tone="light"] .mat {
+  --mat-shade: #1f334434;
+  --turn-light: #0b7d65;
+}
+
+.screen[data-playmat-tone="light"] .mat[data-turn-side="opp"] {
+  --turn-light: #9e5525;
+}
+
+/* The playmat keeps its own colours and texture. Only this non-interactive
+   layer changes on passing the turn, leaving the cards and HUD unfiltered. */
+.mat :global(.table-half)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--mat-shade);
+  transition:
+    background-color calc(360ms * var(--fx-speed)) ease,
+    box-shadow calc(360ms * var(--fx-speed)) ease;
+  --edge: 2px;
+}
+
+.mat :global(.table-half):global(.opponent)::before {
+  --edge: -2px;
+}
+
+.mat :global(.table-half)[data-turn-owner="active"]::before {
+  background-color: #ffffff0e;
+  box-shadow:
+    inset 0 var(--edge) 0 color-mix(in srgb, var(--turn-light) 75%, transparent),
+    inset 0 calc(var(--edge) * 7) 24px -19px var(--turn-light);
+}
+
+.screen .mat :global(.turn-badge) {
+  color: var(--turn-ink);
+  background: var(--turn-base);
+  border: 1px solid var(--turn-light);
+  transition:
+    background-color calc(240ms * var(--fx-speed)) ease,
+    color calc(240ms * var(--fx-speed)) ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.screen[data-board-layout="landscape"] .mat :global(.turn-badge) {
+  max-width: 238px;
+}
+
+.screen[data-board-layout="portrait"][data-playmat-tone="dark"] :global(.table-mid) {
+  background: #122235;
+}
+
+.screen[data-board-layout="portrait"][data-playmat-tone="dark"] .mat :global(.turn-badge) {
+  color: var(--turn-light);
+  background: color-mix(in srgb, var(--turn-light) 10%, #0f2030);
+  border-color: color-mix(in srgb, var(--turn-light) 46%, transparent);
+}
+
+.screen[data-playmat-tone="dark"]
+  .mat
+  :is(
+    :global(.table-bench) i,
+    :global(.prize-slot):empty,
+    :global(.discard-stack)[data-count="0"]
+  ) {
+  border-color: #e5efff73;
+  background: #09182826;
+}
+
+.screen[data-playmat-tone="dark"] .mat :global(.lost-zone)[data-empty="true"] {
+  color: #e1edf6;
+  background: #0d203880;
+}
+
+.screen[data-playmat-tone="light"] .mat :global(.lost-zone)[data-empty="true"] {
+  color: #15263b;
+  background: #ffffff73;
+}
+
+.screen[data-playmat-tone="light"]
+  .mat
+  :is(
+    :global(.table-bench) i,
+    :global(.prize-slot):empty,
+    :global(.discard-stack)[data-count="0"]
+  ) {
+  border-color: #253c5878;
+  background: #ffffff29;
+}
+
+/* The sweep runs on the seam with the existing badge as its caption. */
+.sweep {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 5px;
+  translate: 0 -50%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--turn-light) 37%, #fff 66%, transparent)
+    no-repeat 140% 50% / 40% 100%;
+  filter: drop-shadow(0 0 6px var(--turn-light));
+  animation: opd-sweep calc(var(--dur-banner) * var(--fx-speed)) ease-out both;
+}
+
+.screen[data-board-layout="portrait"] .sweep {
+  top: auto;
+  bottom: 0;
+  translate: none;
+  height: 3px;
+}
+
+.screen[data-board-layout="portrait"] [data-turn-side="opp"] .sweep {
+  top: 0;
+  bottom: auto;
+}
+
+:global(.table-mid):has(.sweep) :global(.turn-badge) {
+  animation: opd-turn-caption calc(var(--dur-banner) * var(--fx-speed)) ease-out both;
+}
+
+@keyframes opd-sweep {
+  0% {
+    opacity: 0;
+    background-position-x: -70%;
+  }
+  12% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    background-position-x: 170%;
+  }
+}
+
+@keyframes opd-turn-caption {
+  0%,
+  100% {
+    scale: 1;
+  }
+  24% {
+    scale: 1.05;
+    box-shadow: 0 0 18px color-mix(in srgb, var(--turn-light) 75%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep {
+    display: none;
+  }
+  :global(.table-mid):has(.sweep) :global(.turn-badge) {
+    animation: none;
+  }
+  .mat :global(.table-half)::before {
+    transition: none;
+  }
+}

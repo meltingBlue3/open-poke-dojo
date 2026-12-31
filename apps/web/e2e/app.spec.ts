@@ -3,6 +3,7 @@ import { PRESET_DECKS } from "@open-poke-dojo/test-utils/verification";
 import { registerAccountOnLogin, registerTrainer } from "./auth";
 import { completePreMatchToBattle } from "./board";
 import { gardevoirTest } from "./gardevoir-fixture";
+import { checkPrizeTake, expectFx, watchBattleMotion } from "./battle-motion";
 import { expect, test, type Page } from "@playwright/test";
 
 const PROHIBITED_RANK_RE = /排位赛|天梯|段位|ELO|排名|积分/i;
@@ -1114,6 +1115,7 @@ gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL },
   });
 
   const isMobile = testInfo.project.name.includes("mobile");
+  await watchBattleMotion(page);
   await loginAsGuest(page, undefined, dealURL);
 
   const capture = async (stage: string) => {
@@ -1446,6 +1448,9 @@ gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL },
           await waitCmd(() => benchSlot1.locator("[data-card-print-id]").first().click());
           // Must remain in continuous embrace mode after commandPending transitions true -> false!
           await expect(embraceBanner).toBeVisible();
+          await expectFx(page, "evolve", { where: "self:1" });
+          await expectFx(page, "ability", { where: "self:1" });
+          await expectFx(page, "energy", { from: "self:discard", where: "self:1" });
 
           // The target ring remains visible without a tag over the damage badge.
           await expect(benchSlot1.locator(".opd-target-pulse")).toBeVisible();
@@ -1491,6 +1496,8 @@ gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL },
         seatBAttached >= 3 &&
         (await oppBench1.count()) > 0
       ) {
+        // Keep B's perspective for the authorized prize face and flight to B's hand.
+        await page.getByTestId("solo-auto-switch-toggle").uncheck();
         await page.locator('[data-field-slot="0"] [data-card-print-id]').first().click();
         const atkBtn = page.getByTestId("attack-btn-E0030");
         if (
@@ -1555,17 +1562,7 @@ gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL },
   expect(allocateVerified).toBe(true);
   expect(mobileBannerVerified).toBe(true);
 
-  // If Flutter Mane's 90 dmg KO'd Seat A's Active Ralts after A5 allocation, pick the 1 prize so no scrim blocks log chips
-  if (
-    await page
-      .getByTestId("prize-picker-modal")
-      .isVisible()
-      .catch(() => false)
-  ) {
-    await waitCmd(() =>
-      page.locator('[data-testid^="prize-slot-btn-"]:not([disabled])').first().click(),
-    );
-  }
+  await checkPrizeTake(page, waitCmd);
 
   // D2-3: Clickable .log-card chip opens card-zoom-modal on both Desktop & Mobile
   if (isMobile) {

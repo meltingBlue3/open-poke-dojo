@@ -5,6 +5,8 @@ export interface DamageFloatBadge {
   key: string;
   text: string;
   heal?: boolean;
+  delay?: number;
+  shake?: boolean;
 }
 
 export interface FieldModeTag {

@@ -1,8 +1,10 @@
-import type { ReactElement } from "react";
+import type { CSSProperties, ReactElement } from "react";
+import { createPortal } from "react-dom";
 import { BattleAuxModals } from "../BattleAuxModals";
 import { BattlePeekOverlay } from "../BattleBoardZones";
 import { BattlePromptModals } from "../../BattlePromptModals";
 import { describePeekSummary } from "../logic/promptText";
+import { isPrizePrompt } from "../logic/promptTargets";
 import type { BattleScreenModel } from "./battleBoardModel";
 
 export function BattleScreenModals({
@@ -29,6 +31,22 @@ export function BattleScreenModals({
     seat,
     env,
   } = model;
+  const prize = isPrizePrompt(env.prompt, env.view.promptMeta);
+  const prompts = !ui.controlsLocked && (
+    <div hidden={ui.peek && ui.canPeek} style={{ "--fx-speed": model.fx.speed } as CSSProperties}>
+      <BattlePromptModals
+        seat={seat}
+        envelope={env}
+        cardBackId={account.cosmetics.cardBackId}
+        isMobile={isPortraitBoard}
+        animationSpeed={account.settings.animationSpeed}
+        boardDirectHandled
+        onTogglePeek={() => ui.setPeek(true)}
+        onPeekSummaryChange={ui.setPeekSummary}
+        onSubmitDecision={ui.submitDecision}
+      />
+    </div>
+  );
   return (
     <>
       <BattleAuxModals
@@ -102,21 +120,7 @@ export function BattleScreenModals({
         />
       )}
 
-      {!ui.controlsLocked && (
-        <div hidden={ui.peek && ui.canPeek}>
-          <BattlePromptModals
-            seat={seat}
-            envelope={env}
-            cardBackId={account.cosmetics.cardBackId}
-            isMobile={isPortraitBoard}
-            animationSpeed={account.settings.animationSpeed}
-            boardDirectHandled
-            onTogglePeek={() => ui.setPeek(true)}
-            onPeekSummaryChange={ui.setPeekSummary}
-            onSubmitDecision={ui.submitDecision}
-          />
-        </div>
-      )}
+      {prize && typeof document !== "undefined" ? createPortal(prompts, document.body) : prompts}
     </>
   );
 }

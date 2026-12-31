@@ -1,0 +1,63 @@
+/* The two touch rails live outside the zoomed mat. Leave both columns of
+   prize cards and both piles usable even on narrow landscape phones. */
+:global(.match[data-board-layout="landscape"][data-touch="true"]) .dock {
+  flex-direction: column;
+  padding: 6px 4px;
+}
+
+:global(.match[data-board-layout="landscape"][data-touch="true"]) .hud {
+  container: match-hud / inline-size;
+  max-width: calc(
+    50% - 456px * var(--battle-scale) - max(8px, env(safe-area-inset-left, 0px)) - 8px
+  );
+}
+
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.hud .nameRow:has(:global(.seat-gx-used)) {
+  gap: 2px;
+}
+
+.hud .nameRow :global(.seat-gx-used) {
+  white-space: nowrap;
+  padding-inline: 2px;
+}
+
+.hud .nameRow:has(:global(.seat-gx-used)):has(:global(.player-lock-badge)) {
+  flex-wrap: wrap;
+}
+
+@container match-hud (max-width: 130px) {
+  :global(.match) .hud :global(.battle-timer-pill) {
+    flex-direction: column;
+    gap: 0;
+    border-radius: 9px;
+  }
+
+  :global(.match) .hud :is(:global(.timer-clock-ico), :global(.timer-sep)) {
+    display: none;
+  }
+
+  /* Reserve the narrow rail for the seat name and both counts even when the hand reaches two digits. */
+  .avatar {
+    display: none;
+  }
+
+  :global(.match[data-board-layout="landscape"][data-touch="true"]) .hud .chip {
+    padding: 2px;
+  }
+
+  .hud .nameRow b {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 760px), (max-aspect-ratio: 19/10) {
+  :global(.match[data-board-layout="landscape"][data-touch="true"]) .quota :global(.action-strip) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

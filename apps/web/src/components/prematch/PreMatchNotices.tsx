@@ -1,4 +1,64 @@
+import opening from "./opening.module.css";
+import { useState, type CSSProperties } from "react";
+import { CardFace, UiIcon } from "@open-poke-dojo/ui";
 import type { PreMatchModel } from "./usePreMatchState";
+
+function MulliganHands({ model }: { model: PreMatchModel }) {
+  const { catalog, view, seat, isSpectator, setZoomCard } = model;
+  const [index, setIndex] = useState(view.mulligans.length - 1);
+  const hand = view.mulligans[index];
+  if (!hand) return null;
+  const owner = isSpectator ? hand.seat : hand.seat === seat ? "你" : "对手";
+  return (
+    <div className="pm-notice-banner mulligan">
+      <div className={opening.summary}>
+        <span>{owner}没有抽到基础宝可梦，已重洗重抽</span>
+        {view.mulligans.length > 1 && (
+          <div className={opening.page}>
+            <button
+              type="button"
+              aria-label="上一次重抽"
+              disabled={!index}
+              onClick={() => setIndex(index - 1)}
+            >
+              <UiIcon name="chevron-left" size={15} />
+            </button>
+            {index + 1} / {view.mulligans.length}
+            <button
+              type="button"
+              aria-label="下一次重抽"
+              disabled={index + 1 === view.mulligans.length}
+              onClick={() => setIndex(index + 1)}
+            >
+              <UiIcon name="chevron-right" size={15} />
+            </button>
+          </div>
+        )}
+      </div>
+      <div key={index} className={opening.cards} role="group" aria-label="重抽前已公开的手牌">
+        {hand.prints.map((print, i) => {
+          const card = catalog[print];
+          return (
+            card && (
+              <div
+                key={i}
+                data-fx="mulligan"
+                style={{ "--cut-index": (hand.prints.length - 1) / 2 - i } as CSSProperties}
+              >
+                <CardFace
+                  card={card}
+                  density="micro"
+                  width="100%"
+                  onClick={() => setZoomCard(card)}
+                />
+              </div>
+            )
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export function PreMatchNotices({ model }: { model: PreMatchModel }) {
   const { activeMatch, matchError, pausedReason, concedeMatch, isSpectator, view } = model;
@@ -30,11 +90,7 @@ export function PreMatchNotices({ model }: { model: PreMatchModel }) {
         </div>
       )}
 
-      {view.mulligans.length > 0 && (
-        <div className="pm-notice-banner mulligan">
-          本局触发 {view.mulligans.length} 次起手无基础宝可梦重抽（Mulligan），已展示手牌并重洗
-        </div>
-      )}
+      {view.mulligans.length > 0 && <MulliganHands key={view.mulligans.length} model={model} />}
     </>
   );
 }

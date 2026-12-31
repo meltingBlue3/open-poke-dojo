@@ -1,5 +1,6 @@
 import { type SeatId } from "@open-poke-dojo/engine";
 import { type MatchResultSummary, type PublicCardFaces } from "@open-poke-dojo/protocol";
+import { closingLabel } from "../../hooks/battle/fx/lifecycle";
 import { type ServerMatchMeta } from "../apiClient";
 import { remoteClient } from "../remoteClient";
 import {
@@ -158,6 +159,10 @@ export function applyRemoteBattleResult(
   if (matchesSpectator) {
     runtime.leaveSpectateChannelIfActive();
     remoteClient.setReconnectContext({ matchId: null, spectateRoomCode: null });
+    // The finished public board carries the closing caption after the channel
+    // closes. A second notice would cover the room and player information.
+    const candidate = current?.isSpectator && current.ended ? current : null;
+    const finalBoard = candidate && closingLabel(candidate.envelope.view) ? candidate : null;
     set({
       lastResult: clientSummary,
       lastResultFaces: faces,
@@ -166,10 +171,10 @@ export function applyRemoteBattleResult(
       lastMatchLogs: logs,
       spectatingMatchId: null,
       spectatingRoomCode: null,
-      activeMatch: null,
+      activeMatch: finalBoard,
       pausedReason: null,
       route: "result",
-      toastMessage: "观战的对局已结束",
+      toastMessage: finalBoard ? null : "观战的对局已结束",
     });
     return;
   }

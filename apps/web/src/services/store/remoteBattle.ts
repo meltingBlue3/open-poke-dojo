@@ -21,6 +21,12 @@ import { applyRemoteBattleResult } from "./remoteResult";
 import { battleHandlers, socialHandlers } from "./remoteHandlers";
 
 export class RemoteBattle {
+  private mirrorCommand:
+    | {
+        matchId: string;
+        result?: { summary: MatchResultSummary; faces: PublicCardFaces };
+      }
+    | undefined;
   constructor(
     private readonly set: StoreSet,
     private readonly get: StoreGet,
@@ -38,7 +44,17 @@ export class RemoteBattle {
     applyRemoteBattleView(this.ctx, envelope, metaOverride, forceRoute, faces);
   }
   applyRemoteBattleResult(summary: MatchResultSummary, faces: PublicCardFaces): void {
+    if (this.get().lastResult?.matchId === summary.matchId) return;
     applyRemoteBattleResult(this.ctx, summary, faces);
+  }
+  receiveBattleResult(summary: MatchResultSummary, faces: PublicCardFaces): void {
+    // A mirror command reads its authoritative view over HTTP. A faster socket
+    // result would revoke that view's authorization and drop the final action.
+    if (this.mirrorCommand?.matchId === summary.matchId) {
+      this.mirrorCommand.result = { summary, faces };
+      return;
+    }
+    this.applyRemoteBattleResult(summary, faces);
   }
   registerRemoteHandlersOnce(): void {
     if (this.runtime.remoteHandlersRegistered) return;
@@ -77,6 +93,7 @@ export class RemoteBattle {
     const gen = this.runtime.sessionGeneration,
       token = this.get().authToken;
     const mirror = current.mode === "solo_mirror";
+    if (mirror) this.mirrorCommand = { matchId: cmd.matchId };
     this.set({ commandPending: true });
     try {
       const { ack, viaHttp } = mirror
@@ -113,7 +130,12 @@ export class RemoteBattle {
       }
       return false;
     } finally {
+      const fallback = this.mirrorCommand?.result;
+      this.mirrorCommand = undefined;
       this.set({ commandPending: false });
+      if (fallback && this.runtime.isSessionCurrent(gen, token)) {
+        this.applyRemoteBattleResult(fallback.summary, fallback.faces);
+      }
     }
   }
 }

@@ -158,7 +158,6 @@ function assembleBattleInteraction(
     setCostTrayDiscards: state.setCostTrayDiscards,
     requiredCostDiscards: cost.requiredCostDiscards,
     matchingCostAction: cost.matchingCostAction,
-    attackAnim: state.attackAnim,
     gesture,
     drag: gesture.drag,
     dragHasTarget: hand.dragHasTarget,

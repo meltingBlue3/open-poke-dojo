@@ -1,7 +1,9 @@
 import "./components/builder/deckWorkbench.css";
 import "./components/shell/clientCore.css";
 import { CatalogRecovery } from "./components/CatalogRecovery";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { battleSpeed } from "./hooks/battle/fx/timing";
+import { closingLabel } from "./hooks/battle/fx/lifecycle";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
 import { dojoQueryClient, useDeckProfiles } from "./services/queries";
@@ -25,15 +27,39 @@ import { ProfileScreen } from "./screens/ProfileScreen";
 
 function BattleBoard() {
   const state = useDojoStore();
+  const { activeMatch, route, account } = state;
+  const [entry] = useState(route);
+  const [finished, setFinished] = useState(entry === "result");
+  const speed = battleSpeed(account.settings.animationSpeed);
+  const view = activeMatch?.envelope.view;
+  const closing =
+    route === "result" &&
+    !finished &&
+    view &&
+    closingLabel(view) &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // The store has already accepted the final state. Hold only the rendered
+  // board, and skip this transition for resumed results or other finish reasons.
+  useEffect(() => {
+    if (!closing) return;
+    const timer = window.setTimeout(() => setFinished(true), 760 * speed);
+    return () => window.clearTimeout(timer);
+  }, [closing, speed]);
+  if (route === "result" && !closing) return <ResultScreen />;
   return (
-    <BattleSessionContext.Provider value={{ ...state, catalog: state.activeMatch?.faces ?? {} }}>
-      {state.route === "prematch" ? <PreMatchScreen /> : <BattleScreen />}
+    <BattleSessionContext.Provider value={{ ...state, catalog: activeMatch?.faces ?? {} }}>
+      {route === "prematch" ? (
+        <PreMatchScreen />
+      ) : (
+        <BattleScreen opening={entry === "prematch"} closing={Boolean(closing)} />
+      )}
     </BattleSessionContext.Provider>
   );
 }
 
 function RouteView() {
   const route = useDojoStore((s) => s.route);
+  const matchId = useDojoStore((s) => s.activeMatch?.matchId);
   const loggedIn = useDojoStore((s) => s.account.loggedIn);
   const defaultDeckId = useDojoStore((s) => s.account.defaultDeckId);
   const editingDeckId = useDojoStore((s) => s.editingDeckId);
@@ -72,9 +98,8 @@ function RouteView() {
       return <PlayLobbyScreen />;
     case "prematch":
     case "battle":
-      return <BattleBoard />;
     case "result":
-      return <ResultScreen />;
+      return <BattleBoard key={matchId} />;
     case "decks":
       return <DecksScreen />;
     case "builder":
@@ -89,7 +114,6 @@ function RouteView() {
 }
 
 export function App() {
-  const speed = useDojoStore((s) => s.account.settings.animationSpeed);
   const initializeSession = useDojoStore((s) => s.initializeSession);
   const setRoute = useDojoStore((s) => s.setRoute);
 
@@ -101,7 +125,7 @@ export function App() {
 
   return (
     <QueryClientProvider client={dojoQueryClient}>
-      <MotionConfig reducedMotion={speed === "fast" ? "always" : "user"}>
+      <MotionConfig reducedMotion="user">
         <AppShell>
           <ErrorBoundary onResetToHome={() => setRoute("home")}>
             <RouteView />

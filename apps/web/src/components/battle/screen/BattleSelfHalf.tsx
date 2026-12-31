@@ -35,6 +35,7 @@ export function BattleSelfHalf({
   return (
     <div
       className="table-half own"
+      data-turn-owner={model.view.current === model.seat ? "active" : "inactive"}
       style={{
         backgroundImage: `radial-gradient(#ffffff4d 1.5px,transparent 1.6px),${playmat.playerGradient}`,
         color: playmat.textColor,
@@ -63,7 +64,7 @@ export function BattleSelfHalf({
         backId={account.cosmetics.cardBackId}
       />
 
-      <div className="table-active">
+      <div className="table-active" style={{ width: activeW }}>
         {selfActiveEntity && catalog[selfActiveEntity.print] && (
           <BattleFieldCard
             owner="self"
@@ -76,7 +77,9 @@ export function BattleSelfHalf({
             isTouchInput={isTouchInput}
             toolsSuppressed={toolsSuppressed}
             {...ui.getSelfSlotProps(0)}
-            lungeClass={ui.attackAnim === "self" ? "opd-lunge-up" : ""}
+            lungeClass={
+              fx.attack?.kind === "lunge" && fx.attack.owner === "self" ? "opd-lunge-up" : ""
+            }
             damageFloat={fx.damageFloats["self:0"] ?? null}
             onClick={() => ui.handleSelfFieldClick(0, selfActiveEntity.print)}
             onZoomCard={setZoomCard}

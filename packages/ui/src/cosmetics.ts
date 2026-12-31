@@ -22,6 +22,7 @@ export interface CosmeticItem<T extends string> {
 }
 
 export interface PlaymatTheme extends CosmeticItem<PlaymatId> {
+  tone: "dark" | "light";
   opponentGradient: string;
   playerGradient: string;
   dividerColor: string;
@@ -41,6 +42,7 @@ export const PLAYMAT_OPTIONS: readonly PlaymatTheme[] = [
     id: "sunny-meadow",
     name: "晴空草地",
     subtitle: "清爽蓝天与青翠草场",
+    tone: "light",
     accentHex: "#2ECC9A",
     opponentGradient: "linear-gradient(180deg, #6ebcf9 0%, #a6dcff 100%)",
     playerGradient: "linear-gradient(180deg, #b7f0d1 0%, #82daa8 100%)",
@@ -52,6 +54,7 @@ export const PLAYMAT_OPTIONS: readonly PlaymatTheme[] = [
     id: "polar-starlight",
     name: "极夜星海",
     subtitle: "极光深蓝与星辉青紫",
+    tone: "dark",
     accentHex: "#6D7CFF",
     opponentGradient: "linear-gradient(180deg, #1b2852 0%, #2f427d 100%)",
     playerGradient: "linear-gradient(180deg, #253d63 0%, #172742 100%)",
@@ -63,6 +66,7 @@ export const PLAYMAT_OPTIONS: readonly PlaymatTheme[] = [
     id: "blazing-dojo",
     name: "炽焰道馆",
     subtitle: "赤陶暖光与琥珀木场",
+    tone: "light",
     accentHex: "#E04F33",
     opponentGradient: "linear-gradient(180deg, #f3a683 0%, #f7d794 100%)",
     playerGradient: "linear-gradient(180deg, #fce3b4 0%, #f3b57c 100%)",
@@ -74,6 +78,7 @@ export const PLAYMAT_OPTIONS: readonly PlaymatTheme[] = [
     id: "dawn-minimal",
     name: "晨曦极简",
     subtitle: "浅灰冷调与纯粹极简",
+    tone: "light",
     accentHex: "#64748B",
     opponentGradient: "linear-gradient(180deg, #dbe4f2 0%, #ecf2fa 100%)",
     playerGradient: "linear-gradient(180deg, #edf2f7 0%, #d9e2ef 100%)",
