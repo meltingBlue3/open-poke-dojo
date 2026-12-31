@@ -21,7 +21,7 @@ function canPlayEffects({ account, pausedReason }: DojoStoreState) {
 // gesture can create the audio graph, never hydration or a socket event.
 export function createDojoAudioSession() {
   let player: DojoAudio | null = null;
-  let recovering = false;
+  let recoveringMatchId: string | undefined;
   let pending: BattleViewEnvelope | undefined;
 
   function close() {
@@ -74,22 +74,20 @@ export function createDojoAudioSession() {
 
   function update(current: DojoStoreState, previous: DojoStoreState) {
     if (current.account !== previous.account || current.route !== previous.route) sync(current);
+    const after = current.activeMatch?.envelope;
     if (current.realtimeStatus === "reconnecting" || current.realtimeStatus === "offline") {
-      recovering = true;
+      recoveringMatchId = after?.matchId;
       pending = undefined;
       player?.stopEffects();
       return;
     }
-    const after = current.activeMatch?.envelope;
     const before = previous.activeMatch?.envelope;
     if (after === before) return;
     pending = undefined;
-    // The first snapshot after a reconnect is a baseline, never a backlog of cues.
-    if (recovering) {
-      recovering = false;
-      return;
-    }
-    if (!player || !after || !canPlayEffects(current)) return;
+    // Silence the recovered board, but keep opening cues for a new match.
+    const interrupted = recoveringMatchId;
+    recoveringMatchId = undefined;
+    if (!player || !after || after.matchId === interrupted || !canPlayEffects(current)) return;
     if (current.route === "prematch") {
       if (previous.route === "play" || previous.route === "prematch") {
         player.play(
