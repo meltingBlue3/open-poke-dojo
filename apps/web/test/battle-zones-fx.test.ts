@@ -411,3 +411,57 @@ test("a trainer going straight to the Lost Zone flies once to self:lost and puls
   ]);
   expect(stagedFx.pulses.filter((p) => p.kind === "lost")).toEqual([]);
 });
+
+test("self returned cards and deck-top swaps land on concrete non-overlapping hand slots", () => {
+  const before = board();
+  const mon = live(before, "A");
+  mon.print = "mon-a";
+  mon.forms = [["mon-a"]];
+  mon.attachments = ["energy-a"];
+  before.view.players.A.bench = [mon];
+  before.view.players.A.hand = [{ ref: "h0", print: "keep" }];
+  before.view.players.A.handCount = 1;
+
+  const after = advance(
+    before,
+    { type: "returned", seat: "A", print: "mon-a" },
+    { type: "returned", seat: "A", print: "energy-a" },
+  );
+  after.view.players.A.bench = [];
+  after.view.players.A.deck -= 1;
+  after.view.players.A.handCount = 4;
+  after.view.players.A.hand = [
+    { ref: "h0", print: "keep" },
+    { ref: "h1", print: "drawn" },
+    { ref: "h2", print: "mon-a" },
+    { ref: "h3", print: "energy-a" },
+  ];
+
+  const fx = planBattleFx(before, after, "A", {});
+  expect(fx.flights.filter((f) => f.kind === "draw")).toMatchObject([
+    { owner: "self", from: "self:deck", to: "self:hand1", print: "drawn" },
+  ]);
+  expect(fx.flights.filter((f) => f.kind === "return")).toMatchObject([
+    { owner: "self", from: "self:1", to: "self:hand2", print: "mon-a" },
+    { owner: "self", from: "self:1", to: "self:hand3", print: "energy-a", delay: 45 },
+  ]);
+
+  const swapBefore = board();
+  swapBefore.view.players.A.hand = [
+    { ref: "s0", print: "keep" },
+    { ref: "s1", print: "old-top" },
+  ];
+  swapBefore.view.players.A.handCount = 2;
+  const swapAfter = advance(swapBefore, { type: "handDeckTopSwapped", seat: "A" });
+  swapAfter.view.players.A.hand = [
+    { ref: "s0", print: "keep" },
+    { ref: "s2", print: "new-top" },
+  ];
+  swapAfter.view.players.A.handCount = 2;
+  const swapFx = planBattleFx(swapBefore, swapAfter, "A", {});
+  expect(swapFx.flights).toMatchObject([
+    { kind: "swap", owner: "self", from: "self:hand", to: "self:deck" },
+    { kind: "swap", owner: "self", from: "self:deck", to: "self:hand1", delay: 90 },
+  ]);
+  expect(swapFx.flights[1]?.print).toBeUndefined();
+});

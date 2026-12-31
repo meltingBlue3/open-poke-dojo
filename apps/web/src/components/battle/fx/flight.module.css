@@ -146,7 +146,7 @@
   49% {
     transform: var(--via) rotate(5deg);
   }
-  84% {
+  90% {
     opacity: 0.98;
   }
   100% {

@@ -12,6 +12,8 @@ type Playback = {
   end?: number[];
   viewport?: number;
   input?: string;
+  targetHidden?: boolean;
+  targetPending?: boolean;
 };
 type Probe = Window & { battlePlayback?: Playback[] };
 
@@ -30,6 +32,19 @@ export async function watchBattleMotion(page: Page) {
       const css = getComputedStyle(element, event.pseudoElement || null);
       const start = from && new DOMMatrixReadOnly(css.getPropertyValue("--start"));
       const end = from && new DOMMatrixReadOnly(css.getPropertyValue("--end"));
+      const handMatch = to ? /^(self|opp):hand(\d+)$/.exec(to) : null;
+      let targetHidden: boolean | undefined;
+      let targetPending: boolean | undefined;
+      if (handMatch) {
+        const half = document.querySelector(handMatch[1] === "self" ? ".own" : ".opponent");
+        const handNode = half?.querySelectorAll<HTMLElement>(
+          ".hand-item, .opponent-hand-cards > *, .mobile-opp-hand-cards > *",
+        )[Number(handMatch[2])];
+        if (handNode) {
+          targetHidden = parseFloat(getComputedStyle(handNode).opacity) < 0.05;
+          targetPending = handNode.dataset.fxPending === "true";
+        }
+      }
       log.push({
         name,
         where: anchor ?? to ?? (boardSlot ? boardOwner + ":" + boardSlot : ""),
@@ -39,6 +54,9 @@ export async function watchBattleMotion(page: Page) {
           : {}),
         ...(start ? { origin: [start.m41, start.m42] } : {}),
         ...(end ? { end: [end.m41, end.m42], viewport: innerWidth, input: css.pointerEvents } : {}),
+        ...(targetHidden !== undefined && targetPending !== undefined
+          ? { targetHidden, targetPending }
+          : {}),
         delay: Math.round(parseFloat(css.animationDelay) * 1000),
         duration: Math.round(parseFloat(css.animationDuration) * 1000),
       });
@@ -163,8 +181,15 @@ export async function checkPrizeTake(
   });
   await captureBattle(page, "knockout");
   await submit(() => pick.click());
-  await expectFx(page, "prize", { from: "self:prize0", flips: true, duration: 396 });
+  await expectFx(page, "prize", {
+    from: "self:prize0",
+    flips: true,
+    duration: 396,
+    targetHidden: true,
+    targetPending: true,
+  });
   await captureBattle(page, "prize-take");
+  await expect(page.locator(".own .hand-item[data-fx-pending]")).toHaveCount(0);
   const start = (await playback(page)).find((fx) => fx.name === "prize")?.origin;
   expect(start?.[0]).toBeCloseTo(center[0]!, 0);
   expect(start?.[1]).toBeCloseTo(center[1]!, 0);
@@ -263,6 +288,8 @@ export async function checkTouchFlights(page: Page, pass: () => Promise<void>) {
       flips: true,
       viewport: width,
       input: "none",
+      targetHidden: true,
+      targetPending: true,
     });
     const draw = (await playback(page)).findLast((f) => f.name === "draw" && f.viewport === width)!;
     const error = await page.evaluate((draw) => {
@@ -285,6 +312,7 @@ export async function checkTouchFlights(page: Page, pass: () => Promise<void>) {
     expect(error.offset).toBeLessThan(1);
     expect(error.landing).toBeLessThan(1);
     await captureBattle(page, "landscape-" + width);
+    await expect(page.locator(".own .hand-item[data-fx-pending]")).toHaveCount(0);
     await checkCompactCounts(page);
     await expect(battle.locator(".collapsed-player-name-row .seat-gx-used")).toBeVisible();
   }

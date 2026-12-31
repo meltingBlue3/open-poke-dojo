@@ -35,7 +35,9 @@ export function boardNodes(board: HTMLElement) {
       if (match) nodes.set(`${owner}:prize${Number(match[1])}`, el);
     });
     half
-      .querySelectorAll<HTMLElement>(".hand-item")
+      .querySelectorAll<HTMLElement>(
+        ".hand-item, .opponent-hand-cards > *, .mobile-opp-hand-cards > *",
+      )
       .forEach((el, i) => nodes.set(`${owner}:hand${i}`, el));
     half
       .querySelectorAll<HTMLElement>("[data-board-slot]")

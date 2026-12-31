@@ -1,61 +1,14 @@
 import type { ProjectedEvent } from "@open-poke-dojo/protocol";
+import {
+  claimedHandSlots,
+  claimHandGain,
+  handGains,
+  nonHandDiscardPool,
+  reserveGainPrints,
+  subtractPrints,
+} from "./handGains";
 import type { Flight, Motion } from "./motion";
 import { relative, type Anchor, type Side, type Transition } from "./transition";
-
-function subtractPrints(source: readonly string[], remove: readonly string[]) {
-  const pool = [...remove];
-  return source.filter((print) => {
-    const idx = pool.indexOf(print);
-    if (idx < 0) return true;
-    pool.splice(idx, 1);
-    return false;
-  });
-}
-
-// References rotate together after a shuffle or hand mutation. Compare visible multiplicities
-// instead of treating every rotated reference as another draw.
-function handGains({ before, after, owner }: Side, removedPrints: readonly string[] = []) {
-  if (owner !== "self" || !before.hand || !after.hand) return [];
-  const previous = subtractPrints(
-    before.hand.map((c) => c.print),
-    removedPrints,
-  );
-  return after.hand.flatMap(({ print }, index) => {
-    const old = previous.indexOf(print);
-    if (old < 0) return [{ print, index }];
-    previous.splice(old, 1);
-    return [];
-  });
-}
-
-function nonHandDiscardPool(tx: Transition, side: Side, spentPrints: readonly string[]) {
-  const pool: string[] = [];
-  for (const { entity } of side.removed) {
-    pool.push(...entity.forms.flat(), ...entity.attachments);
-  }
-  for (const { from, entity } of side.field) {
-    if (!from) continue;
-    pool.push(...subtractPrints(from.entity.attachments, entity.attachments));
-  }
-  const oldStadium = tx.previous.view.stadium;
-  const nextStadium = tx.envelope.view.stadium;
-  if (
-    oldStadium?.owner === side.seat &&
-    (oldStadium.print !== nextStadium?.print || oldStadium.owner !== nextStadium?.owner)
-  ) {
-    pool.push(oldStadium.print);
-  }
-  const prevStaged = tx.previous.view.staging
-    .filter((item) => item.seat === side.seat)
-    .map((item) => item.print);
-  const nextStaged = tx.envelope.view.staging
-    .filter((item) => item.seat === side.seat)
-    .map((item) => item.print);
-  pool.push(...subtractPrints(prevStaged, nextStaged));
-  // A trainer played and disposed in the same step is already accounted for by spent.
-  pool.push(...subtractPrints(spentPrints, nextStaged));
-  return pool;
-}
 
 interface DrawPlan {
   count: number;
@@ -168,16 +121,22 @@ function prizeMotion(tx: Transition, side: Side, motion: Motion) {
   const order =
     choice.length === taken.length && choice.every((i) => taken.includes(i)) ? choice : taken;
   const visible = handGains(side);
+  const claimed = claimedHandSlots(motion, owner);
   const count = Math.min(taken.length, gained);
   for (const [i, slot] of order.slice(0, count).entries()) {
-    const card = visible.length === taken.length ? visible[i] : undefined;
+    const faceUp = before.faceUpPrizes[slot];
+    const card = faceUp
+      ? claimHandGain(visible, claimed, faceUp)
+      : visible.length === taken.length
+        ? claimHandGain(visible.slice(i, i + 1), claimed)
+        : undefined;
     motion.flights.push({
       kind: "prize",
       owner,
       from: `${owner}:prize${slot}`,
       previous: true,
       to: card ? `${owner}:hand${card.index}` : `${owner}:hand`,
-      print: before.faceUpPrizes[slot] ?? card?.print,
+      print: faceUp ?? card?.print,
       delay: i * 60,
     });
   }
@@ -200,10 +159,18 @@ function drawMotion(tx: Transition, side: Side, motion: Motion) {
     after.handCount === before.handCount + 1 &&
     tx.previous.view.turn !== tx.envelope.view.turn &&
     tx.envelope.view.current === seat;
+  const claimed = claimedHandSlots(motion, owner);
+  const returnedPrints = events.flatMap((ev) => (ev.type === "returned" ? [ev.print] : []));
+  const available = reserveGainPrints(
+    gains.filter((gain) => !claimed.has(gain.index)),
+    returnedPrints,
+    count,
+  );
   for (let i = 0; i < count; i++) {
     const index = after.handCount - count + i;
     const visible = owner === "self" && (revealAll || turnDraw) ? after.hand?.[index] : null;
-    const card = visible ? { print: visible.print, index } : gains.at(i - count);
+    const card = visible ? { print: visible.print, index } : available.at(i - count);
+    if (card) claimed.add(card.index);
     motion.flights.push({
       kind: "draw",
       owner,
@@ -310,22 +277,45 @@ function zoneTransfers(tx: Transition, side: Side, motion: Motion) {
       const old = side.removed.find((x) => x.at === f.from)?.entity;
       return old ? [...old.forms.flat(), ...old.attachments] : [];
     });
+  const spentPrints = tx.events.flatMap((ev) =>
+    ev.seat === side.seat && ev.type === "trainerUsed" ? ev.prints : [],
+  );
+  const discardPrints = tx.events.flatMap((ev) =>
+    ev.seat === side.seat && ev.type === "cardsDiscarded" ? ev.prints : [],
+  );
+  const handDiscards = subtractPrints(discardPrints, nonHandDiscardPool(tx, side, spentPrints));
+  const claimed = claimedHandSlots(motion, owner);
+  const gains = handGains(side, [...spentPrints, ...handDiscards]);
+  let returnIndex = 0;
   for (const event of tx.events) {
     if (event.seat !== side.seat) continue;
     if (event.type === "handDeckTopSwapped") {
+      const unclaimed = gains.filter((gain) => !claimed.has(gain.index));
+      const swappedIn =
+        owner === "self" && unclaimed.length === 1 ? claimHandGain(unclaimed, claimed) : undefined;
       motion.flights.push(
         { kind: "swap", owner, from: `${owner}:hand`, to: `${owner}:deck` },
-        { kind: "swap", owner, from: `${owner}:deck`, to: `${owner}:hand`, delay: 90 },
+        {
+          kind: "swap",
+          owner,
+          from: `${owner}:deck`,
+          to: swappedIn ? `${owner}:hand${swappedIn.index}` : `${owner}:hand`,
+          delay: 90,
+        },
       );
     } else if (event.type === "returned") {
       const from = sourceOf(side, event.print, `${owner}:discard`);
+      const landed = claimHandGain(gains, claimed, event.print);
+      const delay = returnIndex > 0 ? Math.min(returnIndex * 45, 360) : undefined;
+      returnIndex++;
       motion.flights.push({
         kind: "return",
         owner,
         print: event.print,
         previous: true,
         from,
-        to: `${owner}:hand`,
+        to: landed ? `${owner}:hand${landed.index}` : `${owner}:hand`,
+        ...(delay ? { delay } : {}),
       });
     } else if (event.type === "cardsDiscarded" || event.type === "cardsLost") {
       const kind = event.type === "cardsDiscarded" ? "discard" : "lost";

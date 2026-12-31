@@ -6,7 +6,11 @@ import {
   withPrizeChoices,
   type Layout,
 } from "../components/battle/fx/geometry";
-import { playBoardMotion } from "../components/battle/fx/boardMotion";
+import {
+  playBoardMotion,
+  resolveHandFlights,
+  type MotionHandle,
+} from "../components/battle/fx/boardMotion";
 import type { Action, Decision, SeatId } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import type { BattleCatalog } from "../utils/battleHud";
@@ -155,7 +159,7 @@ export function useBattleEventFx({
   const [current, setFx] = useState<Plan>(empty);
   const seen = useRef<Seen | null>(null);
   const command = useRef<Submitted | undefined>(undefined);
-  const running = useRef<Animation[]>([]);
+  const running = useRef<MotionHandle[]>([]);
   const speed = battleSpeed(animationSpeed);
   const frame = envelope
     ? `${envelope.matchId}:${envelope.observerRole.role}:${seat}:${envelope.observerVersion}:${layoutKey}`
@@ -168,6 +172,8 @@ export function useBattleEventFx({
     const board = boardRef.current;
     const prior = seen.current;
     if (!board || !envelope) {
+      running.current.forEach((handle) => handle.cancel());
+      running.current = [];
       seen.current = null;
       command.current = undefined;
       setFx(empty);
@@ -175,7 +181,8 @@ export function useBattleEventFx({
     }
     const { sameSeat, unchanged } = isSameView(prior?.envelope, envelope, seat);
     if (unchanged && prior?.key === layoutKey) return;
-    running.current.forEach((animation) => animation.cancel());
+    running.current.forEach((handle) => handle.cancel());
+    running.current = [];
     const nodes = boardNodes(board);
     const last = measureBoard(board, nodes);
     seen.current = { envelope, layout: last, key: layoutKey };
@@ -185,18 +192,30 @@ export function useBattleEventFx({
       setFx(empty);
       return;
     }
-    const plan = prior
+    const rawPlan = prior
       ? planBattleFx(prior.envelope, envelope, seat, catalog, submitted?.intent)
       : initialFx(envelope, seat, opening);
+    const plan = {
+      ...rawPlan,
+      flights: resolveHandFlights(rawPlan.flights, nodes, envelope, seat),
+    };
     const first = originLayout(prior, last, seat, sameSeat && prior?.key === layoutKey, submitted);
-    running.current = playBoardMotion(plan, nodes, first, last, speed);
+    running.current = playBoardMotion(
+      plan,
+      nodes,
+      first,
+      last,
+      speed,
+      Boolean(envelope.view.result),
+    );
     if (plan.sounds.length) playSounds(plan.sounds, speed);
     setFx({ ...plan, first, last, frame });
   }, [boardRef, envelope, seat, catalog, layoutKey, opening, speed, frame, playSounds]);
 
   useLayoutEffect(
     () => () => {
-      running.current.forEach((animation) => animation.cancel());
+      running.current.forEach((handle) => handle.cancel());
+      running.current = [];
       seen.current = null;
     },
     [],
@@ -238,5 +257,15 @@ export function useBattleEventFx({
       return accepted;
     };
   }
-  return { ...fx, damageFloats: fx.floats, track, speed };
+  function revealPending(target: EventTarget | null) {
+    const pending =
+      target instanceof Element ? target.closest<HTMLElement>("[data-fx-pending]") : null;
+    if (!pending) return;
+    running.current = running.current.filter((handle) => {
+      if (handle.target !== pending) return true;
+      handle.cancel();
+      return false;
+    });
+  }
+  return { ...fx, damageFloats: fx.floats, track, revealPending, speed };
 }
