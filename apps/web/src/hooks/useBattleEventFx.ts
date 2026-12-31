@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useContext, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import {
   boardNodes,
   measureBoard,
@@ -10,6 +10,7 @@ import { playBoardMotion } from "../components/battle/fx/boardMotion";
 import type { Action, Decision, SeatId } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import type { BattleCatalog } from "../utils/battleHud";
+import { BattleAudioContext, battleSounds } from "../audio/battleSounds";
 import { combatMotion } from "./battle/fx/combat";
 import { counterMotion } from "./battle/fx/counters";
 import { fieldMotion } from "./battle/fx/field";
@@ -61,7 +62,8 @@ export function planBattleFx(
     !view.result &&
     view.current !== null &&
     (previous.view.turn !== view.turn || previous.view.current !== view.current);
-  return { ...feedback, ...motion, attack, turn, key: tx.seqKey };
+  const sounds = battleSounds(tx, motion, Boolean(command));
+  return { ...feedback, ...motion, attack, turn, sounds, key: tx.seqKey };
 }
 
 type Plan = ReturnType<typeof planBattleFx> & { frame?: string; first?: Layout; last?: Layout };
@@ -92,6 +94,7 @@ const empty: Plan = {
   attack: null,
   turn: false,
   key: "",
+  sounds: [],
   pulses: [],
   flights: [],
   moves: [],
@@ -123,9 +126,10 @@ function isSameView(
   return { sameSeat, unchanged };
 }
 
-function initialFx(envelope: BattleViewEnvelope, seat: SeatId, opening: boolean) {
+function initialFx(envelope: BattleViewEnvelope, seat: SeatId, opening: boolean): Plan {
   if (!opening) return empty;
-  return { ...empty, key: "opening", flights: openingFlights(envelope.view, seat) };
+  const flights = openingFlights(envelope.view, seat);
+  return { ...empty, key: "opening", flights, sounds: flights.length ? ["place"] : [] };
 }
 
 export interface BattleEventFxOptions {
@@ -147,6 +151,7 @@ export function useBattleEventFx({
   layoutKey,
   opening,
 }: BattleEventFxOptions) {
+  const playSounds = useContext(BattleAudioContext);
   const [current, setFx] = useState<Plan>(empty);
   const seen = useRef<Seen | null>(null);
   const command = useRef<Submitted | undefined>(undefined);
@@ -185,8 +190,9 @@ export function useBattleEventFx({
       : initialFx(envelope, seat, opening);
     const first = originLayout(prior, last, seat, sameSeat && prior?.key === layoutKey, submitted);
     running.current = playBoardMotion(plan, nodes, first, last, speed);
+    if (plan.sounds.length) playSounds(plan.sounds, speed);
     setFx({ ...plan, first, last, frame });
-  }, [boardRef, envelope, seat, catalog, layoutKey, opening, speed, frame]);
+  }, [boardRef, envelope, seat, catalog, layoutKey, opening, speed, frame, playSounds]);
 
   useLayoutEffect(
     () => () => {

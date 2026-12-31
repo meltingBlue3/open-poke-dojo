@@ -1,0 +1,119 @@
+import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
+import { battleSpeed } from "../hooks/battle/fx/timing";
+import { useDojoStore, type AppRoute, type DojoStoreState } from "../services/dojoStore";
+import { setupSounds, type PlayBattleSounds } from "./battleSounds";
+import { DojoAudio } from "./DojoAudio";
+
+function onBoard(route: AppRoute) {
+  return route === "prematch" || route === "battle";
+}
+
+function wantsEffects(state: DojoStoreState) {
+  return state.account.settings.sfxEnabled && (onBoard(state.route) || state.route === "play");
+}
+
+function canPlayEffects({ account, pausedReason }: DojoStoreState) {
+  const { volume, sfxEnabled } = account.settings;
+  return !document.hidden && !pausedReason && volume > 0 && sfxEnabled;
+}
+
+// Keep browser resources scoped to one mounted app. Only a deliberate user
+// gesture can create the audio graph, never hydration or a socket event.
+export function createDojoAudioSession() {
+  let player: DojoAudio | null = null;
+  let recovering = false;
+  let pending: BattleViewEnvelope | undefined;
+
+  function close() {
+    player?.close();
+    player = null;
+    pending = undefined;
+  }
+
+  function sync(state: DojoStoreState) {
+    if (!player) return;
+    const { account, route } = state;
+    const { volume, bgmEnabled, sfxEnabled } = account.settings;
+    const ending = route === "result" && sfxEnabled;
+    if (!account.loggedIn || !account.onboarded || !(bgmEnabled || wantsEffects(state) || ending)) {
+      close();
+      return;
+    }
+    if (document.hidden || volume === 0) {
+      pending = undefined;
+      player.pause();
+      return;
+    }
+    player.volume(volume);
+    player.setMusic(bgmEnabled ? (onBoard(route) ? "match" : "lobby") : null);
+    if (!ending && (!sfxEnabled || !onBoard(route))) player.stopEffects();
+    if (wantsEffects(state)) player.preload();
+  }
+
+  function unlock(event: Event) {
+    const state = useDojoStore.getState();
+    const { loggedIn, onboarded, settings } = state.account;
+    if (!event.isTrusted || document.hidden || !loggedIn || !onboarded || !settings.volume) return;
+    if (!settings.bgmEnabled && !wantsEffects(state)) return;
+    try {
+      if (!player) {
+        player = new DojoAudio();
+        sync(state);
+      } else player.resume();
+    } catch {
+      // The browser may disable Web Audio. Navigation and play stay available.
+    }
+  }
+
+  const play: PlayBattleSounds = (sounds, speed) => {
+    const state = useDojoStore.getState();
+    if (!pending || state.activeMatch?.envelope !== pending) return;
+    pending = undefined;
+    if (canPlayEffects(state)) player?.play(sounds, speed);
+  };
+
+  function update(current: DojoStoreState, previous: DojoStoreState) {
+    if (current.account !== previous.account || current.route !== previous.route) sync(current);
+    if (current.realtimeStatus === "reconnecting" || current.realtimeStatus === "offline") {
+      recovering = true;
+      pending = undefined;
+      player?.stopEffects();
+      return;
+    }
+    const after = current.activeMatch?.envelope;
+    const before = previous.activeMatch?.envelope;
+    if (after === before) return;
+    pending = undefined;
+    // The first snapshot after a reconnect is a baseline, never a backlog of cues.
+    if (recovering) {
+      recovering = false;
+      return;
+    }
+    if (!player || !after || !canPlayEffects(current)) return;
+    if (current.route === "prematch") {
+      if (previous.route === "play" || previous.route === "prematch") {
+        player.play(
+          setupSounds(before, after),
+          battleSpeed(current.account.settings.animationSpeed),
+        );
+      }
+      return;
+    }
+    if (onBoard(previous.route) && before?.matchId === after.matchId) pending = after;
+  }
+
+  function connect() {
+    const visibility = () => sync(useDojoStore.getState());
+    const stop = useDojoStore.subscribe(update);
+    const gestures = ["pointerup", "click", "keydown"];
+    for (const type of gestures) window.addEventListener(type, unlock);
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", visibility);
+      for (const type of gestures) window.removeEventListener(type, unlock);
+      close();
+    };
+  }
+  return { connect, play };
+}
