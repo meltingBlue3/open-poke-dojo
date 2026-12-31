@@ -66,7 +66,7 @@ export function planBattleFx(
     !view.result &&
     view.current !== null &&
     (previous.view.turn !== view.turn || previous.view.current !== view.current);
-  const sounds = battleSounds(tx, motion, Boolean(command));
+  const sounds = battleSounds(tx, motion, Boolean(command), turn);
   return { ...feedback, ...motion, attack, turn, sounds, key: tx.seqKey };
 }
 
@@ -133,7 +133,15 @@ function isSameView(
 function initialFx(envelope: BattleViewEnvelope, seat: SeatId, opening: boolean): Plan {
   if (!opening) return empty;
   const flights = openingFlights(envelope.view, seat);
-  return { ...empty, key: "opening", flights, sounds: flights.length ? ["place"] : [] };
+  const { observerRole, view } = envelope;
+  const sounds: Plan["sounds"] = [];
+  if (flights.length && observerRole.role !== "public_replay") {
+    sounds.push("place");
+    if (observerRole.role === "player" && view.current === seat && !view.prompt && !view.waiting) {
+      sounds.push("turn");
+    }
+  }
+  return { ...empty, key: "opening", flights, sounds };
 }
 
 export interface BattleEventFxOptions {

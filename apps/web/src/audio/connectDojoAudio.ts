@@ -1,7 +1,8 @@
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
+import { closingLabel } from "../hooks/battle/fx/lifecycle";
 import { battleSpeed } from "../hooks/battle/fx/timing";
 import { useDojoStore, type AppRoute, type DojoStoreState } from "../services/dojoStore";
-import { setupSounds, type PlayBattleSounds } from "./battleSounds";
+import { resultSound, setupSounds, type PlayBattleSounds } from "./battleSounds";
 import { DojoAudio } from "./DojoAudio";
 
 function onBoard(route: AppRoute) {
@@ -17,6 +18,41 @@ function canPlayEffects({ account, pausedReason }: DojoStoreState) {
   return !document.hidden && !pausedReason && volume > 0 && sfxEnabled;
 }
 
+function zoomed(state: DojoStoreState) {
+  return Boolean(state.zoomCard || state.zoomCollection?.items.length);
+}
+
+function disconnected(state: DojoStoreState) {
+  return state.realtimeStatus === "reconnecting" || state.realtimeStatus === "offline";
+}
+
+function finishLiveMatch(
+  player: DojoAudio,
+  current: DojoStoreState,
+  previous: DojoStoreState,
+  recoveringMatchId?: string,
+) {
+  const after = current.activeMatch?.envelope;
+  if (
+    !after ||
+    !onBoard(previous.route) ||
+    previous.activeMatch?.matchId !== after.matchId ||
+    previous.activeMatch.ended ||
+    after.matchId === recoveringMatchId ||
+    disconnected(current) ||
+    !canPlayEffects(current)
+  )
+    return;
+  const sound = resultSound(after, current.lastResult);
+  if (!sound) return;
+  const closing =
+    closingLabel(after.view) && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return player.finish(
+    sound,
+    closing ? 0.76 * battleSpeed(current.account.settings.animationSpeed) : 0,
+  );
+}
+
 // Keep browser resources scoped to one mounted app. Only a deliberate user
 // gesture can create the audio graph, never hydration or a socket event.
 export function createDojoAudioSession() {
@@ -30,7 +66,7 @@ export function createDojoAudioSession() {
     pending = undefined;
   }
 
-  function sync(state: DojoStoreState) {
+  function sync(state: DojoStoreState, previous?: DojoStoreState) {
     if (!player) return;
     const { account, route } = state;
     const { volume, bgmEnabled, sfxEnabled } = account.settings;
@@ -39,13 +75,20 @@ export function createDojoAudioSession() {
       close();
       return;
     }
-    if (document.hidden || volume === 0) {
+    if (
+      document.hidden ||
+      volume === 0 ||
+      state.activeMatch?.envelope.observerRole.role === "public_replay"
+    ) {
       pending = undefined;
       player.pause();
       return;
     }
     player.volume(volume);
-    player.setMusic(bgmEnabled ? (onBoard(route) ? "match" : "lobby") : null);
+    player.zoom(zoomed(state));
+    const phrase =
+      ending && previous ? finishLiveMatch(player, state, previous, recoveringMatchId) : undefined;
+    player.setMusic(bgmEnabled ? (onBoard(route) ? "match" : "lobby") : null, phrase);
     if (!ending && (!sfxEnabled || !onBoard(route))) player.stopEffects();
     if (wantsEffects(state)) player.preload();
   }
@@ -55,6 +98,7 @@ export function createDojoAudioSession() {
     const { loggedIn, onboarded, settings } = state.account;
     if (!event.isTrusted || document.hidden || !loggedIn || !onboarded || !settings.volume) return;
     if (!settings.bgmEnabled && !wantsEffects(state)) return;
+    if (state.activeMatch?.envelope.observerRole.role === "public_replay") return;
     try {
       if (!player) {
         player = new DojoAudio();
@@ -72,22 +116,34 @@ export function createDojoAudioSession() {
     if (canPlayEffects(state)) player?.play(sounds, speed);
   };
 
+  function updateMix(current: DojoStoreState, previous: DojoStoreState) {
+    const role = (state: DojoStoreState) => state.activeMatch?.envelope.observerRole.role;
+    if (
+      current.account !== previous.account ||
+      current.route !== previous.route ||
+      role(current) !== role(previous)
+    )
+      sync(current, previous);
+    else if (zoomed(current) !== zoomed(previous)) player?.zoom(zoomed(current));
+  }
+
   function update(current: DojoStoreState, previous: DojoStoreState) {
-    if (current.account !== previous.account || current.route !== previous.route) sync(current);
+    updateMix(current, previous);
     const after = current.activeMatch?.envelope;
-    if (current.realtimeStatus === "reconnecting" || current.realtimeStatus === "offline") {
+    const before = previous.activeMatch?.envelope;
+    if (disconnected(current)) {
       recoveringMatchId = after?.matchId;
       pending = undefined;
       player?.stopEffects();
       return;
     }
-    const before = previous.activeMatch?.envelope;
     if (after === before) return;
     pending = undefined;
     // Silence the recovered board, but keep opening cues for a new match.
     const interrupted = recoveringMatchId;
     recoveringMatchId = undefined;
     if (!player || !after || after.matchId === interrupted || !canPlayEffects(current)) return;
+    if (after.observerRole.role === "public_replay") return;
     if (current.route === "prematch") {
       if (previous.route === "play" || previous.route === "prematch") {
         player.play(
