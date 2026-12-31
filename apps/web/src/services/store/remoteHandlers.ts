@@ -84,7 +84,7 @@ export function battleHandlers({ set, get, runtime, battle }: StoreContext): Rem
     },
 
     onBattleResult: (summary, faces) => {
-      battle.applyRemoteBattleResult(summary, faces);
+      battle.receiveBattleResult(summary, faces);
     },
 
     onBattleError: (payload) => {

@@ -8,7 +8,7 @@ import { useBattleEventFx } from "../../../hooks/useBattleEventFx";
 import { useBattleBoardViewport, useBattleSidebar } from "./useBattleBoardViewport";
 import { useInspectFieldEntity } from "./battleContextMenu";
 
-export function useBattleScreenSession() {
+export function useBattleScreenSession(opening: boolean) {
   const layout = useBattleBoardViewport();
   const { isTouchInput, isPortraitBoard, forcePureArena, useSheetInspector } = layout;
   const session = useBattleSession();
@@ -45,6 +45,16 @@ export function useBattleScreenSession() {
         : "A";
   const playmat = getPlaymatTheme(account.cosmetics.playmatId);
   const handleInspectFieldEntity = useInspectFieldEntity(env, seat, session);
+  const layoutKey = `${layout.viewport.w}x${layout.viewport.h}-${sidebar.sidebarCollapsed}-${isPortraitBoard}-${account.settings.animationSpeed}`;
+  const fx = useBattleEventFx({
+    envelope: env,
+    seat,
+    catalog,
+    animationSpeed: account.settings.animationSpeed,
+    boardRef,
+    layoutKey,
+    opening,
+  });
   const ui = useBattleInteraction({
     env,
     seat,
@@ -63,11 +73,9 @@ export function useBattleScreenSession() {
     aim: battleAimLine,
     onChangeAim: setBattleAimLine,
     onInspectFieldEntity: handleInspectFieldEntity,
-    dispatchBattleAction,
-    dispatchBattleDecision,
+    dispatchBattleAction: fx.track(dispatchBattleAction),
+    dispatchBattleDecision: fx.track(dispatchBattleDecision),
   });
-
-  const fx = useBattleEventFx(env, seat, catalog, account.settings.animationSpeed);
 
   return {
     ...session,

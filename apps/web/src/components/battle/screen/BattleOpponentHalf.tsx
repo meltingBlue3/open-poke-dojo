@@ -73,6 +73,7 @@ export function BattleOpponentHalf({
   return (
     <div
       className="table-half opponent"
+      data-turn-owner={model.view.current === model.oppSeat ? "active" : "inactive"}
       style={{
         backgroundImage: `radial-gradient(#ffffff47 1.5px,transparent 1.6px),${playmat.opponentGradient}`,
         color: playmat.textColor,
@@ -114,7 +115,7 @@ export function BattleOpponentHalf({
         }
       />
 
-      <div className="table-active">
+      <div className="table-active" style={{ width: oppActiveW }}>
         {oppActiveEntity && oppActiveCard && (
           <BattleFieldCard
             owner="opp"
@@ -127,7 +128,9 @@ export function BattleOpponentHalf({
             isTouchInput={isTouchInput}
             toolsSuppressed={toolsSuppressed}
             {...ui.getOppSlotProps(0)}
-            lungeClass={ui.attackAnim === "self" ? "opd-hit-shake" : ""}
+            lungeClass={
+              fx.attack?.kind === "lunge" && fx.attack.owner === "opp" ? "opd-lunge-down" : ""
+            }
             damageFloat={fx.damageFloats["opp:0"] ?? null}
             onClick={() => ui.handleOppFieldClick(0, oppActiveEntity.print)}
             onZoomCard={setZoomCard}

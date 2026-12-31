@@ -13,7 +13,7 @@ export function CosmeticsPreview({ model }: { model: ProfileModel }) {
   const { isMobile, account, previewA, previewB, playmat } = model;
   const cardBackMeta = CARD_BACK_OPTIONS.find((item) => item.id === account.cosmetics.cardBackId);
   const coinMeta = COIN_OPTIONS.find((item) => item.id === account.cosmetics.coinId);
-  const isDarkMat = playmat.id === "polar-starlight";
+  const isDarkMat = playmat.tone === "dark";
 
   return (
     <aside

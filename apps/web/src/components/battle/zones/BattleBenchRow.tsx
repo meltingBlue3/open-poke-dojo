@@ -63,7 +63,7 @@ export function BattleBenchRow({
         );
       })}
       {Array.from({ length: Math.max(0, 5 - bench.length) }, (_, i) => (
-        <i key={i} style={{ width: benchSize(5) }} />
+        <i key={i} data-fx-bench-empty={bench.length + i + 1} style={{ width: benchSize(5) }} />
       ))}
     </div>
   );

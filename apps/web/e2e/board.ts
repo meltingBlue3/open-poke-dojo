@@ -3,6 +3,7 @@ export async function completePreMatchToBattle(
   page: Page,
   soloMirror: boolean,
   declineBonus = false,
+  inspectOpening?: () => Promise<void>,
 ) {
   for (let step = 0; step < 30; step += 1) {
     const battleVisible = await page
@@ -56,6 +57,13 @@ export async function completePreMatchToBattle(
       .isVisible()
       .catch(() => false);
     if (placementVisible) {
+      if (
+        inspectOpening &&
+        (await page.getByRole("group", { name: "重抽前已公开的手牌" }).isVisible())
+      ) {
+        await inspectOpening();
+        inspectOpening = undefined;
+      }
       const confirmBtn = page.getByTestId("confirm-placement-btn");
       if (await confirmBtn.isDisabled().catch(() => false)) {
         const playableCard = page

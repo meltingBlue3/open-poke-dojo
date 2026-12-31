@@ -256,12 +256,13 @@ export function PlayerStatusList({
             <div className="seat-info-text">
               <div className="seat-name-row">
                 <b>{name}</b>
+                {isMobile && player.gxUsed && <span className="seat-gx-used">GX 已使用</span>}
                 <PlayerLockBadge locks={player.locks} side={side} compact />
               </div>
               <small data-testid={isSelf ? undefined : "opp-zone-counts"}>
                 手牌 {player.handCount} · 牌库 {player.deck} · {isMobile ? "奖赏" : "剩余奖赏"}
                 &nbsp;{player.prizes.filter(Boolean).length}
-                {player.gxUsed ? " · GX 已使用" : ""}
+                {player.gxUsed && !isMobile ? " · GX 已使用" : ""}
               </small>
             </div>
             {!isMobile && (

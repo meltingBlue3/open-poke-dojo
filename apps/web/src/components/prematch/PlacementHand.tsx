@@ -1,3 +1,5 @@
+import opening from "./opening.module.css";
+import { useState, type CSSProperties } from "react";
 import { CardFace } from "@open-poke-dojo/ui";
 import type { PreMatchModel } from "./usePreMatchState";
 
@@ -17,9 +19,15 @@ export function PlacementHand({
     selfPlayer,
     handleToggleHandCard,
   } = model;
+  const [interacted, setInteracted] = useState(false);
   return (
-    <div data-testid="prematch-hand" className="pm-hand-grid">
-      {(selfPlayer.hand ?? []).map((cardItem) => {
+    <div
+      data-testid="prematch-hand"
+      className={"pm-hand-grid " + opening.hand}
+      data-deal={interacted ? undefined : model.prompt.kind}
+      onClickCapture={() => setInteracted(true)}
+    >
+      {(selfPlayer.hand ?? []).map((cardItem, index) => {
         const entry = catalog[cardItem.print];
         if (!entry) return null;
         const isActivePick = selectedActiveRef === cardItem.ref;
@@ -28,6 +36,8 @@ export function PlacementHand({
         return (
           <div
             key={cardItem.ref}
+            data-fx="deal"
+            style={{ "--deal-index": index } as CSSProperties}
             className={`pm-hand-item ${isActivePick || isBenchPick ? "is-picked" : ""}`.trim()}
           >
             <CardFace

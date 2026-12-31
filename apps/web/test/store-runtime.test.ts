@@ -19,6 +19,7 @@ import type {
 } from "../src/services/dojoStore";
 import { StoreRuntime } from "../src/services/store/runtime";
 import { RemoteBattle } from "../src/services/store/remoteBattle";
+import { battleHandlers } from "../src/services/store/remoteHandlers";
 import { createPersistOptions } from "../src/services/store/persistence";
 import { createDeckSlice } from "../src/services/store/deckSlice";
 import { ApiError, apiClient } from "../src/services/apiClient";
@@ -31,6 +32,174 @@ function fixture() {
   const battle = new RemoteBattle(store.setState, store.getState, runtime);
   return { store, runtime, battle };
 }
+
+test("a spectator keeps only the finished public board for the transition after leaving the channel", () => {
+  const { store, runtime, battle } = fixture();
+  const envelope = buildBattleViewEnvelope(
+    opening(example()),
+    { role: "spectator" },
+    "friend_room",
+    () => "token",
+  );
+  const { matchId } = envelope;
+  envelope.view.result = { winner: "B", reason: "deck_out" };
+  envelope.view.window = "ended";
+  store.setState({ spectatingMatchId: matchId, spectatingRoomCode: "room" });
+  battle.applyRemoteBattleView(envelope, null, undefined, {});
+  const finalBoard = store.getState().activeMatch;
+  expect(finalBoard).toMatchObject({ isSpectator: true, ended: true });
+  battle.receiveBattleResult(
+    {
+      matchId,
+      winner: "B",
+      prizeScore: { A: 0, B: 0 },
+      stats: { totalDamage: 0, knockouts: 0, supportersPlayed: 0, evolutions: 0 },
+      keyCardPrintIds: [],
+      timeline: [],
+    },
+    {},
+  );
+  expect(store.getState()).toMatchObject({
+    route: "result",
+    lastResultRole: "spectator",
+    toastMessage: null,
+    spectatingMatchId: null,
+    spectatingRoomCode: null,
+  });
+  expect(runtime.isAuthorizedMatch(matchId, true)).toBe(false);
+  const current = store.getState().activeMatch;
+  expect(current?.matchId).toBe(matchId);
+  expect(current).toBe(finalBoard);
+  expect(current?.envelope.view.players.A.hand).toBeNull();
+  expect(current?.envelope.view.players.B.hand).toBeNull();
+});
+
+test("a spectator clears activeMatch and shows the end toast on concede/timeout while keeping finalBoard on prize or wipeout finish", () => {
+  const makeSummary = (matchId: string) => ({
+    matchId,
+    winner: "B" as const,
+    prizeScore: { A: 0, B: 0 },
+    stats: { totalDamage: 0, knockouts: 0, supportersPlayed: 0, evolutions: 0 },
+    keyCardPrintIds: [],
+    timeline: [],
+  });
+
+  // Concede / timeout: ordinary finish with prizes & Pokémon remaining -> no closingLabel -> toast shown & activeMatch cleared.
+  {
+    const { store, battle } = fixture();
+    const envelope = buildBattleViewEnvelope(
+      opening(example()),
+      { role: "spectator" },
+      "friend_room",
+      () => "token",
+    );
+    envelope.view.result = { winner: "B", reason: "ordinary" };
+    envelope.view.window = "ended";
+    store.setState({ spectatingMatchId: envelope.matchId, spectatingRoomCode: "room" });
+    battle.applyRemoteBattleView(envelope, null, undefined, {});
+    battle.receiveBattleResult(makeSummary(envelope.matchId), {});
+    expect(store.getState()).toMatchObject({
+      route: "result",
+      lastResultRole: "spectator",
+      activeMatch: null,
+      toastMessage: "观战的对局已结束",
+    });
+  }
+
+  // Prize claim finish -> retains finalBoard & suppresses toast.
+  {
+    const { store, battle } = fixture();
+    const envelope = buildBattleViewEnvelope(
+      opening(example()),
+      { role: "spectator" },
+      "friend_room",
+      () => "token",
+    );
+    envelope.view.result = { winner: "B", reason: "ordinary" };
+    envelope.view.window = "ended";
+    envelope.view.players.B.prizes.fill(false);
+    store.setState({ spectatingMatchId: envelope.matchId, spectatingRoomCode: "room" });
+    battle.applyRemoteBattleView(envelope, null, undefined, {});
+    const finalBoard = store.getState().activeMatch;
+    battle.receiveBattleResult(makeSummary(envelope.matchId), {});
+    expect(store.getState().activeMatch).toBe(finalBoard);
+    expect(store.getState().toastMessage).toBeNull();
+  }
+
+  // Bench wipeout finish -> retains finalBoard & suppresses toast.
+  {
+    const { store, battle } = fixture();
+    const envelope = buildBattleViewEnvelope(
+      opening(example()),
+      { role: "spectator" },
+      "friend_room",
+      () => "token",
+    );
+    envelope.view.result = { winner: "B", reason: "ordinary" };
+    envelope.view.window = "ended";
+    envelope.view.players.A.active = null;
+    envelope.view.players.A.bench = [];
+    store.setState({ spectatingMatchId: envelope.matchId, spectatingRoomCode: "room" });
+    battle.applyRemoteBattleView(envelope, null, undefined, {});
+    const finalBoard = store.getState().activeMatch;
+    battle.receiveBattleResult(makeSummary(envelope.matchId), {});
+    expect(store.getState().activeMatch).toBe(finalBoard);
+    expect(store.getState().toastMessage).toBeNull();
+  }
+});
+
+test("an early mirror result survives a failed final view without dropping authorization mid-command", async () => {
+  const { store, runtime, battle } = fixture();
+  const envelope = buildBattleViewEnvelope(
+    opening(example()),
+    { role: "player", seat: "A" },
+    "solo_mirror",
+    () => "token",
+  );
+  const { matchId } = envelope;
+  const handlers = battleHandlers({ set: store.setState, get: store.getState, runtime, battle });
+  const history = vi.fn(async () => {});
+  store.setState({ refreshMatchHistory: history });
+  runtime.expectedMatchIds.add(matchId);
+  battle.applyRemoteBattleView(envelope, null, undefined, {});
+  const summary = {
+    matchId,
+    winner: "B" as const,
+    prizeScore: { A: 0, B: 0 },
+    stats: { totalDamage: 0, knockouts: 0, supportersPlayed: 0, evolutions: 0 },
+    keyCardPrintIds: [],
+    timeline: [],
+  };
+  const commandId = "pass";
+  try {
+    vi.spyOn(apiClient, "submitMatchCommand").mockResolvedValue({
+      matchId,
+      commandId,
+      status: "accepted",
+    });
+    vi.spyOn(apiClient, "getMatchView").mockRejectedValue(Error("offline"));
+    const sent = battle.send("A", {
+      matchId,
+      commandId,
+      actionToken: "token",
+      payload: { type: "action", action: { kind: "pass" } },
+    });
+    handlers.onBattleResult?.(summary, {});
+    expect(runtime.isAuthorizedMatch(matchId, false)).toBe(true);
+    expect(store.getState().lastResult).toBeNull();
+    await sent;
+    expect(store.getState()).toMatchObject({
+      route: "result",
+      commandPending: false,
+      lastResult: summary,
+    });
+    expect(runtime.isAuthorizedMatch(matchId, false)).toBe(false);
+    handlers.onBattleResult?.(summary, {});
+    expect(history).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.restoreAllMocks();
+  }
+});
 
 test("all historical public symbols and domain types remain available at the original facade", () => {
   expect(Object.keys(facade).sort()).toEqual(

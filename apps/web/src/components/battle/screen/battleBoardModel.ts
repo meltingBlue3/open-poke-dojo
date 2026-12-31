@@ -1,19 +1,29 @@
 import type { SeatId } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { asLiveEntity } from "../logic/models";
-import { formatMatchSeatLabel } from "../../../services/dojoStore";
+import { formatMatchSeatLabel } from "../../../services/store/matchMappers";
 import type { BattleScreenSession } from "./useBattleScreenSession";
 
+export const CARD_ASPECT_RATIO = 1.3967;
+
+export function handCardWidth(owner: "self" | "opp", isPortraitBoard: boolean): number {
+  return owner === "self" ? (isPortraitBoard ? 64 : 96) : isPortraitBoard ? 18 : 70;
+}
+
 function getBoardSizing(
-  { viewport, isPortraitBoard, sidebarCollapsed }: BattleScreenSession,
+  { viewport, isPortraitBoard, sidebarCollapsed, forcePureArena }: BattleScreenSession,
   selfPlayer: BattleViewEnvelope["view"]["players"]["A"],
 ) {
   // Board scale & sizing (preserves 960x800 Web/Landscape and 390x844 Portrait Mobile reference layout)
   const sidebarWidth = Math.min(320, viewport.w * 0.3);
   const effectiveSidebarWidth = isPortraitBoard || sidebarCollapsed ? 0 : sidebarWidth;
+  // Keep the controls outside the 912px span between the outer pile edges.
+  const availableWidth = forcePureArena
+    ? (viewport.w - 228) / 912
+    : (viewport.w - effectiveSidebarWidth) / 960;
   const scale = isPortraitBoard
     ? Math.min(viewport.w / 390, viewport.h / 844)
-    : Math.min((viewport.w - effectiveSidebarWidth) / 960, viewport.h / 800);
+    : Math.min(availableWidth, viewport.h / 800);
   const safeScale = scale > 0 ? scale : 1;
   const mobileLogicalBoardW = isPortraitBoard ? Math.min(viewport.w / safeScale, 560) : 390;
   const handTrayW = isPortraitBoard ? Math.max(332, mobileLogicalBoardW - 58) : 640;
@@ -23,7 +33,7 @@ function getBoardSizing(
     count > 5 ? (isPortraitBoard ? 38 : 70) : isPortraitBoard ? 56 : 84;
   const selfBenchSize = (count: number) =>
     count > 5 ? (isPortraitBoard ? 38 : 68) : isPortraitBoard ? 56 : 82;
-  const handW = isPortraitBoard ? 64 : 96;
+  const handW = handCardWidth("self", isPortraitBoard);
   const pileW = isPortraitBoard ? 38 : 72;
   const prizeW = isPortraitBoard ? 17 : 44;
   const handStep = Math.max(
@@ -107,7 +117,6 @@ export function getBattleBoardModel(
   const isSoloMirror = !isSpectator && activeMatch.mode === "solo_mirror";
   const isTransferTargetStep = ui.activeBoardPrompt?.reason === "counter_target";
 
-  const playmatTone = playmat.id === "polar-starlight" ? "dark" : "light";
   const isWideMobile = isPortraitBoard && viewport.w / 390 > viewport.h / 844 + 0.01;
 
   const showFrostedDropZone = canShowDropZone(session);
@@ -134,7 +143,7 @@ export function getBattleBoardModel(
     opponentBack,
     isSoloMirror,
     isTransferTargetStep,
-    playmatTone,
+    playmatTone: playmat.tone,
     isWideMobile,
     showFrostedDropZone,
   };

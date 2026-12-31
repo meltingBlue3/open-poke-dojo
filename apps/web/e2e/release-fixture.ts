@@ -159,6 +159,7 @@ export async function startSoloMirror(
   isMobile: boolean,
   deck: Pick<DeckRecord, "name" | "format" | "cards">,
   nickname: string,
+  inspectOpening?: () => Promise<void>,
 ) {
   await registerTrainer(page, nickname, url);
   const deckId = await page.evaluate(async (body) => {
@@ -186,7 +187,7 @@ export async function startSoloMirror(
     await page.keyboard.press("Escape");
   await page.getByTestId("lobby-deck-" + deckId).click();
   await page.getByTestId("launch-match-btn").click();
-  await completePreMatchToBattle(page, true);
+  await completePreMatchToBattle(page, true, false, inspectOpening);
 }
 
 export async function playCard(page: Page, print: string) {

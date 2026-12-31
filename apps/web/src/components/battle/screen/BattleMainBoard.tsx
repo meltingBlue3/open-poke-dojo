@@ -1,3 +1,4 @@
+import playmatStyles from "../fx/playmat.module.css";
 import type { CSSProperties } from "react";
 import { BattleBoardBanners, BattleCenterSeam } from "../BattleBoardZones";
 import { BattleBoardOverlays, renderBoardGuideBanner } from "../BattleBoardOverlays";
@@ -6,6 +7,11 @@ import { BattleSelfHalf } from "./BattleSelfHalf";
 import { getGuideBannerProps } from "./battleGuideProps";
 import type { BattleScreenModel } from "./battleBoardModel";
 import type { BattleHeader } from "./BattleHeaderControls";
+
+function turnSweepKey({ fx, ui, isPaused }: BattleScreenModel) {
+  if (isPaused || ui.rawPrompt || ui.system || ui.mobileSheetOpen || ui.zoneModal) return "";
+  return fx.turn ? fx.key : "";
+}
 
 export function BattleMainBoard({
   model,
@@ -46,7 +52,8 @@ export function BattleMainBoard({
       ref={boardRef}
       data-testid="battle-board-root"
       data-wide-mobile={isWideMobile ? "true" : "false"}
-      className="mat"
+      className={"mat " + playmatStyles.mat}
+      data-turn-side={model.view.current === seat ? "self" : "opp"}
       onClick={(e) => {
         const target = e.target as Element;
         if (
@@ -86,6 +93,7 @@ export function BattleMainBoard({
         toolsSuppressed={toolsSuppressed}
         useStadium={useStadium}
         turnBadge={turnBadge}
+        sweepKey={turnSweepKey(model)}
         passAction={passAction}
         onSelectStadium={(card) => {
           ui.setSelected({ kind: "stadium", printId: card.printId });

@@ -1,3 +1,4 @@
+import { closingLabel } from "../../../hooks/battle/fx/lifecycle";
 import { UiIcon } from "@open-poke-dojo/ui";
 import { BattleTimerPill, PlayerStatusList, SoloMirrorBar, TurnQuotaStrip } from "../BattleTurnHud";
 import type { BattleScreenModel } from "./battleBoardModel";
@@ -124,14 +125,18 @@ export function renderBattleHeader(model: BattleScreenModel) {
   } = model;
   const turnBadge = (
     <span className="turn-badge" data-testid="battle-turn-badge">
-      第 {view.turn} 回合 ·{" "}
-      {isSpectator
-        ? view.current === "A"
-          ? activeMatch.seatAName
-          : activeMatch.seatBName
-        : view.current === seat
-          ? "你的回合"
-          : "对手回合"}
+      {closingLabel(view) ?? (
+        <>
+          第 {view.turn} 回合 ·{" "}
+          {isSpectator
+            ? view.current === "A"
+              ? activeMatch.seatAName
+              : activeMatch.seatBName
+            : view.current === seat
+              ? "你的回合"
+              : "对手回合"}
+        </>
+      )}
     </span>
   );
 

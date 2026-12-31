@@ -12,6 +12,7 @@ import type { BattleCatalog } from "../../../utils/battleHud";
 import { BattleLogSection } from "../BattleInspectorPanel";
 import { BattleTimerPill, PlayerLockBadge, resolvePlayerAvatarAttribute } from "../BattleTurnHud";
 import type { BattlePlayerView } from "../battleTypes";
+import styles from "./collapsedChrome.module.css";
 
 type CollapsedChromeProps = {
   isSpectator: boolean;
@@ -68,7 +69,7 @@ function CollapsedPlayerHud(props: CollapsedChromeProps) {
     { side: "self", rowSeat: seat, name: selfName, player: selfPlayer },
   ];
   return (
-    <div className="collapsed-match-hud" data-testid="collapsed-match-hud">
+    <div className={`collapsed-match-hud ${styles.hud}`} data-testid="collapsed-match-hud">
       {timers && (
         <BattleTimerPill
           timers={timers}
@@ -85,26 +86,28 @@ function CollapsedPlayerHud(props: CollapsedChromeProps) {
           return (
             <div
               key={side}
-              className={`collapsed-player-chip ${currentTurnSeat === rowSeat ? "active" : ""}`.trim()}
+              className={`collapsed-player-chip ${styles.chip} ${currentTurnSeat === rowSeat ? "active" : ""}`.trim()}
             >
-              <TrainerAvatar
-                size={22}
-                attribute={resolvePlayerAvatarAttribute({
-                  side,
-                  rowSeat,
-                  accountAvatar,
-                  isSoloMirror,
-                })}
-                activeTurn={currentTurnSeat === rowSeat}
-              />
+              <span className={styles.avatar}>
+                <TrainerAvatar
+                  size={22}
+                  attribute={resolvePlayerAvatarAttribute({
+                    side,
+                    rowSeat,
+                    accountAvatar,
+                    isSoloMirror,
+                  })}
+                  activeTurn={currentTurnSeat === rowSeat}
+                />
+              </span>
               <div className="collapsed-player-meta">
-                <div className="collapsed-player-name-row">
+                <div className={`collapsed-player-name-row ${styles.nameRow}`}>
                   <b>{name}</b>
+                  {player.gxUsed && <span className="seat-gx-used">GX 已用</span>}
                   <PlayerLockBadge locks={player.locks} side={side} compact />
                 </div>
                 <small data-testid={isSelf ? undefined : "opp-zone-counts"}>
                   手牌 {player.handCount} · 奖赏 {prizeCount}
-                  {player.gxUsed ? " · GX 已使用" : ""}
                 </small>
               </div>
             </div>
@@ -129,7 +132,7 @@ function CollapsedBattleDock(props: CollapsedChromeProps) {
     onRequestConcede,
   } = props;
   return (
-    <div className="collapsed-battle-dock" data-testid="collapsed-battle-dock">
+    <div className={`collapsed-battle-dock ${styles.dock}`} data-testid="collapsed-battle-dock">
       {canExpandSidebar ? (
         <button
           type="button"
@@ -220,7 +223,7 @@ export function BattleCollapsedChrome(props: CollapsedChromeProps) {
       <CollapsedPlayerHud {...props} />
       <CollapsedBattleDock {...props} />
       {/* Bottom-Left Compact Turn Quota Strip (Pure Arena Mode) */}
-      <div className="collapsed-quota-wrap" data-testid="collapsed-quota-strip">
+      <div className={`collapsed-quota-wrap ${styles.quota}`} data-testid="collapsed-quota-strip">
         {quotaStrip}
       </div>
 

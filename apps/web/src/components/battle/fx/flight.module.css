@@ -1,0 +1,241 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-floating);
+  pointer-events: none;
+  contain: strict;
+  overflow: clip;
+  font-family: var(--font-sans);
+  --delay: 0ms;
+}
+
+.layer * {
+  pointer-events: none !important;
+}
+
+.flight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: -50% -50%;
+  aspect-ratio: 1 / var(--ratio);
+  filter: drop-shadow(0 5px 7px #03102866);
+  --duration: 440ms;
+  animation: fx-arc calc(var(--duration) * var(--fx-speed)) cubic-bezier(0.35, 0.03, 0.25, 1)
+    calc(var(--delay) * var(--fx-speed)) both;
+}
+
+.flight[data-fx="draw"] {
+  --duration: var(--dur-draw);
+}
+
+.flight:is([data-fx="counter"], [data-fx="energy"]) {
+  --duration: 340ms;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 0 6px var(--energy-color));
+}
+
+.flight[data-fx="energy"] svg {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 16px var(--energy-color);
+}
+
+.counter {
+  width: 70%;
+  height: 70%;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #fff,
+    0 0 12px var(--coral);
+  background: radial-gradient(circle at 33% 23%, #fff, #ff7770 25%, #ef3339 64%, #9b1224);
+}
+
+.flight[data-fx="tool"] {
+  --duration: 340ms;
+}
+
+.flight[data-fx="knockout"] {
+  animation-name: fx-knockout;
+  --duration: 740ms;
+}
+
+.flight[data-fx="lost"] {
+  animation-name: fx-whirl;
+}
+
+.flight[data-fx="trainer"] {
+  animation-name: fx-showcase;
+  --duration: 800ms;
+}
+
+.flight:is([data-fx="prize"], [data-fx="reveal"]) {
+  animation-name: fx-showcase;
+  --duration: 880ms;
+  filter: drop-shadow(0 0 12px #ffca41b3);
+}
+
+/* Land the entire final selection just before the 760ms result transition. */
+.layer[data-ending] .flight[data-fx="prize"] {
+  --duration: calc(720ms - var(--delay));
+}
+
+.flight[data-fx="opening"] {
+  animation-name: fx-reveal;
+  --duration: 540ms;
+}
+
+.flip {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: fx-turn-card calc(var(--duration) * var(--fx-speed)) ease-in-out
+    calc(var(--delay) * var(--fx-speed)) both;
+}
+
+[data-fx="draw"] .flip {
+  animation-name: fx-draw-card;
+}
+
+.back,
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.face {
+  transform: rotateY(180deg);
+}
+
+@keyframes fx-turn-card {
+  0%,
+  10% {
+    transform: perspective(580px) rotateY(0deg);
+  }
+  52%,
+  100% {
+    transform: perspective(580px) rotateY(180deg);
+  }
+}
+
+@keyframes fx-draw-card {
+  0%,
+  49% {
+    transform: perspective(480px) rotateY(0deg);
+  }
+  89%,
+  100% {
+    transform: perspective(480px) rotateY(180deg);
+  }
+}
+
+@keyframes fx-arc {
+  0% {
+    transform: var(--start) rotate(-6deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.98;
+  }
+  49% {
+    transform: var(--via) rotate(5deg);
+  }
+  84% {
+    opacity: 0.98;
+  }
+  100% {
+    transform: var(--end) rotate(0deg);
+    opacity: 0;
+  }
+}
+
+@keyframes fx-reveal {
+  0%,
+  85% {
+    opacity: 1;
+    transform: var(--start);
+  }
+  100% {
+    opacity: 0;
+    transform: var(--end);
+  }
+}
+
+@keyframes fx-showcase {
+  0% {
+    transform: var(--start) rotate(-4deg);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  36%,
+  65% {
+    transform: var(--via) rotate(0deg);
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: var(--end);
+    opacity: 0;
+  }
+}
+
+@keyframes fx-whirl {
+  from {
+    transform: var(--start);
+    opacity: 0;
+  }
+  24% {
+    opacity: 1;
+  }
+  50% {
+    transform: var(--via) rotate(-50deg);
+    filter: hue-rotate(50deg);
+  }
+  to {
+    transform: var(--end) rotate(-220deg);
+    opacity: 0;
+  }
+}
+
+@keyframes fx-knockout {
+  0%,
+  18% {
+    transform: var(--start);
+    opacity: 1;
+  }
+  23% {
+    transform: var(--start) translateX(-4px);
+    filter: brightness(1.65) drop-shadow(0 0 10px #ff3d51);
+  }
+  30% {
+    transform: var(--start) translateX(4px);
+    filter: brightness(1.2) drop-shadow(0 0 12px #ff3d51);
+  }
+  44% {
+    transform: var(--start) rotate(-5deg);
+    filter: grayscale(1);
+    opacity: 0.94;
+  }
+  92%,
+  100% {
+    transform: var(--end) rotate(12deg) scale(0.55);
+    filter: grayscale(1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flight {
+    display: none;
+  }
+}

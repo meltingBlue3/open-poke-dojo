@@ -2,6 +2,17 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { registerTrainer } from "./auth";
 import { completePreMatchToBattle } from "./board";
+import {
+  captureBattle,
+  checkPlaymats,
+  checkTouchFlights,
+  expectFx,
+  expectNoImpact,
+  expectPrizeInPlace,
+  setFastMotion,
+  watchBattleMotion,
+  watchSwap,
+} from "./battle-motion";
 
 const era = "era-blacephalon-adpz-abcd";
 const god = "阿尔宙斯&帝牙卢卡&帕路奇亚GX";
@@ -69,6 +80,7 @@ test("A–D practice imports Blacephalon and ADPZ, resumes Stellar Wish and reve
   // The ordinary package server's seed 232262 deals A Blacephalon and Heat
   // Factory, B Jirachi and Escape Board, and Quick Ball among B's top five.
   // A does not shuffle before drawing Fire Energy on its third turn.
+  await watchBattleMotion(page);
   await registerTrainer(page, "早期历史试牌");
   await page.getByTestId("nav-decks").click();
   const blacephalon = await importList(
@@ -96,6 +108,10 @@ test("A–D practice imports Blacephalon and ADPZ, resumes Stellar Wish and reve
   await expect(launch).toHaveText("开始双边试牌");
   await launch.click();
   await completePreMatchToBattle(page, true);
+  await expectFx(page, "deal");
+  await expectFx(page, "opening", { where: "self:0" });
+  await expectFx(page, "opening", { where: "opp:0" });
+  await captureBattle(page, "opening");
 
   const battle = page.getByTestId("battle-screen");
   const hand = page.getByTestId("player-hand");
@@ -129,6 +145,7 @@ test("A–D practice imports Blacephalon and ADPZ, resumes Stellar Wish and reve
   await expectTurn(1, "A");
   await expect(fieldCard(0, "砰头小丑")).toBeVisible();
   await play("火力工厂◇");
+  await expectFx(page, "stadium");
   await expect(page.getByRole("button", { name: "查看竞技场 · 火力工厂◇" })).toBeVisible();
   await expect(page.getByTestId("use-stadium-btn")).toHaveCount(0);
   await pass();
@@ -136,9 +153,13 @@ test("A–D practice imports Blacephalon and ADPZ, resumes Stellar Wish and reve
   // Seat B uses Stellar Wish with Escape Board already attached. Its pending
   // private search must survive reload, and only the chosen Trainer is taken.
   await expectTurn(2, "B");
+  await expectFx(page, "turn");
+  await expect(page.locator(".own")).toHaveAttribute("data-turn-owner", "active");
+  await expect(page.locator(".opponent")).toHaveAttribute("data-turn-owner", "inactive");
   await expect(fieldCard(0, "基拉祈")).toBeVisible();
   await selectHand("逃脱滑板");
   await target(0);
+  await expectFx(page, "tool", { where: "self:0" });
   await expect(page.getByTestId("tool-peek-self-0")).toHaveAttribute(
     "data-card-print-id",
     "cn:229",
@@ -147,6 +168,7 @@ test("A–D practice imports Blacephalon and ADPZ, resumes Stellar Wish and reve
   const actionRows = page.getByTestId("field-action-popover").locator(".popover-act-btn");
   await expect(actionRows.first()).toContainText("许愿星");
   await submit(page, page.getByTestId("ability-btn-F0825"));
+  await expectFx(page, "ability", { where: "self:0" });
   await expect(search).toHaveAttribute("data-filter", "look_trainer");
   await expect(searchCard("先机球")).toBeVisible();
   await page.reload();
@@ -157,6 +179,7 @@ test("A–D practice imports Blacephalon and ADPZ, resumes Stellar Wish and reve
   await expect(search).toBeHidden();
   await expect(handCard("先机球")).toHaveCount(1);
   await expect(fieldCard(0, "基拉祈")).toHaveClass(/cond-sleep/);
+  await expectFx(page, "status", { where: "self:0" });
   await expect(page.getByTestId("ability-used-badge-self-0")).toBeVisible();
 
   // Pay Quick Ball with only one card, then search a TAG TEAM Pokémon from
@@ -166,28 +189,50 @@ test("A–D practice imports Blacephalon and ADPZ, resumes Stellar Wish and reve
   await expect(cost).toContainText("弃置手牌（费用）");
   await cost.locator('[data-card-name="基本钢能量"]').first().click();
   await submit(page, cost.getByTestId("hand-tray-confirm-btn"));
+  await expectFx(page, "trainer", { from: "self:hand", where: "center" });
+  await expectFx(page, "discard", { from: "self:hand", where: "self:discard" });
   await expect(searchCard(god)).toBeVisible();
   await searchCard(god).click();
   await submit(page, searchConfirm);
   await expect(handCard(god)).toBeVisible();
+  await expectFx(page, "shuffle", { where: "self:deck" });
+  await expectFx(page, "discard", { from: "center", where: "self:discard" });
+  await captureBattle(page, "shuffle");
   await play(god);
   await expect(fieldCard(1, god)).toBeVisible();
+  await expectFx(page, "enter", { where: "self:1" });
   await selectHand("基本钢能量");
   await target(1);
+  await expectFx(page, "energy", { where: "self:1" });
+  await captureBattle(page, "energy");
   await fieldCard(0, "基拉祈").click();
   await expect(actionRows.first()).toContainText("本回合已用");
   await expect(actionRows.first()).toBeDisabled();
   await expect(page.getByTestId("retreat-btn")).toBeEnabled();
   await expect(page.getByTestId("retreat-btn")).toContainText("免费");
   await page.getByTestId("retreat-btn").click();
+  await watchSwap(page);
   await target(1);
   await expect(fieldCard(0, god)).toBeVisible();
+  await expectFx(page, "move", { where: "self:0", duration: 420, curved: true });
+  await expectFx(page, "move", { where: "self:1", duration: 420, curved: true });
+  await captureBattle(page, "retreat");
   await expect(fieldCard(1, "基拉祈")).not.toHaveClass(/cond-sleep/);
   await expect(page.getByTestId("ability-used-badge-self-1")).toBeVisible();
   await expect(page.getByTestId("ability-used-badge-self-0")).toHaveCount(0);
   await fieldCard(0, god).click();
   await submit(page, page.getByTestId("attack-btn-E0783"));
   await expectTurn(3, "A");
+  await expectFx(page, "cast", { where: "opp:0" });
+  await expectNoImpact(page);
+  await captureBattle(page, "cast");
+  if (isMobile) {
+    const clearance = await page.locator(".mobile-players").evaluate((header) => {
+      const bounds = (selector: string) => header.querySelector(selector)!.getBoundingClientRect();
+      return bounds(".battle-tool-icon-btn").left - bounds('[data-timer-side="opp"]').right;
+    });
+    expect(clearance).toBeGreaterThan(0);
+  }
   // GX declared with only Metal: it does not damage the opponent immediately.
   await expect(fieldCard(0, "砰头小丑")).toBeVisible();
   await expect(field(0).getByTestId("damage-counter")).toHaveCount(0);
@@ -202,6 +247,7 @@ test("A–D practice imports Blacephalon and ADPZ, resumes Stellar Wish and reve
   // Seat A now has Fire Energy. Blazer exposes a prize rather than taking it.
   // At this seed slot 0 is a non-Energy Dubwool V, so damage is exactly 10.
   await expectTurn(5, "A");
+  if (isMobile) await setFastMotion(page);
   await selectHand("基本火能量");
   await target(0);
   await fieldCard(0, "砰头小丑").click();
@@ -209,10 +255,18 @@ test("A–D practice imports Blacephalon and ADPZ, resumes Stellar Wish and reve
   const prizes = page.getByTestId("prize-picker-modal");
   await expect(prizes).toContainText("公开一张反面奖赏卡");
   await expect(prizes.locator("[data-card-print-id]")).toHaveCount(0);
+  await expectFx(page, "charge", { where: "self:0" });
+  await expectNoImpact(page);
+  await captureBattle(page, "prize-prompt");
   await page.reload();
   await expect(prizes).toContainText("公开一张反面奖赏卡");
+  await expectNoImpact(page);
   await submit(page, page.getByTestId("prize-slot-btn-0"));
   await expectTurn(6, "B");
+  await expectFx(page, "opd-attack-lunge-down", { where: "opp:0", duration: isMobile ? 180 : 400 });
+  await expectFx(page, "opd-hit-shake", { where: "self:0", delay: isMobile ? 63 : 140 });
+  await expectPrizeInPlace(page);
+  await captureBattle(page, "impact");
   await expect(field(0).getByTestId("damage-counter")).toHaveText("-10");
   const revealed = page.locator(".opponent .table-prizes .prize-slot [data-card-name='毛毛角羊V']");
   await expect(revealed).toBeVisible();
@@ -225,4 +279,6 @@ test("A–D practice imports Blacephalon and ADPZ, resumes Stellar Wish and reve
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
+  await checkPlaymats(page);
+  if (isMobile) await checkTouchFlights(page, pass);
 });

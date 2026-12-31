@@ -1,0 +1,158 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  max-width: 266px;
+  margin: 0 auto;
+}
+.slot {
+  perspective: 540px;
+  border: 2px solid transparent;
+  border-radius: 11px;
+  padding: 2px;
+  background: none;
+  cursor: default;
+  transition:
+    transform calc(200ms * var(--fx-speed, 1)) var(--ease-fan),
+    border-color calc(180ms * var(--fx-speed, 1)) ease,
+    box-shadow calc(200ms * var(--fx-speed, 1)) ease;
+}
+.slot:enabled {
+  cursor: pointer;
+}
+.slot:enabled:hover {
+  transform: translateY(-4px) scale(1.03);
+}
+.slot[aria-pressed="true"] {
+  border-color: var(--blue);
+  box-shadow: 0 8px 18px rgba(47, 134, 246, 0.34);
+  transform: translateY(-5px) scale(1.04);
+}
+.slot[data-empty] {
+  opacity: 0.18;
+}
+.inner {
+  position: relative;
+}
+.order {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #ffffff;
+  border: 1.5px solid #ffffff;
+  font-size: 10.5px;
+  font-weight: 900;
+  box-shadow: 0 2px 6px rgba(15, 25, 45, 0.35);
+}
+.gone {
+  width: 100%;
+  aspect-ratio: 1 / 1.3967;
+  border-radius: 8px;
+  border: 1.5px dashed var(--line);
+}
+
+.dialog {
+  width: min(92vw, 400px);
+  padding: 22px;
+  text-align: center;
+}
+
+:global(.prompt-scrim).scrim {
+  z-index: var(--z-modal);
+}
+
+.scrim .dialog {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+
+/* Preserve the view of the opponent's field while the KO resolves. The
+   choices are usable immediately and stay put after the flight finishes. */
+.scrim[data-taking] {
+  justify-content: flex-end;
+  padding-right: max(16px, 5vw, calc(12px + env(safe-area-inset-right, 0px)));
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(90deg, #101c321a, #101c3299);
+  backdrop-filter: none;
+}
+
+@media (orientation: portrait) {
+  .scrim[data-taking] {
+    justify-content: center;
+    align-items: flex-end;
+    padding: 16px 16px max(7dvh, env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(#101c321a, #101c3299);
+  }
+}
+
+@media (orientation: landscape) and (max-width: 960px),
+  (orientation: landscape) and (max-height: 470px) {
+  .scrim .dialog {
+    width: min(40vw, 340px);
+    padding: 12px;
+  }
+  .scrim :global(.prompt-title) {
+    font-size: clamp(14px, 2vw, 16px);
+  }
+  .scrim :global(.peek-toggle) {
+    padding-inline: 6px;
+  }
+  .scrim :global(.prompt-primary-btn):global(.full) {
+    margin-top: 10px;
+    padding-block: 9px;
+  }
+  .scrim .grid {
+    max-width: min(220px, 56dvh);
+    gap: 6px;
+  }
+  .scrim :global(.prompt-subtitle) {
+    margin-bottom: 6px;
+  }
+}
+
+@media (pointer: coarse) {
+  .scrim :global(.peek-toggle) kbd {
+    display: none;
+  }
+}
+
+.scrim .inner {
+  width: 100%;
+  aspect-ratio: 1 / var(--ratio);
+  transform-style: preserve-3d;
+  transition: transform calc(300ms * var(--fx-speed, 1)) var(--ease-fan);
+}
+
+.slot[aria-pressed="true"] .inner {
+  transform: rotateY(180deg);
+}
+
+.front,
+.back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  border-radius: 8%;
+  transform: rotateY(180deg);
+  color: #694519;
+  background: radial-gradient(ellipse at 35% 15%, #fff7d0, #ffcc59 73%, #d69524);
+  box-shadow:
+    0 0 0 2px #fff3bb,
+    0 0 19px #ffbd3d8c,
+    inset 0 0 0 3px #cc8c29;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim .slot,
+  .scrim .inner {
+    transition: none;
+  }
+}

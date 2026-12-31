@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react";
+import type { CSSProperties, MouseEvent } from "react";
 import { CardFace, type CardPresentation } from "@open-poke-dojo/ui";
 import {
   buildHudFromProjectedEntity,
@@ -79,7 +79,8 @@ function buildSlotClassName(
   lungeClass: string,
   damageFloat: DamageFloatBadge | null,
 ): string {
-  const hitShakeClass = damageFloat && !damageFloat.heal ? "opd-hit-shake" : "";
+  const hitShakeClass =
+    damageFloat && !damageFloat.heal && damageFloat.shake !== false ? "opd-hit-shake" : "";
   return `field-card-slot ${compactBench ? "compact-bench" : ""} ${lungeClass} ${hitShakeClass}`.trim();
 }
 
@@ -139,6 +140,7 @@ export function BattleFieldCard(props: BattleFieldCardProps) {
   return (
     <div
       className={buildSlotClassName(compactBench, lungeClass, damageFloat)}
+      style={{ "--impact-delay": `${damageFloat?.delay ?? 0}ms` } as CSSProperties}
       data-field-slot={owner === "self" ? slot : undefined}
       data-board-owner={owner}
       data-board-slot={slot}

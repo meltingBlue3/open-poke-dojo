@@ -56,7 +56,6 @@ export function useBattleUiState({
   const [zoneModal, setZoneModal] = useState<ZoneInspectorState | null>(null);
   const [costTrayCardRef, setCostTrayCardRef] = useState<string | null>(null);
   const [costTrayDiscards, setCostTrayDiscards] = useState<string[]>([]);
-  const [attackAnim, setAttackAnim] = useState<"self" | "opp" | null>(null);
   return {
     state: {
       selected,
@@ -91,9 +90,7 @@ export function useBattleUiState({
       setCostTrayCardRef,
       costTrayDiscards,
       setCostTrayDiscards,
-      attackAnim,
     },
-    setAttackAnim,
   };
 }
 

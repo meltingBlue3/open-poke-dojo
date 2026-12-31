@@ -1,271 +1,236 @@
-import { useEffect, useRef, useState } from "react";
-import type { SeatId } from "@open-poke-dojo/engine";
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import {
+  boardNodes,
+  measureBoard,
+  prizeChoices,
+  withPrizeChoices,
+  type Layout,
+} from "../components/battle/fx/geometry";
+import { playBoardMotion } from "../components/battle/fx/boardMotion";
+import type { Action, Decision, SeatId } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
-import type { CardPresentation } from "@open-poke-dojo/ui";
-import type { DamageFloatBadge } from "../components/battle/BattleFieldCard";
-import { asLiveEntity } from "../components/battle/battleTypes";
 import type { BattleCatalog } from "../utils/battleHud";
+import { combatMotion } from "./battle/fx/combat";
+import { counterMotion } from "./battle/fx/counters";
+import { fieldMotion } from "./battle/fx/field";
+import { zoneMotion } from "./battle/fx/zones";
+import { battleSpeed } from "./battle/fx/timing";
+import { openingFlights } from "./battle/fx/lifecycle";
+import type { Motion } from "./battle/fx/motion";
+import { extractIncrementalBattleFx } from "./battle/fx/feedback";
+import { damageMaps, relative, transition } from "./battle/fx/transition";
+export {
+  extractIncrementalBattleFx,
+  type OpponentSpotlightState,
+  type CoinFlipFxState,
+} from "./battle/fx/feedback";
 
-export interface OpponentSpotlightState {
-  key: string;
-  card: CardPresentation;
-  tag: string;
-  title: string;
-  sub?: string;
-}
-
-export interface CoinFlipFxState {
-  key: string;
-  seat: SeatId;
-  flips: boolean[];
-  card?: CardPresentation;
-}
-
-export interface SlotHpSnapshot {
-  print: string;
-  damage: number;
-}
-
-export function captureBoardDamageMap(
+export function planBattleFx(
+  previous: BattleViewEnvelope,
   envelope: BattleViewEnvelope,
   seat: SeatId,
   catalog: BattleCatalog,
-): Map<string, SlotHpSnapshot> {
-  const map = new Map<string, SlotHpSnapshot>();
-  const oppSeat: SeatId = seat === "A" ? "B" : "A";
-  const sides: readonly { owner: "self" | "opp"; s: SeatId }[] = [
-    { owner: "self", s: seat },
-    { owner: "opp", s: oppSeat },
-  ];
-  for (const { owner, s } of sides) {
-    const pl = envelope.view.players[s];
-    const active = asLiveEntity(pl.active);
-    if (active) {
-      const maxHp = active.maxHp ?? catalog[active.print]?.hp ?? active.hp;
-      map.set(`${owner}:0`, { print: active.print, damage: Math.max(0, maxHp - active.hp) });
-    }
-    pl.bench.forEach((mon, idx) => {
-      const live = asLiveEntity(mon);
-      if (!live) return;
-      const maxHp = live.maxHp ?? catalog[live.print]?.hp ?? live.hp;
-      map.set(`${owner}:${idx + 1}`, { print: live.print, damage: Math.max(0, maxHp - live.hp) });
-    });
-  }
-  return map;
-}
-
-function subtypeLabel(card: CardPresentation): string | undefined {
-  if (card.category === "trainer") {
-    switch (card.subtype) {
-      case "supporter":
-        return "支援者";
-      case "item":
-        return "物品";
-      case "pokemon_tool":
-        return "宝可梦道具";
-      case "stadium":
-        return "竞技场";
-      default:
-        return "训练家";
-    }
-  }
-  return undefined;
-}
-
-export function extractIncrementalBattleFx(params: {
-  newEvents: readonly BattleViewEnvelope["recentEvents"][number][];
-  seat: SeatId;
-  envelope: BattleViewEnvelope;
-  catalog: BattleCatalog;
-  prevDamageMap: Map<string, SlotHpSnapshot> | null;
-  nextDamageMap: Map<string, SlotHpSnapshot>;
-  sameSeat: boolean;
-  seqKey: string;
-}): {
-  spotlight: OpponentSpotlightState | null;
-  coinFlip: CoinFlipFxState | null;
-  floats: Record<string, DamageFloatBadge>;
-} {
-  const { newEvents, seat, envelope, catalog, prevDamageMap, nextDamageMap, sameSeat, seqKey } =
-    params;
-  const oppSeat: SeatId = seat === "A" ? "B" : "A";
-  const oppPlayer = envelope.view.players[oppSeat];
-  const oppActive = asLiveEntity(oppPlayer.active);
-
-  let spotlight: OpponentSpotlightState | null = null;
-  let coinFlip: CoinFlipFxState | null = null;
-  const floats: Record<string, DamageFloatBadge> = {};
-
-  newEvents.forEach((ev, idx) => {
-    if (ev.type === "coinFlipped" && ev.flips.length > 0) {
-      const card = ev.print !== undefined ? catalog[ev.print] : undefined;
-      coinFlip = {
-        key: `${seqKey}-coin-${idx}`,
-        seat: ev.seat,
-        flips: ev.flips,
-        ...(card ? { card } : {}),
-      };
-    }
-
-    if (ev.type === "damage" && ev.D6 > 0) {
-      const owner: "self" | "opp" = ev.seat === seat ? "self" : "opp";
-      const slot = ev.target === "active" ? 0 : ev.bench + 1;
-      floats[`${owner}:${slot}`] = {
-        key: `${seqKey}-dmg-${idx}`,
-        text: `-${ev.D6}`,
-      };
-    }
-
-    if (ev.seat === oppSeat) {
-      if ((ev.type === "trainerUsed" || ev.type === "cardsRevealed") && ev.prints.length > 0) {
-        const card = catalog[ev.prints[0]!];
-        if (card) {
-          const sub = ev.prints.length > 1 ? `共 ${ev.prints.length} 张卡牌` : subtypeLabel(card);
-          spotlight = {
-            key: `${seqKey}-spot-${idx}`,
-            card,
-            tag: ev.type === "trainerUsed" ? "对手使用" : "对手展示",
-            title: card.name,
-            ...(sub ? { sub } : {}),
-          };
-        }
-      } else if (ev.type === "attack") {
-        const card = oppActive ? catalog[oppActive.print] : undefined;
-        if (card) {
-          const atk = card.attacksSummary.find((a) => a.id === ev.attack);
-          spotlight = {
-            key: `${seqKey}-spot-${idx}`,
-            card,
-            tag: "对手招式",
-            title: atk?.name ?? card.name,
-            sub: card.name,
-          };
-        }
-      }
-    }
-  });
-
-  // Also capture HP / damage-counter deltas (e.g. script effects, checkup)
-  if (sameSeat && prevDamageMap) {
-    nextDamageMap.forEach((curr, slotKey) => {
-      if (floats[slotKey]) return;
-      const prev = prevDamageMap.get(slotKey);
-      if (!prev || prev.print !== curr.print) return;
-      const delta = curr.damage - prev.damage;
-      if (delta > 0) {
-        floats[slotKey] = { key: `${seqKey}-hp-${slotKey}`, text: `-${delta}` };
-      } else if (delta < 0) {
-        floats[slotKey] = { key: `${seqKey}-heal-${slotKey}`, text: `+${-delta}`, heal: true };
-      }
-    });
-  }
-
-  return { spotlight, coinFlip, floats };
-}
-
-export function useBattleEventFx(
-  envelope: BattleViewEnvelope | null,
-  seat: SeatId,
-  catalog: BattleCatalog,
-  animationSpeed: "standard" | "fast",
+  command?: Action | Decision,
 ) {
-  const [spotlight, setSpotlight] = useState<OpponentSpotlightState | null>(null);
-  const [coinFlip, setCoinFlip] = useState<CoinFlipFxState | null>(null);
-  const [damageFloats, setDamageFloats] = useState<Record<string, DamageFloatBadge>>({});
+  const tx = transition(previous, envelope, seat, catalog, command);
+  const feedback = extractIncrementalBattleFx({
+    newEvents: tx.events,
+    seat,
+    envelope,
+    catalog,
+    ...damageMaps(tx.sides),
+    sameSeat: tx.sameSeat,
+    damageTargets: tx.damageTargets,
+    seqKey: tx.seqKey,
+  });
+  const motion: Motion = {
+    floats: feedback.floats,
+    departingFloats: feedback.departingFloats,
+    pulses: [],
+    flights: [],
+    moves: [],
+  };
+  const attack = combatMotion(tx, motion);
+  counterMotion(tx, motion);
+  fieldMotion(tx, motion);
+  zoneMotion(tx, motion);
+  const { view } = envelope;
+  const turn =
+    !view.prompt &&
+    !view.waiting &&
+    !view.result &&
+    view.current !== null &&
+    (previous.view.turn !== view.turn || previous.view.current !== view.current);
+  return { ...feedback, ...motion, attack, turn, key: tx.seqKey };
+}
 
-  const seenRef = useRef<{
-    matchId: string;
-    seat: SeatId;
-    obsVersion: number;
-    eventCount: number;
-    damageMap: Map<string, SlotHpSnapshot>;
-  } | null>(null);
-  const spotTimerRef = useRef<number | null>(null);
-  const coinTimerRef = useRef<number | null>(null);
-  const floatTimerRef = useRef<number | null>(null);
+type Plan = ReturnType<typeof planBattleFx> & { frame?: string; first?: Layout; last?: Layout };
+type Submitted = { intent: Action | Decision; prizes?: ReturnType<typeof prizeChoices> };
+type Seen = { envelope: BattleViewEnvelope; layout: Layout; key: string };
 
-  useEffect(() => {
-    return () => {
-      if (spotTimerRef.current !== null) window.clearTimeout(spotTimerRef.current);
-      if (coinTimerRef.current !== null) window.clearTimeout(coinTimerRef.current);
-      if (floatTimerRef.current !== null) window.clearTimeout(floatTimerRef.current);
+function originLayout(
+  prior: Seen | null,
+  last: Layout,
+  seat: SeatId,
+  sameLayout: boolean,
+  submitted?: Submitted,
+) {
+  const layout = prior && sameLayout ? prior.layout : last;
+  const prompt = prior?.envelope.prompt;
+  if (!prompt || !submitted?.prizes) return layout;
+  return withPrizeChoices(
+    layout,
+    relative(prompt.targetSeat ?? prompt.seat, seat),
+    submitted.prizes,
+  );
+}
+const empty: Plan = {
+  spotlight: null,
+  coinFlip: null,
+  floats: {},
+  departingFloats: {},
+  attack: null,
+  turn: false,
+  key: "",
+  pulses: [],
+  flights: [],
+  moves: [],
+};
+
+function newBaseline(
+  previous: BattleViewEnvelope,
+  envelope: BattleViewEnvelope,
+  sameSeat: boolean,
+) {
+  return (
+    previous.matchId !== envelope.matchId ||
+    previous.observerRole.role !== envelope.observerRole.role ||
+    (sameSeat && previous.observerVersion > envelope.observerVersion)
+  );
+}
+
+function isSameView(
+  previous: BattleViewEnvelope | undefined,
+  envelope: BattleViewEnvelope,
+  seat: SeatId,
+) {
+  const sameSeat = previous?.observerRole.role !== "player" || previous.observerRole.seat === seat;
+  const unchanged =
+    sameSeat &&
+    previous?.matchId === envelope.matchId &&
+    previous.observerRole.role === envelope.observerRole.role &&
+    previous.observerVersion === envelope.observerVersion;
+  return { sameSeat, unchanged };
+}
+
+function initialFx(envelope: BattleViewEnvelope, seat: SeatId, opening: boolean) {
+  if (!opening) return empty;
+  return { ...empty, key: "opening", flights: openingFlights(envelope.view, seat) };
+}
+
+export interface BattleEventFxOptions {
+  envelope: BattleViewEnvelope | null;
+  seat: SeatId;
+  catalog: BattleCatalog;
+  animationSpeed: "standard" | "fast";
+  boardRef: RefObject<HTMLDivElement | null>;
+  layoutKey: string;
+  opening: boolean;
+}
+
+export function useBattleEventFx({
+  envelope,
+  seat,
+  catalog,
+  animationSpeed,
+  boardRef,
+  layoutKey,
+  opening,
+}: BattleEventFxOptions) {
+  const [current, setFx] = useState<Plan>(empty);
+  const seen = useRef<Seen | null>(null);
+  const command = useRef<Submitted | undefined>(undefined);
+  const running = useRef<Animation[]>([]);
+  const speed = battleSpeed(animationSpeed);
+  const frame = envelope
+    ? `${envelope.matchId}:${envelope.observerRole.role}:${seat}:${envelope.observerVersion}:${layoutKey}`
+    : "";
+  // Drop the outgoing classes before measuring a new snapshot. A rapid second
+  // hit in the same slot must restart, with no prior perspective's face in DOM.
+  const fx = current.frame === frame ? current : empty;
+
+  useLayoutEffect(() => {
+    const board = boardRef.current;
+    const prior = seen.current;
+    if (!board || !envelope) {
+      seen.current = null;
+      command.current = undefined;
+      setFx(empty);
+      return;
+    }
+    const { sameSeat, unchanged } = isSameView(prior?.envelope, envelope, seat);
+    if (unchanged && prior?.key === layoutKey) return;
+    running.current.forEach((animation) => animation.cancel());
+    const nodes = boardNodes(board);
+    const last = measureBoard(board, nodes);
+    seen.current = { envelope, layout: last, key: layoutKey };
+    const submitted = command.current;
+    if (!unchanged) command.current = undefined;
+    if (unchanged || (prior && newBaseline(prior.envelope, envelope, sameSeat))) {
+      setFx(empty);
+      return;
+    }
+    const plan = prior
+      ? planBattleFx(prior.envelope, envelope, seat, catalog, submitted?.intent)
+      : initialFx(envelope, seat, opening);
+    const first = originLayout(prior, last, seat, sameSeat && prior?.key === layoutKey, submitted);
+    running.current = playBoardMotion(plan, nodes, first, last, speed);
+    setFx({ ...plan, first, last, frame });
+  }, [boardRef, envelope, seat, catalog, layoutKey, opening, speed, frame]);
+
+  useLayoutEffect(
+    () => () => {
+      running.current.forEach((animation) => animation.cancel());
+      seen.current = null;
+    },
+    [],
+  );
+
+  useLayoutEffect(() => {
+    if (!fx.key) return;
+    const timers = [
+      window.setTimeout(() => setFx((last) => ({ ...last, attack: null })), 500 * speed),
+      window.setTimeout(
+        () =>
+          setFx((last) => ({
+            ...last,
+            floats: {},
+            departingFloats: {},
+            turn: false,
+            pulses: [],
+            flights: [],
+          })),
+        1400 * speed,
+      ),
+      window.setTimeout(() => setFx((last) => ({ ...last, spotlight: null })), 1600 * speed),
+      window.setTimeout(() => setFx(empty), 2400 * speed),
+    ];
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [fx.key, speed]);
+
+  // An intent is only a positioning hint for a subsequent authoritative change.
+  function track<T extends Action | Decision>(
+    send: (actor: SeatId, intent: T) => Promise<boolean>,
+  ) {
+    return async (actor: SeatId, intent: T) => {
+      command.current = { intent };
+      if (intent.kind === "prize" || intent.kind === "choose_option") {
+        command.current.prizes = prizeChoices();
+      }
+      const accepted = await send(actor, intent);
+      if (!accepted && command.current?.intent === intent) command.current = undefined;
+      return accepted;
     };
-  }, []);
-
-  const matchId = envelope?.matchId ?? "";
-  const obsVersion = envelope?.observerVersion ?? -1;
-  const eventCount = envelope?.recentEvents.length ?? 0;
-
-  useEffect(() => {
-    if (!envelope) {
-      seenRef.current = null;
-      setSpotlight(null);
-      setCoinFlip(null);
-      setDamageFloats({});
-      return;
-    }
-
-    const nextDamageMap = captureBoardDamageMap(envelope, seat, catalog);
-    const prev = seenRef.current;
-
-    // First mount for a matchId: seed baseline without replaying historical events
-    if (!prev || prev.matchId !== matchId) {
-      seenRef.current = { matchId, seat, obsVersion, eventCount, damageMap: nextDamageMap };
-      setSpotlight(null);
-      setCoinFlip(null);
-      setDamageFloats({});
-      return;
-    }
-
-    const newEvents =
-      eventCount > prev.eventCount ? envelope.recentEvents.slice(prev.eventCount) : [];
-    const sameSeat = prev.seat === seat;
-    const seqKey = `${obsVersion}-${eventCount}`;
-
-    const {
-      spotlight: nextSpot,
-      coinFlip: nextCoin,
-      floats: nextFloats,
-    } = extractIncrementalBattleFx({
-      newEvents,
-      seat,
-      envelope,
-      catalog,
-      prevDamageMap: prev.damageMap,
-      nextDamageMap,
-      sameSeat,
-      seqKey,
-    });
-
-    seenRef.current = { matchId, seat, obsVersion, eventCount, damageMap: nextDamageMap };
-
-    if (nextSpot) {
-      setSpotlight(nextSpot);
-      if (spotTimerRef.current !== null) window.clearTimeout(spotTimerRef.current);
-      spotTimerRef.current = window.setTimeout(
-        () => setSpotlight(null),
-        animationSpeed === "fast" ? 800 : 1600,
-      );
-    }
-
-    if (nextCoin) {
-      setCoinFlip(nextCoin);
-      if (coinTimerRef.current !== null) window.clearTimeout(coinTimerRef.current);
-      coinTimerRef.current = window.setTimeout(
-        () => setCoinFlip(null),
-        animationSpeed === "fast" ? 1300 : 2400,
-      );
-    }
-
-    if (Object.keys(nextFloats).length > 0) {
-      setDamageFloats(nextFloats);
-      if (floatTimerRef.current !== null) window.clearTimeout(floatTimerRef.current);
-      floatTimerRef.current = window.setTimeout(
-        () => setDamageFloats({}),
-        animationSpeed === "fast" ? 460 : 920,
-      );
-    }
-  }, [envelope, matchId, seat, obsVersion, eventCount, catalog, animationSpeed]);
-
-  return { spotlight, coinFlip, damageFloats };
+  }
+  return { ...fx, damageFloats: fx.floats, track, speed };
 }

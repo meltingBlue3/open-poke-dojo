@@ -1,5 +1,5 @@
 import type { PlayerPrompt, SeatId } from "@open-poke-dojo/engine";
-import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
+import type { BattleViewEnvelope, PromptMeta } from "@open-poke-dojo/protocol";
 import type { BattleCatalog, ProjectedEntityShape } from "../../../utils/battleHud";
 import { getEntityAtSlot, type BattlePlayerView } from "./models";
 
@@ -171,6 +171,21 @@ export function isBoardDirectPrompt(prompt: PlayerPrompt | null | undefined): bo
     return true;
   }
   return false;
+}
+
+/**
+ * Returns true if this prompt should render in the prize picker modal (standard
+ * prize take or a choose_option prompt backed by a prize action such as reveal/discard/swap).
+ */
+export function isPrizePrompt(
+  prompt: PlayerPrompt | null | undefined,
+  promptMeta?: PromptMeta | null,
+): boolean {
+  return Boolean(
+    prompt &&
+    (prompt.kind === "prize" ||
+      (prompt.kind === "choose_option" && Boolean(promptMeta?.prizeAction))),
+  );
 }
 
 /**

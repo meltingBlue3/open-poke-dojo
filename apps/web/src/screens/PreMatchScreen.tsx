@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { battleSpeed } from "../hooks/battle/fx/timing";
 import { usePreMatchState, preparePreMatch } from "../components/prematch/usePreMatchState";
 import { PreMatchHeader } from "../components/prematch/PreMatchHeader";
 import { PreMatchStepBar } from "../components/prematch/PreMatchStepBar";
@@ -9,6 +10,7 @@ import { PreMatchBonusStage } from "../components/prematch/PreMatchBonusStage";
 import { PreMatchWaiting } from "../components/prematch/PreMatchWaiting";
 import { PreMatchPlacementStage } from "../components/prematch/PreMatchPlacementStage";
 import "../components/prematch/prematch.css";
+import opening from "../components/prematch/opening.module.css";
 
 export function PreMatchScreen() {
   const draft = usePreMatchState();
@@ -25,8 +27,8 @@ export function PreMatchScreen() {
   }
   const model = preparePreMatch({ ...draft, activeMatch, env });
   const { isMobile, prompt, playmat } = model;
-  const playmatTone = playmat.id === "polar-starlight" ? "dark" : "light";
   const themeVars = {
+    "--fx-speed": battleSpeed(model.account.settings.animationSpeed),
     "--pm-opp-bg": playmat.opponentGradient,
     "--pm-self-bg": playmat.playerGradient,
     "--pm-text": playmat.textColor,
@@ -37,8 +39,9 @@ export function PreMatchScreen() {
     <div
       data-testid="prematch-screen"
       data-mobile={isMobile ? "true" : "false"}
-      data-playmat-tone={playmatTone}
-      className="prematch-screen"
+      data-playmat-tone={playmat.tone}
+      data-anim={model.account.settings.animationSpeed}
+      className={"prematch-screen " + opening.screen}
       style={themeVars}
     >
       <PreMatchHeader model={model} />

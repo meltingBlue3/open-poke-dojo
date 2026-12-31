@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page, type Locator } from "@playwright/test";
 import { registerTrainer } from "./auth";
 import { completePreMatchToBattle } from "./board";
+import { captureBattle, expectFx, watchBattleMotion } from "./battle-motion";
 
 test.use({ baseURL: "http://127.0.0.1:4175" });
 async function submit(page: Page, button: Locator) {
@@ -57,6 +58,7 @@ test("CSV3C exports play across private choices, a reload and the Lost Zone", as
   isMobile,
 }) => {
   test.setTimeout(100_000);
+  await watchBattleMotion(page);
   await registerTrainer(page, "放逐区测试员");
   await page.getByTestId("nav-decks").click();
   const lost = await importList(page, "lost-zone-box-csv3c", "Lost Zone Box");
@@ -97,6 +99,8 @@ test("CSV3C exports play across private choices, a reload and the Lost Zone", as
   await strip.locator('[data-card-name="勾魂眼"]').click();
   await submit(page, confirmTop);
   await expect(page.getByText("放逐 1", { exact: true })).toBeVisible();
+  await expectFx(page, "lost", { from: "self:deck", where: "self:lost" });
+  await captureBattle(page, "lost-from-deck");
 
   await play(page, "阿克罗玛的实验");
   await expect(strip.locator("[data-card-print-id]")).toHaveCount(5);
@@ -136,6 +140,8 @@ test("CSV3C exports play across private choices, a reload and the Lost Zone", as
   await expect(field).toContainText("我方 · 战斗场");
   await field.locator('[data-card-name="森林封印石"]').click();
   await submit(page, field.getByRole("button", { name: "放入放逐区" }));
+  await expectFx(page, "lost", { from: "self:0", where: "self:lost" });
+  await captureBattle(page, "lost-tool");
   await expect(page.getByText("放逐 5", { exact: true })).toBeVisible();
   const gate = hand.locator('[data-card-name="幻象之门"]');
   await expect(gate).not.toHaveClass(/opd-playable-glow/);
@@ -171,6 +177,8 @@ test("CSV3C exports play across private choices, a reload and the Lost Zone", as
   await expect(guide).toContainText("基本超能量");
   await chooseHost(0);
   await expect(guide).toBeHidden();
+  await expectFx(page, "energy", { where: "self:1" });
+  await expectFx(page, "energy", { where: "self:0" });
   await expect(page.getByTestId("pass-turn-btn")).toBeEnabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
