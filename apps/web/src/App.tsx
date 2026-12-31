@@ -11,6 +11,8 @@ import { useDojoStore } from "./services/dojoStore";
 import { BattleSessionContext } from "./services/battleSession";
 import { AppShell } from "./components/AppShell";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { BattleAudioContext } from "./audio/battleSounds";
+import { createDojoAudioSession } from "./audio/connectDojoAudio";
 import { useAppRouting } from "./hooks/useAppRouting";
 import { LoginScreen } from "./screens/LoginScreen";
 import { OnboardScreen } from "./screens/OnboardScreen";
@@ -122,13 +124,17 @@ export function App() {
   }, [initializeSession]);
 
   useAppRouting();
+  const [audio] = useState(createDojoAudioSession);
+  useEffect(audio.connect, [audio]);
 
   return (
     <QueryClientProvider client={dojoQueryClient}>
       <MotionConfig reducedMotion="user">
         <AppShell>
           <ErrorBoundary onResetToHome={() => setRoute("home")}>
-            <RouteView />
+            <BattleAudioContext.Provider value={audio.play}>
+              <RouteView />
+            </BattleAudioContext.Provider>
           </ErrorBoundary>
         </AppShell>
       </MotionConfig>
