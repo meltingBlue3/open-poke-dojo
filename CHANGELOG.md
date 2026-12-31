@@ -21,7 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- 大厅和对局新增原创循环音乐，抽牌、落牌、附能、洗牌、掷硬币和命中配有音效。可在「我的 → 设置 → 音效与音量」中分别开关音乐和音效。背景音乐默认关闭。
+- 大厅与对局换用原创立体声原声配乐，切换时平滑交叉淡化，返回大厅时续播。看大卡时音乐自动放轻。背景音乐默认关闭，仍可在「我的 → 设置 → 音效与音量」分别开关音乐与对局音效。
+- 新增回合、进化、昏厥、领取奖赏卡及胜负提示。附能更清亮，命中随伤害轻重变化，连抽分声错开，领取奖赏卡时逐张升调。详见[音效与背景音乐](docs/reference/ui-design-system.md#61-音效与背景音乐)。
 - Stage 7.1 [内容包构建](docs/how-to/build-card-content.md)改用 Git 评审的版本化 JSON，验证卡池与内容包共用主应用。保留清洗对账、双边准入和独立开局快照。
 - 本地开发和测试使用空库重建。旧版发布与演练迁移由 `0001_content_packages.sql` 取代。详见[开局与恢复](docs/explanation/stage-7-1-content-packages.md)。
 
