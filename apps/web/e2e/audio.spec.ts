@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { releaseTest, startSoloMirror, submit } from "./release-fixture";
+import { expect, test, type Page, type WebSocketRoute } from "@playwright/test";
+import { prepareSoloMirror, releaseTest, startSoloMirror, submit } from "./release-fixture";
 import { registerTrainer } from "./auth";
 
 // Observe the actual signal sent to the browser, including gain and mute.
@@ -96,6 +96,30 @@ const deck = {
     { printId: "cn:12656", count: 52 },
   ],
 };
+
+liveTest(
+  "reconnecting in the lobby keeps the first coin of a new match audible",
+  async ({ page, releaseUrl, isMobile }) => {
+    const level = await monitorOutput(page);
+    let socket: WebSocketRoute | undefined;
+    await page.routeWebSocket("**/socket.io/**", (connection) => {
+      connection.connectToServer();
+      socket = connection;
+    });
+    await prepareSoloMirror(page, releaseUrl, isMobile, deck, "重连试听");
+    if (!socket) throw Error("Missing lobby connection");
+    await socket.close();
+    const badge = page.getByTestId("connection-status-badge");
+    await expect(badge).toBeVisible();
+    await expect(badge).toBeHidden();
+
+    await page.getByTestId("launch-match-btn").click();
+    await expect(page.getByTestId("prematch-order-panel")).toBeVisible();
+    await expect.poll(level, { intervals: [20, 40, 60], timeout: 3000 }).toBeGreaterThan(0.0005);
+    await expect.poll(level).toBe(0);
+    expect(await page.evaluate<number>("window.effectStarts")).toBe(1);
+  },
+);
 
 liveTest(
   "attachments and turn draws reach the audio output with music disabled",
