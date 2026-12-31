@@ -1,0 +1,10 @@
+.neutral {
+  background: var(--surface2);
+}
+.neutral h1,
+.neutral :global(.res-outcome-badge) {
+  color: var(--ink2);
+}
+.neutral :global(.res-outcome-badge) {
+  background: var(--surface2);
+}

@@ -15,6 +15,14 @@ export function LobbyLaunchSection({ model }: { model: DeckDetailModel }) {
     canLaunch,
     handleLaunch,
   } = model;
+  const room = model.activeRoom;
+  const friendAction = model.syncingDeck
+    ? "正在同步卡组"
+    : room
+      ? room.ready.includes(model.account.trainerId)
+        ? "取消准备"
+        : "准备开局"
+      : "创建好友房";
   const canContinueDraft = !inspectedLegality.legal && inspectedBreakdown.total < 60;
   return (
     <div className="lobby-launch-bar">
@@ -39,7 +47,7 @@ export function LobbyLaunchSection({ model }: { model: DeckDetailModel }) {
             type="button"
             className="btn btn-y lobby-launch-btn"
             data-testid="launch-match-btn"
-            disabled={!canLaunch}
+            disabled={model.syncingDeck || !canLaunch}
             onClick={handleLaunch}
           >
             <UiIcon name={canLaunch ? "play" : "lock"} size={16} />
@@ -53,7 +61,7 @@ export function LobbyLaunchSection({ model }: { model: DeckDetailModel }) {
                     ? "开始双边试牌"
                     : mode === "ai_practice"
                       ? "开始 AI 练习"
-                      : "创建好友房并准备"}
+                      : friendAction}
           </button>
         )}
         {!canContinueDraft && <LobbyEditButton deck={inspectedDeck} onEdit={editLobbyDeck} />}

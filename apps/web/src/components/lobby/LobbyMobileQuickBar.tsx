@@ -9,7 +9,8 @@ function quickLaunchLabel(model: LobbyModel): string {
   if (mode === "online_matchmaking") return "开始匹配";
   if (mode === "solo_mirror") return "开始试牌";
   if (mode === "ai_practice") return "开始练习";
-  if (!activeRoom) return "创建房间";
+  if (!activeRoom) return "创建好友房";
+  if (model.syncingDeck) return "正在同步卡组";
   return activeRoom.ready.includes(account.trainerId) ? "取消准备" : "准备开局";
 }
 
@@ -115,7 +116,7 @@ export function LobbyMobileQuickBar({ model }: { model: LobbyModel }) {
             type="button"
             className="btn btn-y btn-sm"
             data-testid="lobby-mobile-quick-launch-btn"
-            disabled={!canLaunch}
+            disabled={!canLaunch || model.syncingDeck}
             onClick={handleLaunch}
           >
             <UiIcon name={canLaunch ? "play" : "lock"} size={14} />

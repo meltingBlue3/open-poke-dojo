@@ -28,7 +28,7 @@ function renderAllocationBanner(
       <div className="board-guide-text">
         <strong>{title}</strong>
         <span>
-          已分配 {used}/{total}
+          已分配 {used}/{total} 个（{used * 10} 伤害）
           {activePrompt.maxPerTarget
             ? ` · ${activePrompt.fixedPerTarget ? "每只选中目标固定" : "每只最多"} ${activePrompt.maxPerTarget} 个`
             : ""}

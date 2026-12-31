@@ -1,0 +1,6 @@
+.preview {
+  display: grid;
+  justify-items: center;
+  font-size: 10px;
+  padding-inline: 3px;
+}

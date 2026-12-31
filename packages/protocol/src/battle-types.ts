@@ -163,7 +163,17 @@ export interface ReplayTurnSummary {
   events: ProjectedEvent[];
 }
 
+export type ResultReason =
+  | "prizes"
+  | "empty_board"
+  | "both_conditions"
+  | "simultaneous"
+  | "concede"
+  | "timeout"
+  | "deck_out"
+  | "ordinary";
 export interface MatchResultSummary {
+  reason?: ResultReason | undefined;
   matchId: string;
   winner: SeatId | "draw";
   prizeScore: { A: number; B: number };

@@ -1,3 +1,4 @@
+import styles from "./allocationPreview.module.css";
 import { UiIcon } from "@open-poke-dojo/ui";
 
 export interface AllocationSlotControl {
@@ -12,6 +13,7 @@ export interface BattleFieldAllocationOverlayProps {
   slot: number;
   isTouchInput: boolean;
   allocation: AllocationSlotControl;
+  currentHp: number;
   allocDamage: number;
   previewRemainingHp: number;
   willKnockOut: boolean;
@@ -20,24 +22,23 @@ export interface BattleFieldAllocationOverlayProps {
 function MobileAllocationOverlay({
   slot,
   allocation,
-  allocDamage,
+  currentHp,
+  previewRemainingHp,
   willKnockOut,
-}: Omit<BattleFieldAllocationOverlayProps, "isTouchInput" | "previewRemainingHp">) {
+}: Omit<BattleFieldAllocationOverlayProps, "isTouchInput">) {
   const pillClass =
     `alloc-mobile-pill ${allocation.count > 0 ? "has" : ""} ${willKnockOut ? "ko" : ""}`.trim();
 
   return (
     <div className="alloc-card-overlay mobile" data-testid={`alloc-slot-${slot}`}>
-      <span className={pillClass} data-testid={`alloc-mobile-pill-${slot}`}>
-        {allocation.count > 0 ? (
-          willKnockOut ? (
-            <span data-testid={`alloc-ko-badge-${slot}`}>昏厥</span>
-          ) : (
-            <span data-testid={`alloc-count-${slot}`}>+{allocDamage}</span>
-          )
-        ) : (
-          <span data-testid={`alloc-count-${slot}`}>0</span>
+      <span className={pillClass + " " + styles.preview} data-testid={`alloc-mobile-pill-${slot}`}>
+        <span data-testid={`alloc-count-${slot}`}>{allocation.count} 个</span>
+        {allocation.count > 0 && (
+          <span>
+            HP {currentHp} → {previewRemainingHp}
+          </span>
         )}
+        {willKnockOut && <span data-testid={`alloc-ko-badge-${slot}`}>昏厥</span>}
       </span>
       {allocation.count > 0 && (
         <button
@@ -62,6 +63,7 @@ function MobileAllocationOverlay({
 function DesktopAllocationOverlay({
   slot,
   allocation,
+  currentHp,
   allocDamage,
   previewRemainingHp,
   willKnockOut,
@@ -78,7 +80,7 @@ function DesktopAllocationOverlay({
             <span data-testid={`alloc-ko-badge-${slot}`}>即将昏厥</span>
           ) : (
             <span>
-              -{allocDamage} · 剩{previewRemainingHp}
+              {allocDamage} 伤害 · HP {currentHp} → {previewRemainingHp}
             </span>
           )}
         </div>
@@ -109,23 +111,9 @@ function DesktopAllocationOverlay({
 }
 
 export function BattleFieldAllocationOverlay(props: BattleFieldAllocationOverlayProps) {
-  if (props.isTouchInput) {
-    return (
-      <MobileAllocationOverlay
-        slot={props.slot}
-        allocation={props.allocation}
-        allocDamage={props.allocDamage}
-        willKnockOut={props.willKnockOut}
-      />
-    );
-  }
-  return (
-    <DesktopAllocationOverlay
-      slot={props.slot}
-      allocation={props.allocation}
-      allocDamage={props.allocDamage}
-      previewRemainingHp={props.previewRemainingHp}
-      willKnockOut={props.willKnockOut}
-    />
+  return props.isTouchInput ? (
+    <MobileAllocationOverlay {...props} />
+  ) : (
+    <DesktopAllocationOverlay {...props} />
   );
 }

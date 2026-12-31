@@ -39,7 +39,7 @@ export function FriendRoomControls({ model }: { model: LobbyModel }) {
         disabled={!canLaunch}
         onClick={() => deckA && void createFriendRoom(deckA.id, format, allowSpectators)}
       >
-        创建 6 位房号好友房
+        创建好友房
       </button>
 
       <FriendRoomJoin model={model} />

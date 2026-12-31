@@ -85,7 +85,6 @@ async function insertTrainerWithRetry(
         settings: {
           animationSpeed: 1,
           dragSensitivity: 1,
-          autoSkip: false,
           hoverPreview: true,
           volume: 1,
           allowInvites: true,

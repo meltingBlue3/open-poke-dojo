@@ -31,25 +31,28 @@ async function assertZeroRankWording(page: Page) {
   expect(bodyText).not.toMatch(PROHIBITED_RANK_RE);
 }
 
-async function seedCharizardDeck(page: Page): Promise<string> {
+async function seedCharizardDeck(page: Page, name?: string): Promise<string> {
   const preset = PRESET_DECKS[0]!;
-  const deckId = await page.evaluate(async (deck) => {
-    const raw = localStorage.getItem("open-poke-dojo-client-verification");
-    const token = raw
-      ? (JSON.parse(raw) as { state?: { authToken?: string } }).state?.authToken
-      : null;
-    if (!token) throw Error("Missing authToken");
-    const res = await fetch("/api/decks", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ name: deck.name, format: deck.format, cards: deck.cards }),
-    });
-    if (!res.ok) throw Error(`Failed to seed deck: ${res.status}`);
-    return ((await res.json()) as { id: string }).id;
-  }, preset);
+  const deckId = await page.evaluate(
+    async (deck) => {
+      const raw = localStorage.getItem("open-poke-dojo-client-verification");
+      const token = raw
+        ? (JSON.parse(raw) as { state?: { authToken?: string } }).state?.authToken
+        : null;
+      if (!token) throw Error("Missing authToken");
+      const res = await fetch("/api/decks", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ name: deck.name, format: deck.format, cards: deck.cards }),
+      });
+      if (!res.ok) throw Error(`Failed to seed deck: ${res.status}`);
+      return ((await res.json()) as { id: string }).id;
+    },
+    { ...preset, name: name ?? preset.name },
+  );
   await page.reload();
   await expect(page.getByTestId("dojo-practice-stats")).toBeVisible();
   return deckId;
@@ -163,7 +166,8 @@ test.describe("Open Poke Dojo Full-Stack Real-Time E2E (Fastify + Socket.IO + Em
 
     try {
       // 1. All 3 contexts complete 1-step avatar/nickname setup into Home; only players A & B create decks, spectator C stays at 0 decks
-      await loginGuestDirect(pageA, "在线房主甲", true);
+      const hostDeckId = await loginGuestDirect(pageA, "在线房主甲", true);
+      const altDeckId = await seedCharizardDeck(pageA, "房内换组验证");
       await loginGuestDirect(pageB, "在线客座乙", true);
       await loginGuestDirect(pageSpec, "公开观战员", false);
 
@@ -179,9 +183,24 @@ test.describe("Open Poke Dojo Full-Stack Real-Time E2E (Fastify + Socket.IO + Em
 
       // 3. Player B joins the exact server-issued room code
       await pageB.getByTestId("home-mode-friend_room").click();
-      await pageB.getByTestId("join-room-code-input").fill(roomCode);
+      await pageB.getByTestId("join-room-code-input").fill(roomCode.replace("-", ""));
+      await expect(pageB.getByTestId("join-room-code-input")).toHaveValue(roomCode);
       await pageB.getByTestId("join-room-btn").click();
       await expect(pageB.getByTestId("friend-room-code")).toHaveText(roomCode);
+
+      // Changing a ready host's deck updates both seats before another start is possible.
+      await pageA.getByTestId("room-ready-btn").click();
+      await expect(pageA.getByTestId("room-ready-btn")).toHaveText("取消准备");
+      const selected = pageA.getByTestId("lobby-deck-grid").locator(".lobby-dcard.on");
+      const next =
+        (await selected.getAttribute("data-testid")) === "lobby-deck-" + hostDeckId
+          ? altDeckId
+          : hostDeckId!;
+      await pageA.getByTestId("lobby-deck-" + next).click();
+      if (testInfo.project.name.includes("mobile"))
+        await pageA.getByRole("button", { name: "关闭卡组详情" }).click();
+      await expect(selected).toHaveAttribute("data-testid", "lobby-deck-" + next);
+      await expect(pageA.getByTestId("room-ready-btn")).toHaveText("准备开局");
 
       // 4. Both players ready up -> live server-authoritative match enters prematch
       await pageA.getByTestId("room-ready-btn").click();
@@ -254,7 +273,9 @@ test.describe("Open Poke Dojo Full-Stack Real-Time E2E (Fastify + Socket.IO + Em
       await expect(pageA.getByTestId("result-screen")).toBeVisible({ timeout: 15_000 });
       await expect(pageB.getByTestId("result-screen")).toBeVisible({ timeout: 15_000 });
       await expect(pageSpec.getByTestId("result-screen")).toBeVisible({ timeout: 15_000 });
-      await expect(pageSpec.getByTestId("result-title")).toHaveText("观战对局结束");
+      await expect(pageSpec.getByTestId("result-title")).toContainText("席位 B");
+      await expect(pageSpec.getByTestId("result-reason")).toHaveText("席位 A 投降");
+      await expect(pageA.getByTestId("result-title")).toHaveText("对局落败");
       await expect(pageSpec.getByTestId("result-prize-score")).toContainText("席位 A");
       await assertZeroRankWording(pageA);
       await assertZeroRankWording(pageB);
@@ -270,7 +291,10 @@ test.describe("Open Poke Dojo Full-Stack Real-Time E2E (Fastify + Socket.IO + Em
         .locator("[data-testid^='history-item-']")
         .first();
       await expect(firstHistoryItem).toBeVisible();
-      await expect(firstHistoryItem).toContainText("喷火龙");
+      const usedDeckName = next === altDeckId ? "房内换组验证" : PRESET_DECKS[0]!.name;
+      await expect(firstHistoryItem.locator(".prof-history-title")).toHaveText(
+        usedDeckName + " vs " + PRESET_DECKS[0]!.name,
+      );
       await firstHistoryItem.click();
       await expect(pageA.getByTestId("replay-timeline-modal")).toBeVisible();
       await assertZeroRankWording(pageA);

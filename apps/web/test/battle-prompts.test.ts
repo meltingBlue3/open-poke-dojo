@@ -70,14 +70,17 @@ for (const isMobile of [false, true]) {
   ])(
     `discard prompt %s describes the destination on ${isMobile ? "mobile" : "desktop"}`,
     (filterDesc, title, confirm) => {
-      const dialog = modal({ zone: "discard", filterDesc }, isMobile);
+      const dialog = modal({ zone: "discard", filterDesc, min: 1 }, isMobile);
       expect(dialog).toContain(`aria-label="${title}"`);
       expect(dialog).toContain(confirm);
       expect(dialog).not.toContain("检索");
     },
   );
   test(`deck, bench and opposing attack options are distinguishable on ${isMobile ? "mobile" : "desktop"}`, () => {
-    expect(modal({ zone: "deck" }, isMobile)).toContain("确认检索");
+    expect(modal({ zone: "deck", min: 1 }, isMobile)).toContain("确认检索");
+    const optional = modal({ zone: "deck", min: 0, allowZero: true }, isMobile);
+    expect(optional).toContain("不选择");
+    expect(optional).toContain("btn btn-line search-confirm");
     expect(modal({ zone: "bench", filterDesc: "evolve_bench" }, isMobile)).toContain(
       "选择要进化的备战宝可梦",
     );

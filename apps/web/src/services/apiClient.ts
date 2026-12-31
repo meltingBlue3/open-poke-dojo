@@ -40,6 +40,7 @@ export interface ServerDeckShare {
 }
 
 export interface ServerFriendRoom {
+  ownDeckId?: string | undefined;
   roomCode: string;
   format: Format;
   host: string;

@@ -67,14 +67,7 @@ export function useBattleInteraction(params: UseBattleInteractionParams) {
     dispatch,
     promptHandlers,
   );
-  const handlePointerUpDrop = makePointerDropHandler(
-    gesture,
-    drag,
-    state,
-    legal,
-    dispatch,
-    handHandlers,
-  );
+  const handlePointerUpDrop = makePointerDropHandler(gesture, drag, state, legal, dispatch);
   const slots = makeSlotProps(
     params,
     legal,

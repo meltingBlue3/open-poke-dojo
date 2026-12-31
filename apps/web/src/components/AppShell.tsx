@@ -8,6 +8,7 @@ import { Emblem } from "./Brand";
 import { EffectiveCardRules } from "./EffectiveCardRules";
 import { NotificationsButton } from "./shell/NotificationsPopover";
 import { ShellOverlays } from "./shell/ShellOverlays";
+import { InviteDeckDialog } from "./shell/InviteDeckDialog";
 import { AboutModal, REPO_URL } from "./shell/AboutModal";
 import { GuideModal } from "./shell/GuideModal";
 import { ConnectionBadge } from "./shell/ConnectionBadge";
@@ -60,6 +61,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const requests = useDojoStore((s) => s.friendRequests).filter((r) => r.status === "pending");
   const respondFriendRequest = useDojoStore((s) => s.respondFriendRequest);
 
+  const [inviteChoice, setInviteChoice] = useState<{
+    inviteId: string;
+    ids: string[];
+    deckId: string;
+  } | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
 
@@ -119,16 +125,26 @@ export function AppShell({ children }: { children: ReactNode }) {
       return;
     }
     if (serverOnline && authToken && /^\d{3}-\d{3}$/.test(incomingInvite.roomCode)) {
-      const join = () => {
-        openLobbyWithMode("friend_room");
-        void joinFriendRoom(incomingInvite.roomCode, defaultDeck.id, incomingInvite.format);
-      };
-      const guard = useDojoStore.getState().guardBuilderExit;
-      if (guard) guard(join);
-      else join();
+      setInviteChoice({
+        inviteId: incomingInvite.id,
+        ids: compatible.map((d) => d.id),
+        deckId: defaultDeck.id,
+      });
       return;
     }
     showToast("无法加入好友房，请检查网络连接和房号");
+  };
+  const confirmInvite = () => {
+    if (!inviteChoice || inviteChoice.inviteId !== incomingInvite?.id) return;
+    setInviteChoice(null);
+    const join = () => {
+      if (useDojoStore.getState().incomingInvite?.id !== incomingInvite.id) return;
+      openLobbyWithMode("friend_room");
+      void joinFriendRoom(incomingInvite.roomCode, inviteChoice.deckId, incomingInvite.format);
+    };
+    const guard = useDojoStore.getState().guardBuilderExit;
+    if (guard) guard(join);
+    else join();
   };
 
   const nav = (
@@ -328,6 +344,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         onCancelReplaceMatch={cancelReplaceMatch}
       />
 
+      {inviteChoice && inviteChoice.inviteId === incomingInvite?.id && (
+        <InviteDeckDialog
+          options={decks.filter((d) => inviteChoice.ids.includes(d.id))}
+          selected={inviteChoice.deckId}
+          onChange={(deckId) => setInviteChoice({ ...inviteChoice, deckId })}
+          onCancel={() => setInviteChoice(null)}
+          onConfirm={confirmInvite}
+        />
+      )}
       <GuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
 

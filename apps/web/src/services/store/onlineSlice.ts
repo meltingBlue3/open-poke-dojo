@@ -1,3 +1,4 @@
+import { normalizeRoomCode } from "../../utils/roomCode";
 import type { Format } from "@open-poke-dojo/cards/client";
 import { ensurePrintFaces } from "../catalog";
 import { remoteClient } from "../remoteClient";
@@ -139,7 +140,7 @@ function createJoinFriendRoom({
   battle,
 }: StoreContext): DojoStoreState["joinFriendRoom"] {
   return async (roomCode, deckId, format) => {
-    const normalized = roomCode.trim();
+    const normalized = normalizeRoomCode(roomCode);
     if (!/^\d{3}-\d{3}$/.test(normalized)) {
       set({ matchError: "请输入有效的 6 位房号（格式如 482-915）" });
       return false;
@@ -199,9 +200,13 @@ function createLeaveFriendRoom({ set, runtime }: StoreContext): DojoStoreState["
   };
 }
 
-function createSetFriendRoomReady(_ctx: StoreContext): DojoStoreState["setFriendRoomReady"] {
-  return (roomCode, ready) => {
-    remoteClient.setRoomReady(roomCode, ready);
+function createSetFriendRoomReady({ runtime }: StoreContext): DojoStoreState["setFriendRoomReady"] {
+  return (roomCode, ready, deckId) => {
+    remoteClient.setRoomReady(
+      roomCode,
+      ready,
+      deckId ? runtime.resolveRemoteDeckId(deckId) : undefined,
+    );
   };
 }
 
@@ -212,7 +217,7 @@ function createSpectateFriendRoom({
   battle,
 }: StoreContext): DojoStoreState["spectateFriendRoom"] {
   return async (roomCode) => {
-    const normalized = roomCode.trim();
+    const normalized = normalizeRoomCode(roomCode);
     if (!/^\d{3}-\d{3}$/.test(normalized)) {
       set({ matchError: "请输入有效的 6 位房号（格式如 482-915）" });
       return false;
@@ -266,6 +271,10 @@ export function createOnlineSlice(ctx: StoreContext) {
     createFriendRoom: createCreateFriendRoom(ctx),
     joinFriendRoom: createJoinFriendRoom(ctx),
     leaveFriendRoom: createLeaveFriendRoom(ctx),
+    changeFriendRoomDeck: (roomCode: string, deckId: string) => {
+      ctx.set({ matchError: null });
+      remoteClient.changeRoomDeck(roomCode, ctx.runtime.resolveRemoteDeckId(deckId));
+    },
     setFriendRoomReady: createSetFriendRoomReady(ctx),
     spectateFriendRoom: createSpectateFriendRoom(ctx),
     exitSpectate: createExitSpectate(ctx),

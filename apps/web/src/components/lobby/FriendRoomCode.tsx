@@ -7,6 +7,14 @@ export function FriendRoomCode({
   model: LobbyModel & { activeRoom: NonNullable<LobbyModel["activeRoom"]> };
 }) {
   const { activeRoom, showToast } = model;
+  const copy = async (value: string, message: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      showToast(message);
+    } catch {
+      showToast("复制失败，请手动复制房号：" + activeRoom.roomCode);
+    }
+  };
   return (
     <div className="lobby-room-code-box">
       <span data-testid="friend-room-code" className="lobby-room-code-val">
@@ -16,8 +24,7 @@ export function FriendRoomCode({
         type="button"
         className="lobby-room-copy-btn"
         onClick={() => {
-          navigator.clipboard?.writeText(activeRoom.roomCode).catch(() => undefined);
-          showToast(`已复制房号 ${activeRoom.roomCode}`);
+          void copy(activeRoom.roomCode, `已复制房号 ${activeRoom.roomCode}`);
         }}
       >
         <UiIcon name="copy" size={14} /> 复制
@@ -28,8 +35,7 @@ export function FriendRoomCode({
         data-testid="copy-room-link-btn"
         onClick={() => {
           const shareUrl = `${window.location.origin}/play?room=${encodeURIComponent(activeRoom.roomCode)}`;
-          navigator.clipboard?.writeText(shareUrl).catch(() => undefined);
-          showToast(`已复制好友房邀请链接（${activeRoom.roomCode}）`);
+          void copy(shareUrl, `已复制好友房邀请链接（${activeRoom.roomCode}）`);
         }}
       >
         <UiIcon name="share" size={14} /> 链接

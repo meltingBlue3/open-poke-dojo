@@ -18,7 +18,8 @@ export const CosmeticsSchema = z.strictObject({ cardBackId: Id, playmatId: Id, c
 export const UserSettingsSchema = z.strictObject({
   animationSpeed: z.number().positive(),
   dragSensitivity: z.number().positive(),
-  autoSkip: z.boolean(),
+  // Older stored profiles may still carry this retired preference.
+  autoSkip: z.boolean().optional(),
   hoverPreview: z.boolean(),
   volume: z.number().min(0).max(1),
   allowInvites: z.boolean(),

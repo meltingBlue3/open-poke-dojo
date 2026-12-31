@@ -34,7 +34,11 @@ export const QueueMatchedSchema = z.strictObject({
 });
 export const FriendRoomCreateSchema = QueueJoinSchema.extend({ spectators: z.boolean() });
 export const FriendRoomJoinSchema = z.strictObject({ roomCode: RoomCodeSchema, deckId: Id });
-export const SeatReadySchema = z.strictObject({ roomCode: RoomCodeSchema, ready: z.boolean() });
+export const SeatReadySchema = z.strictObject({
+  roomCode: RoomCodeSchema,
+  ready: z.boolean(),
+  deckId: Id.optional(),
+});
 export const FriendRoomLeaveSchema = z.strictObject({ roomCode: RoomCodeSchema });
 export const BattleJoinSchema = z.strictObject({ matchId: Id });
 export const BattleConcedeSchema = z.strictObject({ matchId: Id });
@@ -45,6 +49,7 @@ export const SpectateLeaveSchema = z.strictObject({
 });
 export const FriendRoomSchema = SpectateJoinSchema.extend({
   format: FormatSchema,
+  ownDeckId: Id.optional(),
   host: TrainerIdSchema,
   guest: TrainerIdSchema.nullable(),
   ready: TrainerIdSchema.array().max(2),

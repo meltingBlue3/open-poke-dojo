@@ -232,8 +232,11 @@ class RemoteRealtimeClient {
     this.socket?.emit("room:leave", { roomCode });
   }
 
-  public setRoomReady(roomCode: string, ready: boolean): void {
-    this.socket?.emit("room:ready", { roomCode, ready });
+  public changeRoomDeck(roomCode: string, deckId: string): void {
+    this.socket?.emit("room:deck", { roomCode, deckId });
+  }
+  public setRoomReady(roomCode: string, ready: boolean, deckId?: string): void {
+    this.socket?.emit("room:ready", { roomCode, ready, deckId });
   }
 
   public spectateRoom(roomCode: string): void {

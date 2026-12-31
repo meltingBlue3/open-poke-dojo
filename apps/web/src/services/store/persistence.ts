@@ -107,7 +107,6 @@ function sanitizeSettings(rawSet: Record<string, unknown>): TrainerSettings {
     dragSensitivity: within(rawSet.dragSensitivity, 0.5, 2)
       ? rawSet.dragSensitivity
       : DEFAULT_SETTINGS.dragSensitivity,
-    autoSkip: typeof rawSet.autoSkip === "boolean" ? rawSet.autoSkip : DEFAULT_SETTINGS.autoSkip,
     hoverPreview:
       typeof rawSet.hoverPreview === "boolean"
         ? rawSet.hoverPreview

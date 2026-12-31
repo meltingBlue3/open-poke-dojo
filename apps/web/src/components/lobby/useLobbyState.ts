@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useDojoStore, type UserDeck } from "../../services/dojoStore";
 import { useLobbyInputs } from "./useLobbyInputs";
 import { resolveLobbyDecks } from "./resolveLobbyDecks";
@@ -24,8 +25,17 @@ export function useLobbyState() {
     deckB,
     canLaunch,
   } = selections;
+  const [requestedDeck, setRequestedDeck] = useState<{ room: string; id: string } | null>(null);
+  const syncingDeck = Boolean(
+    requestedDeck &&
+    activeRoom?.roomCode === requestedDeck.room &&
+    activeRoom?.ownDeckId !== requestedDeck.id,
+  );
+  useEffect(() => {
+    if (!syncingDeck || selections.matchError || !selections.isOnlineAuthed) setRequestedDeck(null);
+  }, [syncingDeck, selections.matchError, selections.isOnlineAuthed]);
   const handleLaunch = () => {
-    if (!canLaunch || !deckA) return;
+    if (syncingDeck || !canLaunch || !deckA) return;
     if (mode === "online_matchmaking") {
       void joinMatchmaking(deckA.id, format);
       return;
@@ -35,7 +45,7 @@ export function useLobbyState() {
         void createFriendRoom(deckA.id, format, allowSpectators);
       } else {
         const isMeReady = activeRoom.ready.includes(account.trainerId);
-        setFriendRoomReady(activeRoom.roomCode, !isMeReady);
+        setFriendRoomReady(activeRoom.roomCode, !isMeReady, deckA.id);
       }
       return;
     }
@@ -49,7 +59,17 @@ export function useLobbyState() {
     });
   };
   const handleSelectDeckCard = (deck: UserDeck) => {
-    if (mode === "solo_mirror" && soloPreviewSlot === "B") {
+    if (mode === "friend_room" && activeRoom) {
+      if (!selections.legalDecks.some((d) => d.id === deck.id)) {
+        selections.showToast("这套卡组不符合房间赛制，仍使用原卡组");
+        return;
+      }
+      if (syncingDeck) return;
+      if (deck.id !== deckA?.id) {
+        setRequestedDeck({ room: activeRoom.roomCode, id: deck.id });
+        useDojoStore.getState().changeFriendRoomDeck(activeRoom.roomCode, deck.id);
+      }
+    } else if (mode === "solo_mirror" && soloPreviewSlot === "B") {
       setDeckBId(deck.id);
     } else {
       setDeckAId(deck.id);
@@ -70,7 +90,7 @@ export function useLobbyState() {
       joinCode: selections.joinCode,
     });
   };
-  return { ...selections, handleLaunch, handleSelectDeckCard, editLobbyDeck };
+  return { ...selections, syncingDeck, handleLaunch, handleSelectDeckCard, editLobbyDeck };
 }
 
 export type LobbyModel = ReturnType<typeof useLobbyState>;

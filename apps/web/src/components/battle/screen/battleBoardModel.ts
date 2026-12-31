@@ -72,6 +72,16 @@ function canShowDropZone({
   );
 }
 
+function isChoosing(ui: BattleScreenSession["ui"]) {
+  return (
+    (ui.mode.kind !== "idle" && ui.mode.kind !== "context") ||
+    (ui.selected?.kind === "hand" && ui.validFieldTargets.size > 0) ||
+    !!ui.costTrayCardRef ||
+    !!ui.rawPrompt ||
+    !!ui.drag
+  );
+}
+
 export function getBattleBoardModel(
   session: BattleScreenSession,
   activeMatch: NonNullable<BattleScreenSession["activeMatch"]>,
@@ -105,7 +115,9 @@ export function getBattleBoardModel(
     view.window === "M" &&
     !view.prompt &&
     !view.waiting;
-  const passAction = ui.legalActions.find((a) => a.kind === "pass") ?? null;
+  const selecting = isChoosing(ui);
+  const passAction =
+    isMyTurn && !selecting ? (ui.legalActions.find((a) => a.kind === "pass") ?? null) : null;
   const useStadium = ui.legalActions.find((a) => a.kind === "use_stadium");
   const stadiumCard = view.stadium ? catalog[view.stadium.print] : undefined;
   const toolsSuppressed = Boolean(view.stadium?.toolsSuppressed);

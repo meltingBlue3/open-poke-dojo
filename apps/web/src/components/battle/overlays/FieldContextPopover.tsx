@@ -101,7 +101,7 @@ export function renderFieldContextPopover(props: BattleBoardOverlaysProps, coord
           className="popover-link-btn"
           onClick={() => {
             if (useSheetInspector) {
-              onCancelMode();
+              props.onSetMode({ kind: "idle" });
               onOpenMobileInspector();
             } else if (onInspectFieldEntity) {
               onInspectFieldEntity("self", slot, card.printId, false);

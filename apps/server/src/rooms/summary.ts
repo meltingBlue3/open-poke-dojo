@@ -32,6 +32,20 @@ export function timeline(events: PublicEvent[]) {
   }
   return turns;
 }
+export function terminalReason(
+  s: MatchHotState,
+  winner: MatchResultSummary["winner"],
+  reason: string,
+): NonNullable<MatchResultSummary["reason"]> {
+  if (reason === "timeout" || reason === "concede" || reason === "deck_out") return reason;
+  if (winner === "draw") return "simultaneous";
+  const wonPrizes = s.players[winner].prizes.every((p) => !p.card);
+  const rival = s.players[winner === "A" ? "B" : "A"];
+  const empty = !rival.active && !rival.bench.length;
+  if (empty && wonPrizes) return "both_conditions";
+  if (empty) return "empty_board";
+  return wonPrizes ? "prizes" : "ordinary";
+}
 export function result(
   s: MatchHotState,
   content: MatchContentBundle,
@@ -55,6 +69,7 @@ export function result(
   const summary = MatchResultSummarySchema.parse({
     matchId: s.matchId,
     winner,
+    reason: terminalReason(s, winner, reason),
     prizeScore: { A: prizes("A"), B: prizes("B") },
     stats,
     keyCardPrintIds: [...keys].slice(0, 3),

@@ -182,6 +182,18 @@ export const MatchResultSummarySchema: z.ZodType<MatchResultSummary, z.ZodTypeDe
   object({
     matchId: Id,
     winner,
+    reason: z
+      .enum([
+        "prizes",
+        "empty_board",
+        "both_conditions",
+        "simultaneous",
+        "concede",
+        "timeout",
+        "deck_out",
+        "ordinary",
+      ])
+      .optional(),
     prizeScore: object({ A: n.max(6), B: n.max(6) }),
     stats: object({ totalDamage: n, knockouts: n, supportersPlayed: n, evolutions: n }),
     keyCardPrintIds: PrintId.array().max(3),

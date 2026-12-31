@@ -264,7 +264,7 @@ describe("BattleFieldCard modular rendering", () => {
       }),
     );
     expect(touchHtml).toContain("alloc-card-overlay mobile");
-    expect(touchHtml).toContain('data-testid="alloc-count-2">+20<');
+    expect(touchHtml).toContain('data-testid="alloc-count-2">2 个<');
     expect(touchHtml).toContain('data-testid="alloc-dec-2"');
   });
 });

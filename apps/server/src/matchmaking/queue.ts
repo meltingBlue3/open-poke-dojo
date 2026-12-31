@@ -9,7 +9,7 @@ export class Queue {
   private generations = new Map<string, symbol>();
   private owners = new Map<string, string>();
   private reservingUsers = new Set<string>();
-  private pending = Promise.resolve();
+  private pending = new Map<Format, Promise<void>>();
   constructor(
     private store: Platform,
     private game: Coordinator,
@@ -40,25 +40,30 @@ export class Queue {
     this.generations.set(uid, generation);
     this.owners.set(uid, entry.socket);
     const valid = () => this.generations.get(uid) === generation && entry.alive();
-    const work = this.pending.then(async () => {
+    const work = (this.pending.get(format) ?? Promise.resolve()).then(async () => {
       if (!valid()) return;
       const b = await this.store.playable(entry.user, entry.deckId, format);
       if (!valid()) return;
       const active = await this.game.repo.listActiveMatchesForUser(uid);
       if (!valid()) return;
       if (active.length) fail(409);
-      const pool = this.pool(format);
-      while (pool.length) {
-        const first = pool.shift()!,
-          peer = first.user.userId;
+      // leave()/join() can replace a format's waiting list during any await.
+      // Never dequeue from a detached array after a peer changes format.
+      let first: Entry | undefined;
+      while ((first = this.pool(format).shift())) {
+        const candidate = first,
+          peer = candidate.user.userId;
         const peerGeneration = this.generations.get(peer);
         const live = () =>
-          !!peerGeneration && this.generations.get(peer) === peerGeneration && first.alive();
+          !!peerGeneration && this.generations.get(peer) === peerGeneration && candidate.alive();
         if (!live() || peer === uid) continue;
         const both = () => valid() && live();
         let restore = true;
+        let reserved = false;
         try {
-          const a = await this.store.playable(first.user, first.deckId, format).catch(() => null);
+          const a = await this.store
+            .playable(candidate.user, candidate.deckId, format)
+            .catch(() => null);
           if (!a || !live()) {
             restore = false;
             if (!valid()) return;
@@ -72,6 +77,7 @@ export class Queue {
             continue;
           }
           if (!valid()) return;
+          reserved = true;
           this.reservingUsers.add(uid);
           this.reservingUsers.add(peer);
           const matchId = await this.game.start(a, b, {
@@ -83,19 +89,31 @@ export class Queue {
           const connected = both();
           this.leave(peer);
           this.leave(uid);
-          return { matchId, format, a: first.user.trainerId, b: entry.user.trainerId, connected };
+          return {
+            matchId,
+            format,
+            a: candidate.user.trainerId,
+            b: entry.user.trainerId,
+            connected,
+          };
         } finally {
-          this.reservingUsers.delete(uid);
-          this.reservingUsers.delete(peer);
-          if (restore && live()) this.pool(format).unshift(first);
+          if (reserved) {
+            this.reservingUsers.delete(uid);
+            this.reservingUsers.delete(peer);
+          }
+          if (restore && live()) this.pool(format).unshift(candidate);
         }
       }
       if (valid()) this.pool(format).push(entry);
     });
-    this.pending = work.then(
+    const tail = work.then(
       () => {},
       () => {},
     );
+    this.pending.set(format, tail);
+    void tail.then(() => {
+      if (this.pending.get(format) === tail) this.pending.delete(format);
+    });
     return work;
   }
 }

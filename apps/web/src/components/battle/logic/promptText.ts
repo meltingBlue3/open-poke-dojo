@@ -132,7 +132,9 @@ function describeBenchTitle(prompt: PlayerPrompt, prefix: string, envelope: Batt
   if (target !== prompt.seat) return `${prefix}选择对手 ${max} 只备战`;
   if (prompt.filterDesc === "heal_bench") return `${prefix}选择 ${max} 只备战宝可梦，回复全部HP`;
   if (prompt.filterDesc === "discard_bench") return `${prefix}选择己方 ${max} 只备战宝可梦弃置`;
-  return `${prefix || "招式学习器 进化："}点击己方最多 ${max} 只备战宝可梦作为进化目标`;
+  if (prompt.filterDesc === "evolve_bench" || prompt.filterDesc === "evolve_from_deck")
+    return `${prefix || "进化："}点击己方最多 ${max} 只备战宝可梦作为进化目标`;
+  return `${prefix}选择己方最多 ${max} 只备战宝可梦`;
 }
 export function describeBoardPromptTitle(
   prompt: PlayerPrompt,
