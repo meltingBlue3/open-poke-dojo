@@ -83,9 +83,18 @@ export function PreMatchNotices({ model }: { model: PreMatchModel }) {
         <div role="alert" data-testid="prematch-error-banner" className="pm-notice-banner error">
           <span className="pm-notice-error-text">{matchError}</span>
           <div className="pm-notice-actions">
-            <button type="button" onClick={concedeMatch} className="pm-notice-concede-btn">
-              结束对局
-            </button>
+            {!isSpectator && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm(`确认让席位 ${model.seat} 投降并退出对局？此操作不可撤销。`))
+                    concedeMatch();
+                }}
+                className="pm-notice-concede-btn"
+              >
+                投降并退出
+              </button>
+            )}
           </div>
         </div>
       )}

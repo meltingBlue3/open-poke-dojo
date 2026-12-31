@@ -193,6 +193,7 @@ export function BattleFieldCard(props: BattleFieldCardProps) {
           slot={slot}
           isTouchInput={isTouchInput}
           allocation={allocation}
+          currentHp={entity.hp}
           allocDamage={allocDamage}
           previewRemainingHp={previewRemainingHp}
           willKnockOut={willKnockOut}

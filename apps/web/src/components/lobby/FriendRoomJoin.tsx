@@ -1,3 +1,4 @@
+import { normalizeRoomCode } from "../../utils/roomCode";
 import type { LobbyModel } from "./useLobbyState";
 
 export function FriendRoomJoin({ model }: { model: LobbyModel }) {
@@ -10,7 +11,7 @@ export function FriendRoomJoin({ model }: { model: LobbyModel }) {
         className="field-control field-control-compact lobby-room-join-input"
         data-testid="join-room-code-input"
         value={joinCode}
-        onChange={(e) => setJoinCode(e.target.value)}
+        onChange={(e) => setJoinCode(normalizeRoomCode(e.target.value))}
         placeholder="输入 6 位房号（如 482-915）"
       />
       <button

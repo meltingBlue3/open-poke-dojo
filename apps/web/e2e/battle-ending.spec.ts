@@ -1,3 +1,4 @@
+import { checkBlankEnergyDrop } from "./blank-energy-drop";
 import { expect, type Page } from "@playwright/test";
 import { releaseTest, startSoloMirror, submit, playCard } from "./release-fixture";
 import {
@@ -88,6 +89,7 @@ releaseTest(23)(
     const pass = page.getByTestId("pass-turn-btn");
     const result = page.getByTestId("result-screen");
     if (isMobile) await setFastMotion(page);
+    await checkBlankEnergyDrop(page, isMobile);
     await watchClosing(page);
     for (let turn = 1; turn <= 16; ++turn) {
       await expect(board).toHaveAttribute("data-battle-turn", String(turn));
@@ -113,6 +115,8 @@ releaseTest(23)(
     expect(frame?.elapsed).toBeGreaterThanOrEqual(isMobile ? 320 : 730);
     expect(frame?.elapsed).toBeLessThan(isMobile ? 750 : 1250);
     await expect(page.getByTestId("battle-fx")).toHaveCount(0);
+    await expect(page.getByTestId("result-title")).toHaveText(/^席位 [AB] · 终局验证 胜出$/);
+    await expect(page.getByTestId("result-reason")).toContainText("回合开始时无法抽牌");
     await captureBattle(page, "result");
   },
 );

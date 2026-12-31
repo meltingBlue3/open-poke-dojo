@@ -272,6 +272,9 @@ export function verify(
       saved.reason,
       frozen.faces,
     );
+    // Old receipts predate the display reason. Their independently stored terminal reason
+    // was verified above; preserve the original byte-level summary check for that version.
+    if (!Object.hasOwn(saved.summary, "reason")) delete projected.summary.reason;
     check(
       saved.winner === restored.result?.winner &&
         canonical(saved.summary) === canonical(projected.summary) &&

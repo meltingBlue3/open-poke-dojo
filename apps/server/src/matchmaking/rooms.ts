@@ -4,7 +4,7 @@ import { FriendRoomSchema } from "@open-poke-dojo/protocol";
 import { fail, type Identity } from "../sessions/auth.js";
 import type { Platform } from "../persistence/platform.js";
 import type { Coordinator } from "../rooms/coordinator.js";
-type Member = { user: Identity; deckId: string };
+type Member = { user: Identity; deckId: string; changing?: symbol };
 type Lobby = {
   host: Member;
   guest: Member | null;
@@ -12,7 +12,7 @@ type Lobby = {
   spectators: boolean;
   format: Format;
   matchId: string | null;
-  starting: boolean;
+  starting: symbol | null;
   key: string;
 };
 export class Rooms {
@@ -21,10 +21,15 @@ export class Rooms {
     private store: Platform,
     private game: Coordinator,
   ) {}
-  getRoom(roomCode: string) {
+  getRoom(roomCode: string, viewer?: string) {
     const r = this.rooms.get(roomCode) ?? fail(404);
     return FriendRoomSchema.parse({
       roomCode,
+      ...(viewer === r.host.user.trainerId
+        ? { ownDeckId: r.host.deckId }
+        : viewer && viewer === r.guest?.user.trainerId
+          ? { ownDeckId: r.guest.deckId }
+          : {}),
       format: r.format,
       host: r.host.user.trainerId,
       guest: r.guest?.user.trainerId ?? null,
@@ -49,15 +54,16 @@ export class Rooms {
       spectators,
       ready: new Set(),
       matchId: null,
-      starting: false,
+      starting: null,
       key: randomUUID(),
     });
     return this.getRoom(code);
   }
-  async join(code: string, guest: Member) {
+  async join(code: string, guest: Member, alive: () => boolean = () => true) {
     const r = this.rooms.get(code) ?? fail(404);
     await this.store.playable(guest.user, guest.deckId, r.format);
     if (
+      !alive() ||
       r.guest ||
       r.host.user.userId === guest.user.userId ||
       r.matchId ||
@@ -72,6 +78,32 @@ export class Rooms {
     if (r.host.user.trainerId !== id && r.guest?.user.trainerId !== id) fail(403);
     if (r.starting || r.matchId) fail(409);
     return r;
+  }
+  async changeDeck(
+    code: string,
+    id: string,
+    deckId: string,
+    broadcast: (room: ReturnType<Rooms["getRoom"]>) => void,
+  ) {
+    const r = this.member(code, id);
+    const member = r.host.user.trainerId === id ? r.host : r.guest!;
+    const ticket = Symbol();
+    member.changing = ticket;
+    r.ready.delete(id);
+    broadcast(this.getRoom(code));
+    try {
+      await this.store.playable(member.user, deckId, r.format);
+      if (
+        this.rooms.get(code) !== r ||
+        (member !== r.host && member !== r.guest) ||
+        member.changing !== ticket
+      )
+        fail(409);
+      member.deckId = deckId;
+    } finally {
+      if (member.changing === ticket) delete member.changing;
+    }
+    return this.getRoom(code);
   }
   leave(code: string, id: string) {
     const r = this.member(code, id);
@@ -93,21 +125,38 @@ export class Rooms {
     const updates = [];
     for (const [code, r] of this.rooms) {
       if (r.matchId || (r.host.user.trainerId !== id && r.guest?.user.trainerId !== id)) continue;
-      r.starting = false;
+      r.starting = null;
       const changed = this.leave(code, id);
       if (changed) updates.push(changed);
     }
     return updates;
   }
-  async setReady(code: string, id: string, ready: boolean) {
+  async setReady(
+    code: string,
+    id: string,
+    ready: boolean,
+    onRollback: (room: ReturnType<Rooms["getRoom"]>) => void = () => {},
+    expectedDeck?: string,
+  ) {
     const r = this.member(code, id);
+    const member = r.host.user.trainerId === id ? r.host : r.guest!;
+    if (
+      ready &&
+      (member.changing || (expectedDeck !== undefined && member.deckId !== expectedDeck))
+    )
+      fail(409);
     if (ready) r.ready.add(id);
     else r.ready.delete(id);
     if (r.ready.size === 2 && r.guest) {
-      r.starting = true;
+      const attempt = Symbol();
+      r.starting = attempt;
       try {
         const guest = r.guest;
-        const valid = () => this.rooms.get(code) === r && r.guest === guest && r.ready.size === 2;
+        const valid = () =>
+          this.rooms.get(code) === r &&
+          r.starting === attempt &&
+          r.guest === guest &&
+          r.ready.size === 2;
         const a = await this.store.playable(r.host.user, r.host.deckId, r.format),
           b = await this.store.playable(guest.user, guest.deckId, r.format);
         if (!valid()) fail(409);
@@ -118,8 +167,14 @@ export class Rooms {
           roomCode: code,
           spectators: r.spectators,
         });
+      } catch (error) {
+        if (this.rooms.get(code) === r && r.starting === attempt) {
+          r.ready.clear();
+          onRollback(this.getRoom(code));
+        }
+        throw error;
       } finally {
-        r.starting = false;
+        if (r.starting === attempt) r.starting = null;
       }
     }
     return this.getRoom(code);

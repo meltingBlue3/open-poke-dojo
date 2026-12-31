@@ -1249,6 +1249,12 @@ gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL },
     if (isMobile) {
       await assertMobileFormFontSizes(page, "battle-card-search-modal");
     }
+    const confirm = page.getByTestId("deck-search-confirm-btn");
+    if (await confirm.isEnabled()) {
+      await expect(confirm).toHaveText("不选择");
+      await expect(confirm).not.toHaveClass(/prompt-primary-btn/);
+      await capture("empty-search");
+    }
     let picked = false;
     for (const name of preferredNames) {
       const cand = modal.locator(`.search-card-tile [data-card-name="${name}"]`).first();
@@ -1434,6 +1440,18 @@ gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL },
         if (discardPsychic >= 2) {
           expect(await battleScreen.boundingBox()).toEqual(boardBounds);
           await capture("action-menu");
+          if (isMobile) {
+            await page.getByRole("button", { name: "查看详情与附着" }).click();
+            const sheet = page.getByTestId("mobile-battle-sheet");
+            await expect(sheet).toContainText("备战");
+            await expect(sheet.locator('[data-card-name="沙奈朵ex"]').first()).toBeVisible();
+            await capture("bench-detail");
+            await dismissMobileSheet();
+            await benchSlot1.locator("[data-card-print-id]").first().click();
+          } else {
+            await expect(page.locator(".inspector-stack").first()).toContainText("备战");
+            await capture("bench-detail");
+          }
           await embraceBtn.click();
           const embraceBanner = page.locator(
             '[data-testid="board-mode-banner"][data-mode="card_action"]',
@@ -1443,6 +1461,7 @@ gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL },
           mobileBannerVerified = true;
 
           expect(await battleScreen.boundingBox()).toEqual(boardBounds);
+          await expect(page.getByTestId("pass-turn-btn")).toBeDisabled();
           await capture("choose-target");
           // Charge #1 on Bench Gardevoir ex (310 HP -> 290 HP)
           await waitCmd(() => benchSlot1.locator("[data-card-print-id]").first().click());
@@ -1519,7 +1538,7 @@ gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL },
             const oppBenchCard = oppBench1.locator("[data-card-print-id]").first();
             await oppBenchCard.click();
             await oppBenchCard.click();
-            await expect(page.getByTestId("alloc-mobile-pill-1")).toContainText("+20");
+            await expect(page.getByTestId("alloc-mobile-pill-1")).toContainText("2 个");
 
             const decBtn = page.getByTestId("alloc-dec-1");
             await expect(decBtn).toBeVisible();
@@ -1527,10 +1546,10 @@ gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL },
             expect(decBox.width).toBeGreaterThanOrEqual(24);
             expect(decBox.height).toBeGreaterThanOrEqual(24);
             await decBtn.click();
-            await expect(page.getByTestId("alloc-mobile-pill-1")).toContainText("+10");
+            await expect(page.getByTestId("alloc-mobile-pill-1")).toContainText("1 个");
 
             await oppBenchCard.click();
-            await expect(page.getByTestId("alloc-mobile-pill-1")).toContainText("+20");
+            await expect(page.getByTestId("alloc-mobile-pill-1")).toContainText("2 个");
           } else {
             // Desktop: +/- stepper pill
             await page.getByTestId("alloc-inc-1").click();
@@ -1542,6 +1561,7 @@ gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL },
             await expect(page.getByTestId("alloc-count-1")).toHaveText("2");
           }
 
+          await capture("allocation-preview");
           await waitCmd(() => page.getByTestId("allocate-confirm-btn").click());
           allocateVerified = true;
           break;

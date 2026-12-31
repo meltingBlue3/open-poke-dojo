@@ -59,7 +59,6 @@ export interface UserDeck {
 export interface TrainerSettings {
   animationSpeed: "standard" | "fast";
   dragSensitivity: number;
-  autoSkip: boolean;
   hoverPreview: boolean;
   sfxEnabled: boolean;
   bgmEnabled: boolean;
@@ -158,7 +157,6 @@ export interface StartMatchParams {
 export const DEFAULT_SETTINGS: TrainerSettings = {
   animationSpeed: "standard",
   dragSensitivity: 1,
-  autoSkip: false,
   hoverPreview: true,
   sfxEnabled: true,
   bgmEnabled: false,
@@ -330,7 +328,8 @@ export interface DojoStoreState {
   createFriendRoom: (deckId: string, format: Format, spectators: boolean) => Promise<boolean>;
   joinFriendRoom: (roomCode: string, deckId: string, format?: Format) => Promise<boolean>;
   leaveFriendRoom: (roomCode: string) => void;
-  setFriendRoomReady: (roomCode: string, ready: boolean) => void;
+  changeFriendRoomDeck: (roomCode: string, deckId: string) => void;
+  setFriendRoomReady: (roomCode: string, ready: boolean, deckId?: string) => void;
   spectateFriendRoom: (roomCode: string) => Promise<boolean>;
   exitSpectate: () => void;
 

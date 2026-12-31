@@ -57,6 +57,54 @@ export function delivery(io: IO, complete: (id: string) => void): Delivery {
       }),
   };
 }
+type RoomSnapshot = ReturnType<Rooms["getRoom"]>;
+function bindFriendRoom(
+  s: IO["sockets"]["sockets"] extends Map<string, infer Socket> ? Socket : never,
+  user: Identity,
+  rooms: Rooms,
+  game: Coordinator,
+  run: (fn: () => Promise<unknown>) => void,
+  update: (room: RoomSnapshot) => void,
+) {
+  const id = user.trainerId;
+  let joinTicket = 0;
+  s.on("room:create", (raw) =>
+    run(async () => {
+      const { deckId, format, spectators } = P.FriendRoomCreateSchema.parse(raw);
+      update(await rooms.create({ user, deckId }, format, spectators));
+    }),
+  );
+  s.on("room:join", (raw) => {
+    const ticket = ++joinTicket;
+    run(async () => {
+      const { roomCode, deckId } = P.FriendRoomJoinSchema.parse(raw);
+      update(
+        await rooms.join(roomCode, { user, deckId }, () => s.connected && ticket === joinTicket),
+      );
+    });
+  });
+  s.on("room:deck", (raw) =>
+    run(async () => {
+      const { roomCode, deckId } = P.FriendRoomJoinSchema.parse(raw);
+      update(await rooms.changeDeck(roomCode, id, deckId, update));
+    }),
+  );
+  s.on("room:leave", (raw) => {
+    joinTicket++;
+    run(async () => {
+      const room = rooms.leave(P.FriendRoomLeaveSchema.parse(raw).roomCode, id);
+      if (room) update(room);
+    });
+  });
+  s.on("room:ready", (raw) =>
+    run(async () => {
+      const { roomCode, ready, deckId } = P.SeatReadySchema.parse(raw);
+      const room = await rooms.setReady(roomCode, id, ready, update, deckId);
+      update(room);
+      if (room.matchId) await game.publish(room.matchId);
+    }),
+  );
+}
 export function bind(
   io: IO,
   auth: ReturnType<typeof authService>,
@@ -129,10 +177,12 @@ export function bind(
         await fn();
       })().catch(() => s.emit("battle:error", { code: "rejected", message: "Request refused" }));
     };
-    const update = (room: ReturnType<Rooms["getRoom"]>) =>
-      io
-        .to([personal(room.host), ...(room.guest ? [personal(room.guest)] : [])])
-        .emit("room:update", room);
+    const update = (room: ReturnType<Rooms["getRoom"]>) => {
+      for (const viewer of [room.host, room.guest]) {
+        if (viewer)
+          io.to(personal(viewer)).emit("room:update", rooms.getRoom(room.roomCode, viewer));
+      }
+    };
     s.on("queue:join", (raw) =>
       run(async () => {
         const { deckId, format } = P.QueueJoinSchema.parse(raw);
@@ -150,32 +200,7 @@ export function bind(
       }),
     );
     s.on("queue:leave", () => run(async () => queue.leave(userId, s.id)));
-    s.on("room:create", (raw) =>
-      run(async () => {
-        const { deckId, format, spectators } = P.FriendRoomCreateSchema.parse(raw);
-        update(await rooms.create({ user, deckId }, format, spectators));
-      }),
-    );
-    s.on("room:join", (raw) =>
-      run(async () => {
-        const { roomCode, deckId } = P.FriendRoomJoinSchema.parse(raw);
-        update(await rooms.join(roomCode, { user, deckId }));
-      }),
-    );
-    s.on("room:leave", (raw) =>
-      run(async () => {
-        const room = rooms.leave(P.FriendRoomLeaveSchema.parse(raw).roomCode, id);
-        if (room) update(room);
-      }),
-    );
-    s.on("room:ready", (raw) =>
-      run(async () => {
-        const { roomCode, ready } = P.SeatReadySchema.parse(raw);
-        const room = await rooms.setReady(roomCode, id, ready);
-        update(room);
-        if (room.matchId) await game.publish(room.matchId);
-      }),
-    );
+    bindFriendRoom(s, user, rooms, game, run, update);
     let generation = 0;
     async function leave() {
       const prior = s.data.watchingMatchId;

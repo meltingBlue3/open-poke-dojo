@@ -38,7 +38,8 @@ function selectDeckPair(draft: LobbyDraftModel, legalDecks: DeckChoice[]) {
   const { decks, selectedA, selectedB, mode, soloPreviewSlot } = draft;
   const validSelectedA = selectedA && decks.some((d) => d.id === selectedA) ? selectedA : undefined;
   const validSelectedB = selectedB && decks.some((d) => d.id === selectedB) ? selectedB : undefined;
-  const deckAId = validSelectedA ?? primaryFallback(draft, legalDecks);
+  const roomDeck = mode === "friend_room" ? draft.activeRoom?.ownDeckId : undefined;
+  const deckAId = roomDeck ?? validSelectedA ?? primaryFallback(draft, legalDecks);
   const deckBId = validSelectedB ?? opponentFallback(draft, legalDecks, deckAId);
   const deckA = decks.find((d) => d.id === deckAId) ?? null;
   const deckB = decks.find((d) => d.id === deckBId) ?? null;

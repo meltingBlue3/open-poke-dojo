@@ -9,63 +9,12 @@ import "../components/result/resultScreen.css";
 import { useIsMobile } from "../hooks/useViewport";
 import { formatReplayTimelineHighlights, useDojoStore } from "../services/dojoStore";
 
-export function resolveResultPresentation(params: {
-  lastResult: NonNullable<ReturnType<typeof useDojoStore.getState>["lastResult"]>;
-  lastResultRole: ReturnType<typeof useDojoStore.getState>["lastResultRole"];
-  lastResultMeta: ReturnType<typeof useDojoStore.getState>["lastResultMeta"];
-  activeMatch: ReturnType<typeof useDojoStore.getState>["activeMatch"];
-}) {
-  const { lastResult, lastResultRole, lastResultMeta, activeMatch } = params;
-  const isSpectatorResult = lastResultRole === "spectator";
-  const resultMeta = lastResultMeta?.matchId === lastResult.matchId ? lastResultMeta : null;
-  const activeMeta = activeMatch?.matchId === lastResult.matchId ? activeMatch : null;
-  const isSoloMirror =
-    !isSpectatorResult &&
-    (resultMeta ? resultMeta.mode === "solo_mirror" : activeMeta?.mode === "solo_mirror");
-  const deckAName = resultMeta?.deckAName ?? activeMeta?.deckAName ?? "席位 A";
-  const deckBName = resultMeta?.deckBName ?? activeMeta?.deckBName ?? "席位 B";
-
-  const title = isSpectatorResult
-    ? "观战对局结束"
-    : isSoloMirror
-      ? lastResult.winner === "draw"
-        ? "双边试牌平局"
-        : `${lastResult.winner === "A" ? deckAName : deckBName} 胜出`
-      : lastResult.winner === "draw"
-        ? "平局结束"
-        : lastResult.winner === lastResultRole
-          ? "切磋胜出"
-          : "完成练习对局";
-
-  const { A, B } = lastResult.prizeScore;
-  const scoreDisplay = !isSoloMirror && lastResultRole === "B" ? `${B} - ${A}` : `${A} - ${B}`;
-  const outcome: "win" | "loss" = isSoloMirror
-    ? "win"
-    : lastResult.winner === lastResultRole
-      ? "win"
-      : "loss";
-  const seatNames: [string, string] = isSoloMirror
-    ? [`A · ${deckAName}`, `B · ${deckBName}`]
-    : resultMeta
-      ? [resultMeta.seatAName, resultMeta.seatBName]
-      : activeMeta
-        ? [activeMeta.seatAName, activeMeta.seatBName]
-        : ["席位 A", "席位 B"];
-  if (!isSoloMirror && lastResultRole === "B") seatNames.reverse();
-  const modePill = isSpectatorResult ? "观战" : isSoloMirror ? "双边试牌" : "对局结算";
-
-  return {
-    isSpectatorResult,
-    isSoloMirror,
-    deckAName,
-    deckBName,
-    title,
-    scoreDisplay,
-    outcome,
-    seatNames,
-    modePill,
-  };
-}
+import {
+  resolveResultPresentation,
+  resultReasonLabel,
+} from "../components/result/resultPresentation";
+import resultStyles from "../components/result/resultOutcome.module.css";
+export { resolveResultPresentation } from "../components/result/resultPresentation";
 
 function ResultStatsGrid({
   stats,
@@ -207,7 +156,10 @@ export function ResultScreen() {
   };
 
   return (
-    <section className={`res-wrap res-screen-v2 ${outcome}`} data-testid="result-screen">
+    <section
+      className={`res-wrap res-screen-v2 ${outcome} ${outcome === "neutral" ? resultStyles.neutral : ""}`}
+      data-testid="result-screen"
+    >
       <div className="res-card res-card-v2">
         <header className="res-hd res-hd-v2">
           <div className="res-hd-title-group">
@@ -221,6 +173,7 @@ export function ResultScreen() {
           <span className="pill pill-blue">{modePill}</span>
         </header>
 
+        <p data-testid="result-reason">{resultReasonLabel(lastResult)}</p>
         <div className="res-vs res-vs-v2">
           <div className="res-side">
             <b title={seatNames[0]}>{seatNames[0]}</b>

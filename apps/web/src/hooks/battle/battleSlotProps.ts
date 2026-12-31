@@ -158,7 +158,19 @@ function makeSelectionFlags(
 }
 type SelectionFlags = ReturnType<ReturnType<typeof makeSelectionFlags>>;
 
+const benchVerbs: Record<string, string> = {
+  evolve_bench: "进化",
+  evolve_from_deck: "进化",
+  heal_bench: "回复",
+  discard_bench: "弃置",
+  keep_bench: "保留",
+};
+export function benchSelectionLabel(desc: string | undefined, index: number) {
+  return (benchVerbs[desc ?? ""] ?? "已选") + " #" + (index + 1);
+}
+
 function getSlotTag(
+  desc: string | undefined,
   slot: number,
   { mode }: BattleUiState,
   { evolveOrderIdx, overflowOrderIdx }: PromptSlotFlags,
@@ -166,7 +178,7 @@ function getSlotTag(
 ) {
   let tag: { label: string; tone: "mint" | "gold" | "blue" | "purple" | "coral" } | null = null;
   if (evolveOrderIdx >= 0) {
-    tag = { label: `进化 #${evolveOrderIdx + 1}`, tone: "blue" };
+    tag = { label: benchSelectionLabel(desc, evolveOrderIdx), tone: "blue" };
   } else if (overflowOrderIdx >= 0) {
     tag = { label: `弃置 #${overflowOrderIdx + 1}`, tone: "coral" };
   } else if (isTransferSource) {
@@ -260,7 +272,7 @@ export function makeSlotProps(
     const { validTarget } = m;
     const { isSelected } = s;
     const { allocation } = p;
-    const tag = getSlotTag(slot, state, p, s);
+    const tag = getSlotTag(legal.activeBoardPrompt?.filterDesc, slot, state, p, s);
     const { showAbilityReady, dimmed } = present(slot, m, s);
     return {
       validTarget,
@@ -295,7 +307,10 @@ export function makeSlotProps(
 
     const tag =
       index >= 0
-        ? ({ label: `已选 #${index + 1}`, tone: "blue" } as const)
+        ? ({
+            label: benchSelectionLabel(activeBoardPrompt?.filterDesc, index),
+            tone: "blue",
+          } as const)
         : isTransferTarget
           ? ({ label: "接收目标", tone: "coral" } as const)
           : null;

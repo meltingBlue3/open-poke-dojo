@@ -152,6 +152,7 @@ export function CardSearchPromptModal({
   }
 
   const { title, confirm } = selectionLabels(prompt);
+  const skip = validCount && selectedStrings.length === 0;
   const legalRefs = new Set(prompt.options.map(String));
   for (const c of prompt.candidates ?? []) {
     if (
@@ -191,6 +192,7 @@ export function CardSearchPromptModal({
             </h3>
             <div className="prompt-search-meta">
               已选 {selectedStrings.length} 张 · {selectionHint(prompt, selectedStrings)}
+              {skip && prompt.zone !== "prizes" && ` · 选中后：${confirm}`}
             </div>
           </div>
           <div className="prompt-hd-actions">
@@ -200,9 +202,9 @@ export function CardSearchPromptModal({
               data-testid="deck-search-confirm-btn"
               disabled={!validCount}
               onClick={() => onSubmitDecision({ kind: "select_cards", cards: selectedStrings })}
-              className="prompt-primary-btn search-confirm"
+              className={skip ? "btn btn-line search-confirm" : "prompt-primary-btn search-confirm"}
             >
-              {prompt.zone === "prizes" && !selectedStrings.length ? "仅重洗" : confirm}
+              {skip ? (prompt.zone === "prizes" ? "仅重洗" : "不选择") : confirm}
             </button>
           </div>
         </div>

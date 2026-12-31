@@ -41,7 +41,6 @@ export function normalizeSettingsFromServer(
     ...prev,
     animationSpeed: raw.animationSpeed > 1.2 ? "fast" : "standard",
     dragSensitivity: Math.max(0.5, Math.min(2, raw.dragSensitivity)),
-    autoSkip: raw.autoSkip,
     hoverPreview: raw.hoverPreview,
     volume: Math.round(Math.max(0, Math.min(1, raw.volume)) * 100),
     allowInvites: raw.allowInvites,
@@ -52,7 +51,6 @@ export function toServerSettings(settings: TrainerSettings): TrainerProfile["set
   return {
     animationSpeed: settings.animationSpeed === "fast" ? 2 : 1,
     dragSensitivity: Math.max(0.5, Math.min(2, settings.dragSensitivity)),
-    autoSkip: settings.autoSkip,
     hoverPreview: settings.hoverPreview,
     volume: Math.max(0, Math.min(1, settings.volume / 100)),
     allowInvites: settings.allowInvites,

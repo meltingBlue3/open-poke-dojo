@@ -110,13 +110,6 @@ export function ProfileSettingsSection({ model }: { model: ProfileModel }) {
           </label>
 
           <SettingToggleRow
-            label="自动跳过无操作阶段"
-            description="当回合内没有可执行操作时自动推进流程"
-            checked={account.settings.autoSkip}
-            onChange={(autoSkip) => updateSettings({ autoSkip })}
-          />
-
-          <SettingToggleRow
             label="悬停查看高清卡面预览"
             description="桌面端悬停卡面时快速预览放大细节"
             checked={account.settings.hoverPreview}

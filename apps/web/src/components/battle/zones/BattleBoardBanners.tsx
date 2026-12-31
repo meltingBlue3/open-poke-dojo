@@ -55,7 +55,7 @@ export function BattleBoardBanners({
         <div role="alert" data-testid="battle-error-banner" className="board-alert-banner error">
           <span>{matchError}</span>
           <button type="button" onClick={onRequestConcede}>
-            结束结算
+            投降退出
           </button>
         </div>
       )}

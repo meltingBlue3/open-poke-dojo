@@ -7,7 +7,7 @@ import { chooseObserverInput, policyFacts, policyStreams } from "@open-poke-dojo
 import { fail } from "../sessions/failure.js";
 import { verify } from "./recovery.js";
 import { Clock, acting } from "./timers.js";
-import type { PublicEvent } from "./summary.js";
+import { terminalReason, type PublicEvent } from "./summary.js";
 import type { Room, Token } from "./runtime-types.js";
 import { RoomRuntime } from "./runtime.js";
 export class RoomLifecycle extends RoomRuntime {
@@ -132,6 +132,12 @@ export class RoomLifecycle extends RoomRuntime {
         await this.repo.pauseMatchOnUnresolved({ ...this.guard(row), reason: "invalid_snapshot" });
       fail(409);
     }
+    const summary = data.result
+      ? {
+          ...data.result.summary,
+          reason: terminalReason(row.stateSnapshot, data.result.winner, data.result.reason),
+        }
+      : null;
     if (writer) {
       const latest = await this.repo.getHead(row.id);
       if (
@@ -140,9 +146,9 @@ export class RoomLifecycle extends RoomRuntime {
         latest.status !== row.status
       )
         fail(409);
-      return this.activate(row, session, data.presentationEvents, data.result?.summary ?? null);
+      return this.activate(row, session, data.presentationEvents, summary);
     }
-    return this.readOnlyRoom(row, session, data.presentationEvents, data.result?.summary ?? null);
+    return this.readOnlyRoom(row, session, data.presentationEvents, summary);
   }
   private readOnlyRoom(
     row: MatchRow,

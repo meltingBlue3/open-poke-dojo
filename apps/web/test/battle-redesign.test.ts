@@ -783,7 +783,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
     submitted = allocations;
     expect(submitted).toEqual([2, 2]);
 
-    // Mobile narrow-screen allocation: hides horizontal stepper, shows centered +20 pill and corner - button
+    // Mobile narrow-screen allocation: hides horizontal stepper, shows current and projected HP and corner - button
     const mobileHtml = renderToStaticMarkup(
       createElement(BattleFieldCard, {
         owner: "opp",
@@ -806,7 +806,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
       }),
     );
     expect(mobileHtml).toContain("alloc-mobile-pill-1");
-    expect(mobileHtml).toContain("+20");
+    expect(mobileHtml).toContain(`HP ${oppActive.hp} → ${Math.max(0, oppActive.hp - 20)}`);
     expect(mobileHtml).toContain("alloc-dec-1");
     expect(mobileHtml).not.toContain("alloc-inc-1");
 
@@ -2357,7 +2357,7 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
     });
     expect(soloPresentation).toMatchObject({
       isSoloMirror: true,
-      title: "汇流梦幻 胜出",
+      title: "席位 B · 汇流梦幻 胜出",
       modePill: "双边试牌",
       seatNames: ["A · 洛奇亚", "B · 汇流梦幻"],
       scoreDisplay: "0 - 2",

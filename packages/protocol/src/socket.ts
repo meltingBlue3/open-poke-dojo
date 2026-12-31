@@ -12,6 +12,7 @@ export interface ClientToServerEvents {
   "queue:join": Handler<typeof social.QueueJoinSchema>;
   "queue:leave": Handler<typeof social.QueueLeaveSchema>;
   "room:create": Handler<typeof social.FriendRoomCreateSchema>;
+  "room:deck": Handler<typeof social.FriendRoomJoinSchema>;
   "room:join": Handler<typeof social.FriendRoomJoinSchema>;
   "room:leave": Handler<typeof social.FriendRoomLeaveSchema>;
   "room:ready": Handler<typeof social.SeatReadySchema>;
