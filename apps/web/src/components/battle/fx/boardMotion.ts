@@ -1,3 +1,4 @@
+import { ENDING_PRIZE_BUDGET_MS } from "../../../hooks/battle/fx/timing";
 import type { SeatId } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import type { Flight, Motion, Pulse } from "../../../hooks/battle/fx/motion";
@@ -17,7 +18,6 @@ const HAND_SLOT_PATTERN = /^(self|opp):hand(\d+)$/;
 const DRAW_DURATION_MS = 600;
 const ARC_DURATION_MS = 440;
 const PRIZE_DURATION_MS = 880;
-const ENDING_PRIZE_BUDGET_MS = 720;
 const MIN_ENDING_PRIZE_MS = 120;
 
 const CARD_REVEAL_FRAMES: Keyframe[] = [

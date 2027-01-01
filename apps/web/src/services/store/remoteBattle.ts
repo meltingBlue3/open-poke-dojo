@@ -5,7 +5,7 @@ import {
   type MatchResultSummary,
   type PublicCardFaces,
 } from "@open-poke-dojo/protocol";
-import { apiClient, type ServerMatchMeta } from "../apiClient";
+import { apiClient, type CommandResponse, type ServerMatchMeta } from "../apiClient";
 import type { MatchSnapshot } from "../matchView";
 import { remoteClient } from "../remoteClient";
 import {
@@ -87,6 +87,20 @@ export class RemoteBattle {
       return false;
     return true;
   }
+  private async syncCommandView(
+    ack: CommandResponse,
+    viaHttp: boolean,
+    mirror: boolean,
+    seat: SeatId,
+  ) {
+    if (mirror && ack.finalView) {
+      const { envelope, matchMeta, faces, result } = ack.finalView;
+      ++this.runtime.reading;
+      this.applyRemoteBattleView(envelope, matchMeta, undefined, faces);
+      this.applyRemoteBattleResult(result, faces);
+    } else if (viaHttp || ack.status === "stale")
+      await this.refreshBoard(ack.matchId, mirror && !this.get().soloAutoSwitch ? seat : undefined);
+  }
   async send(seat: SeatId, cmd: ClientCommandEnvelope) {
     const current = this.get().activeMatch;
     if (!this.canSend(current, seat)) return false;
@@ -96,7 +110,7 @@ export class RemoteBattle {
     if (mirror) this.mirrorCommand = { matchId: cmd.matchId };
     this.set({ commandPending: true });
     try {
-      const { ack, viaHttp } = mirror
+      const { ack, viaHttp }: { ack: CommandResponse; viaHttp: boolean } = mirror
         ? {
             ack: await this.runtime.retryLostResponse(() =>
               apiClient.submitMatchCommand(cmd.matchId, cmd, seat),
@@ -109,11 +123,7 @@ export class RemoteBattle {
         this.get().activeMatch?.matchId !== cmd.matchId
       )
         return false;
-      if (viaHttp || ack.status === "stale")
-        await this.refreshBoard(
-          cmd.matchId,
-          mirror && !this.get().soloAutoSwitch ? seat : undefined,
-        );
+      await this.syncCommandView(ack, viaHttp, mirror, seat);
       if (ack.status !== "accepted" && ack.status !== "idempotent_replay") {
         this.set({
           matchError: ack.status === "stale" ? "对局已更新，请重新选择" : "操作未通过规则校验",

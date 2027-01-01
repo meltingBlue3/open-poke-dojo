@@ -1,3 +1,4 @@
+import { ENDING_PRIZE_BUDGET_MS } from "../../../hooks/battle/fx/timing";
 import type { CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { CardBackSvg, CardFace, EnergyIcon, getAttributeMeta, UiIcon } from "@open-poke-dojo/ui";
@@ -164,7 +165,13 @@ export function BattleFxLayer({ model }: { model: BattleScreenModel }) {
       data-ending={model.view.result ? "true" : undefined}
       aria-hidden="true"
       inert
-      style={{ "--fx-speed": fx.speed, "--fx-scale": layout.scale } as CSSProperties}
+      style={
+        {
+          "--fx-speed": fx.speed,
+          "--fx-scale": layout.scale,
+          "--ending-prize": ENDING_PRIZE_BUDGET_MS + "ms",
+        } as CSSProperties
+      }
     >
       {fx.flights.map((flight, i) => (
         <FlightPath key={i} flight={flight} model={model} layout={layout} />

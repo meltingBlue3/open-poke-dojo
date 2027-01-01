@@ -69,6 +69,7 @@ interface DuelOptions {
   bench?: Partial<Record<SeatId, number[]>>;
   scripts?: CardScript[];
   granular?: boolean;
+  skipDecidedPromotion?: boolean;
   tape?: (number[] | boolean)[];
 }
 export const order = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -79,7 +80,7 @@ export const observers = [
   { role: "public_replay" },
 ] as const;
 
-export function scenario({ A, B, granular, tape }: DuelOptions): MatchConfig {
+export function scenario({ A, B, granular, tape, skipDecidedPromotion }: DuelOptions): MatchConfig {
   const defs = [...new Set([filler, ...A, ...B])];
   const deck = (head: CardDefinition[]) => [
     ...head.map((d) => "cn:" + (defs.indexOf(d) + 1)),
@@ -94,6 +95,7 @@ export function scenario({ A, B, granular, tape }: DuelOptions): MatchConfig {
       prizeCount: 6,
       copyLimit: 4,
       firstTurn: { attack: true, supporter: false },
+      ...(skipDecidedPromotion ? { skipDecidedPromotion } : {}),
       ...(granular ? { granular } : {}),
     },
     content: {

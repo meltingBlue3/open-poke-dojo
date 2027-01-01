@@ -1,6 +1,6 @@
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { closingLabel } from "../hooks/battle/fx/lifecycle";
-import { battleSpeed } from "../hooks/battle/fx/timing";
+import { battleSpeed, CLOSING_MS } from "../hooks/battle/fx/timing";
 import { useDojoStore, type AppRoute, type DojoStoreState } from "../services/dojoStore";
 import { resultSound, setupSounds, type PlayBattleSounds } from "./battleSounds";
 import { DojoAudio } from "./DojoAudio";
@@ -49,7 +49,7 @@ function finishLiveMatch(
     closingLabel(after.view) && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   return player.finish(
     sound,
-    closing ? 0.76 * battleSpeed(current.account.settings.animationSpeed) : 0,
+    closing ? (CLOSING_MS / 1000) * battleSpeed(current.account.settings.animationSpeed) : 0,
   );
 }
 

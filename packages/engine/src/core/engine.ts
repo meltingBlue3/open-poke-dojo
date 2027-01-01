@@ -233,7 +233,7 @@ function applyDecision(tx: EngineTx, seat: SeatId, d: Decision) {
     if (!prizeOps.prizeWindow(tx)) settle(tx);
   } else if (d.kind === "promote") {
     boardOps.promote(tx, seat, d.bench);
-    settle(tx);
+    settle(tx, "promotion");
   } else setup(tx, seat, d, answers);
   return true;
 }

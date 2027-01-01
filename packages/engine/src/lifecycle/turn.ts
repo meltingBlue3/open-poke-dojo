@@ -59,7 +59,7 @@ function readyForReactions(s: EngineTx["s"]) {
   );
 }
 
-export function settle(tx: EngineTx) {
+export function settle(tx: EngineTx, resumed?: "promotion") {
   const s = tx.s;
   // Once prizes and promotions are settled, a deferred reaction can own the checkpoint.
   if (readyForReactions(s)) {
@@ -69,7 +69,7 @@ export function settle(tx: EngineTx) {
       return;
     }
   }
-  if (settleBoard(tx) !== "continue") return;
+  if (settleBoard(tx, resumed) !== "continue") return;
   if (s.checkpointOrigin === "end_turn") return checkupAfterEndTurn(tx);
   if (s.progress.endTurn) return endTurn(tx);
   if (s.checkpointOrigin === "effect") return flowOps.main(tx);

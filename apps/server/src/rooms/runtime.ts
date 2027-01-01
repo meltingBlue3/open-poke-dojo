@@ -12,7 +12,8 @@ import { acceptDelta, acceptTerminal, commandEvidence } from "./engine-session.j
 import type { ContentProvider } from "../content.js";
 import { fail } from "../sessions/failure.js";
 import { terminalSnapshot } from "./recovery.js";
-import { publicEvents, result } from "./summary.js";
+import { visibleFaces } from "./faces.js";
+import { meta, publicEvents, result } from "./summary.js";
 import type { Room, Token, Options, Delivery } from "./runtime-types.js";
 
 // Database transitions and their delivery must always agree on the behavior set.
@@ -77,6 +78,18 @@ export abstract class RoomRuntime {
         provisionalCoins: null,
       },
     });
+  }
+  projectedView(r: Room, user: string, seat: SeatId | null) {
+    const projected = this.envelope(r, seat);
+    return {
+      matchMeta: { ...meta(r.row, user), seat },
+      faces: {
+        ...(r.summary ? visibleFaces(r.row.openingSnapshot.faces, r.summary) : {}),
+        ...visibleFaces(r.row.openingSnapshot.faces, projected.view),
+      },
+      envelope: projected,
+      ...(r.summary ? { result: r.summary } : {}),
+    };
   }
   // Preserve the common display across checkpoints, cold reads and lease changes.
   timersFor(r: Room, state: MatchRow["stateSnapshot"]) {

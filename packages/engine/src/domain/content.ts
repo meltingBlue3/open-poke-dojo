@@ -189,6 +189,8 @@ export interface MatchRuleset {
   format?: FormatId;
   strictCombinationAdmission?: boolean;
   granular?: boolean;
+  /** Frozen at opening so older logs still consume their final promotion decision. */
+  skipDecidedPromotion?: boolean;
   version: string;
   trainerCheck?: boolean;
   deckSize: 60;

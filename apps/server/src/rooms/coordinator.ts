@@ -12,8 +12,7 @@ import type * as P from "@open-poke-dojo/protocol";
 import { digest, type ContentProvider } from "../content.js";
 import { fail } from "../sessions/failure.js";
 import { acting } from "./timers.js";
-import { meta, seatFor } from "./summary.js";
-import { visibleFaces } from "./faces.js";
+import { type meta, seatFor } from "./summary.js";
 import { RoomLifecycle } from "./room-lifecycle.js";
 import { isCompatibleVersionManifest } from "./recovery.js";
 import { startRoom } from "./start-room.js";
@@ -24,7 +23,7 @@ type StartArgs = Parameters<typeof startRoom> extends [RoomLifecycle, ...infer R
 
 export interface Coordinator {
   repo: MatchRepository;
-  submitCommand(id: string, seat: SeatId, raw: unknown): Promise<P.BattleAck>;
+  submitCommand: RoomLifecycle["submitCommand"];
   recoverAllActive(): Promise<void>;
   recoverMatch(id: string): Promise<MatchRow>;
   findCreation(
@@ -147,16 +146,7 @@ export function coordinator(
           row.seatBUserId === user
         )
           seat = acting(r.row.stateSnapshot)[0] ?? seat;
-        const projected = runtime.envelope(r, seat);
-        return {
-          matchMeta: { ...meta(r.row, user), seat },
-          faces: {
-            ...(r.summary ? visibleFaces(r.row.openingSnapshot.faces, r.summary) : {}),
-            ...visibleFaces(r.row.openingSnapshot.faces, projected.view),
-          },
-          envelope: projected,
-          ...(r.summary ? { result: r.summary } : {}),
-        };
+        return runtime.projectedView(r, user, seat);
       });
     },
     publish: (id: string) =>

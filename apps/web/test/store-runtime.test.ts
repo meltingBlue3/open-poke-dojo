@@ -148,7 +148,7 @@ test("a spectator clears activeMatch and shows the end toast on concede/timeout 
   }
 });
 
-test("an early mirror result survives a failed final view without dropping authorization mid-command", async () => {
+test.each([true, false])("early mirror result with inline final view=%s", async (inline) => {
   const { store, runtime, battle } = fixture();
   const envelope = buildBattleViewEnvelope(
     opening(example()),
@@ -172,7 +172,36 @@ test("an early mirror result survives a failed final view without dropping autho
   };
   const commandId = "pass";
   try {
+    const final = structuredClone(envelope);
+    final.observerVersion++;
+    final.view.result = { winner: "B", reason: "deck_out" };
+    final.view.window = "ended";
     vi.spyOn(apiClient, "submitMatchCommand").mockResolvedValue({
+      ...(inline
+        ? {
+            finalView: {
+              envelope: final,
+              faces: {},
+              result: summary,
+              matchMeta: {
+                matchId,
+                mode: "solo_mirror" as const,
+                seat: "A" as const,
+                format: "standard" as const,
+                roomCode: null,
+                allowSpectators: false,
+                status: "ended",
+                contentVersion: "test",
+                seatATrainerId: "a",
+                seatBTrainerId: "b",
+                seatAName: "A",
+                seatBName: "B",
+                createdAt: "",
+                endedAt: null,
+              },
+            },
+          }
+        : {}),
       matchId,
       commandId,
       status: "accepted",
@@ -188,6 +217,10 @@ test("an early mirror result survives a failed final view without dropping autho
     expect(runtime.isAuthorizedMatch(matchId, false)).toBe(true);
     expect(store.getState().lastResult).toBeNull();
     await sent;
+    if (inline) {
+      expect(apiClient.getMatchView).not.toHaveBeenCalled();
+      expect(store.getState().activeMatch?.envelope.view.result).toEqual(final.view.result);
+    }
     expect(store.getState()).toMatchObject({
       route: "result",
       commandPending: false,

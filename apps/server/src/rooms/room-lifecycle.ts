@@ -201,7 +201,7 @@ export class RoomLifecycle extends RoomRuntime {
   async load(id: string) {
     return this.rooms.get(id) ?? this.recover(id);
   }
-  async submitCommand(id: string, seat: SeatId, raw: unknown) {
+  async submitCommand(id: string, seat: SeatId, raw: unknown, httpUser?: string) {
     const e = P.ClientCommandEnvelopeSchema.parse(raw);
     if (e.matchId !== id) fail();
     return this.enqueue(id, async () => {
@@ -212,6 +212,20 @@ export class RoomLifecycle extends RoomRuntime {
           status,
           ...(actionToken ? { actionToken } : {}),
         });
+      // Only the authenticated HTTP caller may receive a private mirror projection.
+      // Use the committed room before eviction forces a full log verification.
+      const accepted = (r: Room, status: "accepted" | "idempotent_replay") => {
+        if (
+          httpUser &&
+          r.summary &&
+          r.row.mode === "solo_mirror" &&
+          httpUser === r.row.seatAUserId &&
+          httpUser === r.row.seatBUserId
+        ) {
+          return { ...reply(status), finalView: this.projectedView(r, httpUser, seat) };
+        }
+        return reply(status, this.envelope(r, seat).actionToken);
+      };
       const intent = canonical(
         "actionToken" in e
           ? e.payload
@@ -226,7 +240,7 @@ export class RoomLifecycle extends RoomRuntime {
           return reply("command_id_conflict");
         const current = this.envelope(r, seat);
         this.send.view(row, seat, current);
-        return reply("idempotent_replay", current.actionToken);
+        return accepted(r, "idempotent_replay");
       }
       const r = await this.load(id),
         { row } = r;
@@ -248,7 +262,7 @@ export class RoomLifecycle extends RoomRuntime {
       if (status === "accepted" && (await this.flush(r))) {
         this.broadcast(r);
         this.ai(r);
-        return reply(status, this.envelope(r, seat).actionToken);
+        return accepted(r, status);
       }
       return reply(status);
     });

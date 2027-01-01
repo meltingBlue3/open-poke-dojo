@@ -95,7 +95,7 @@ export async function startRoom(
   const config = {
     matchId: id,
     content: material.content,
-    rules: material.rules,
+    rules: { ...material.rules, skipDecidedPromotion: true },
     decks: material.rosters,
     random: {
       version: "xoshiro128ss-v1" as const,
