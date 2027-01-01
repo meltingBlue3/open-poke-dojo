@@ -237,7 +237,31 @@
 .metaRow {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+}
+
+.commitPill {
+  background: #edf2fa;
+  color: var(--navy);
+  border: 1px solid #d7e2f2;
+  text-decoration: none;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+a.commitPill:hover {
+  background: #e3eeff;
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.commitCode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 800;
 }
 
 .linkGrid {

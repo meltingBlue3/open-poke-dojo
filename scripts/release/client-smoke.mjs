@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 const [phase, origin, contentFile, stateFile] = process.argv.slice(2);
 const content = JSON.parse(readFileSync(contentFile));
+const release = JSON.parse(readFileSync(resolve(contentFile, "../../release.json")));
 const api = async (route, body, token) => {
   const response = await fetch(origin + "/api/" + route, {
     method: body ? "POST" : "GET",
@@ -35,6 +37,10 @@ assert.ok(page.nextCursor);
 if (phase === "before") {
   const index = await (await fetch(origin)).text();
   assert.match(index, /id="root"/);
+  const commitMeta = index.match(
+    /<meta\s+name="app-commit"\s+content="([0-9a-f]{40})"\s*\/?>/,
+  )?.[1];
+  assert.equal(commitMeta, release.commit);
   assert.equal(await (await fetch(origin + "/practice/example")).text(), index);
   const asset = index.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
   assert.ok(asset);

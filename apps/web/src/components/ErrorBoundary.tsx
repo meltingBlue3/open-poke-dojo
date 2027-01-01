@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { UiIcon } from "@open-poke-dojo/ui";
+import { formatBuildLabel } from "../buildInfo";
 import { ISSUES_URL } from "./shell/AboutModal";
 import styles from "./ErrorBoundary.module.css";
 
@@ -65,6 +66,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <span>前往 GitHub 提交问题反馈</span>
             <UiIcon name="external-link" size={12} />
           </a>
+          <p className={styles.buildMeta} data-testid="error-boundary-build-meta">
+            {formatBuildLabel()}
+          </p>
         </div>
       </div>
     );

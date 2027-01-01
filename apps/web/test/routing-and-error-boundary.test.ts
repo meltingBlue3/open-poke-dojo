@@ -58,5 +58,6 @@ describe("URL routing helpers, SEO metadata, and ErrorBoundary", () => {
     expect(fallbackMarkup).toContain("刷新页面");
     expect(fallbackMarkup).toContain("返回主页");
     expect(fallbackMarkup).toContain(ISSUES_URL);
+    expect(fallbackMarkup).toContain('data-testid="error-boundary-build-meta"');
   });
 });

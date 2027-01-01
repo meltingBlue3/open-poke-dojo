@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { setCardArtResolver } from "@open-poke-dojo/ui";
+import { formatBuildLabel } from "./buildInfo";
 import { ApiError, apiClient } from "./services/apiClient";
 import { CatalogChanged, installCatalog, setPrintFaceLoader } from "./services/catalog";
 import { catalogImage } from "./cardImages";
@@ -29,7 +30,11 @@ function renderBootError(root: HTMLElement) {
   btn.style.cssText =
     "border:none;border-radius:13px;padding:10px 22px;background:#ffc93c;color:#1b2a4a;font-weight:900;font-size:14px;cursor:pointer;";
   btn.addEventListener("click", () => window.location.reload());
-  card.append(heading, copy, btn);
+  const meta = document.createElement("p");
+  meta.textContent = formatBuildLabel();
+  meta.style.cssText =
+    "margin:16px 0 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;font-weight:700;color:#9aa5bc;";
+  card.append(heading, copy, btn, meta);
   wrap.append(card);
   root.append(wrap);
 }
