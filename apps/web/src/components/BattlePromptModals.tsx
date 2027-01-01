@@ -17,6 +17,7 @@ export interface BattlePromptModalsProps {
   animationSpeed?: "standard" | "fast";
   /** When true (live BattleScreen), board-direct prompts render on the board with zero scrim. */
   boardDirectHandled?: boolean;
+  peeking?: boolean;
   onTogglePeek?: (() => void) | undefined;
   onPeekSummaryChange?: ((summary: string) => void) | undefined;
   onSubmitDecision: (decision: Decision) => void;
@@ -29,6 +30,7 @@ export function BattlePromptModals({
   isMobile,
   animationSpeed = "standard",
   boardDirectHandled = false,
+  peeking = false,
   onTogglePeek,
   onPeekSummaryChange,
   onSubmitDecision,
@@ -42,21 +44,14 @@ export function BattlePromptModals({
     onPeekSummaryChange,
     catalog,
     envelope,
+    peeking,
   );
-  const {
-    dialogRef,
-    selectedNumbers,
-    setSelectedNumbers,
-    allocations,
-    setAllocations,
-    orderedOptions,
-    moveOrderItem,
-  } = state;
   if (!prompt || prompt.seat !== seat) return null;
   if (boardDirectHandled && isBoardDirectPrompt(prompt)) return null;
 
+  const { dialogRef, selectedNumbers, setSelectedNumbers, allocations, setAllocations } = state;
+  const { orderedOptions, moveOrderItem } = state;
   const promptMeta = envelope.view.promptMeta;
-  const prizeAction = promptMeta?.prizeAction;
   const selfPlayer = envelope.view.players[seat];
   const peekButton = (
     <PeekToggleButton
@@ -72,7 +67,7 @@ export function BattlePromptModals({
     return (
       <PrizePromptModal
         key={`${seat}-${prompt.generation}`}
-        prizeAction={prizeAction}
+        prizeAction={promptMeta?.prizeAction}
         prompt={prompt}
         catalog={catalog}
         faceUpPrizes={prizePlayer.faceUpPrizes}

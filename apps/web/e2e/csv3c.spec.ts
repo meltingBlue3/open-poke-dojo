@@ -168,8 +168,14 @@ test("CSV3C exports play across private choices, a reload and the Lost Zone", as
   await play(page, "幻象之门");
   await expect(field).toContainText("每种属性最多 1 张");
   const energy = (name: string) => field.locator(`.search-card-tile [data-card-name="${name}"]`);
+  const activeEnergy = (name: string) =>
+    field.locator(`.search-card-tile:not([data-disabled="true"]) [data-card-name="${name}"]`);
   await energy("基本水能量").first().click();
-  await expect(energy("基本水能量")).toHaveCount(1);
+  await expect(activeEnergy("基本水能量")).toHaveCount(1);
+  await expect(
+    field.locator('.search-card-tile[data-disabled="true"] [data-card-name="基本水能量"]').first(),
+  ).toBeVisible();
+  await captureBattle(page, "search-bucket-disabled");
   await energy("基本超能量").first().click();
   await submit(page, field.getByTestId("deck-search-confirm-btn"));
   await expect(guide).toContainText("基本水能量");

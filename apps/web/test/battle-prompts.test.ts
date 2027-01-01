@@ -252,7 +252,10 @@ for (const mobile of [false, true]) {
       mobile,
     );
     expect(tag).toContain("联手宝可梦或联手支援者");
-    expect(tag).toContain("加入手牌");
+    expect(tag).toContain("不选择");
+    expect(modal({ zone: "deck", filterDesc: "tag_team", min: 1, max: 2 }, mobile)).toContain(
+      "加入手牌",
+    );
 
     const distinct = modal(
       {
@@ -407,6 +410,11 @@ test.each([false, true])(
     const generator = modal({ ...top, filterDesc: "attach_top_energy_shuffle" }, mobile);
     expect(generator).toContain("其余洗回牌库");
     expect(generator).not.toContain("其余加入手牌");
-    expect(modal({ ...top, filterDesc: "search_deck_top" }, mobile)).toContain("确认并重洗余牌");
+    const deckTop = modal({ ...top, filterDesc: "search_deck_top" }, mobile);
+    expect(deckTop).toContain("展示所选牌，洗切余牌后置于牌库顶");
+    expect(deckTop).toContain("不选择");
+    expect(
+      modal({ ...top, filterDesc: "search_deck_top", min: 1, allowZero: false }, mobile),
+    ).toContain("确认并重洗余牌");
   },
 );

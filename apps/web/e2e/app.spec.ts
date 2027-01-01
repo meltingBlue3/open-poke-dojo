@@ -1246,14 +1246,18 @@ gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL },
   const resolveSearchModal = async (preferredNames: string[]) => {
     const modal = page.getByTestId("deck-search-modal");
     if (!(await modal.isVisible().catch(() => false))) return;
-    if (isMobile) {
-      await assertMobileFormFontSizes(page, "battle-card-search-modal");
-    }
+    await expect(modal.locator("input")).toHaveCount(0);
     const confirm = page.getByTestId("deck-search-confirm-btn");
+    const selectableLabel = modal.locator(".prompt-section-label.mint");
+    const beforeLabelBox = await selectableLabel.boundingBox();
     if (await confirm.isEnabled()) {
       await expect(confirm).toHaveText("不选择");
       await expect(confirm).not.toHaveClass(/prompt-primary-btn/);
       await capture("empty-search");
+    }
+    const sortBtn = modal.getByTestId("search-sort-name-btn");
+    if ((await sortBtn.count()) > 0) {
+      await expect(sortBtn).toHaveAttribute("aria-pressed", "false");
     }
     let picked = false;
     for (const name of preferredNames) {
@@ -1268,6 +1272,11 @@ gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL },
       const firstCand = modal.locator(".search-card-tile [data-card-print-id]").first();
       if ((await firstCand.count()) > 0) await firstCand.click();
     }
+    const afterLabelBox = await selectableLabel.boundingBox();
+    if (beforeLabelBox && afterLabelBox) {
+      expect(Math.abs(afterLabelBox.y - beforeLabelBox.y)).toBeLessThanOrEqual(2);
+    }
+    await capture("picked-search");
     await waitCmd(() => page.getByTestId("deck-search-confirm-btn").click());
   };
 

@@ -76,10 +76,29 @@ const SELECTION_LABELS: Record<string, { title: string; confirm: string }> = {
   field_lost_zone: { title: "选择道具或竞技场", confirm: "放入放逐区" },
   field_discard: { title: "选择场上的卡牌", confirm: "放入弃牌区" },
   discard_opponent_energy: { title: "选择对手战斗宝可梦身上要弃置的能量", confirm: "弃置能量" },
+  discard_attached_energy: { title: "弃置附着能量", confirm: "确认弃置" },
+  discard_energy: { title: "选择要弃置的能量", confirm: "确认弃置" },
+  discard_special_energy: { title: "选择要弃置的特殊能量", confirm: "确认弃置" },
+  discard_typed_energy: { title: "选择要弃置的能量", confirm: "确认弃置" },
+  detach_equipment: { title: "选择要弃置的附着卡", confirm: "确认弃置" },
+  shuffle_energy: { title: "选择要洗回牌库的能量", confirm: "洗回牌库" },
+  move_energy: { title: "选择要转移的能量", confirm: "选择移出能量" },
+  transfer_energy: { title: "选择要转移的能量", confirm: "确认转移" },
   attach_effect_energy: { title: "选择要附着的能量", confirm: "选择能量" },
   return_pokemon_cost: { title: "选择要交换回牌库的宝可梦", confirm: "放回牌库" },
   discard_energy_units: { title: "弃置附着能量", confirm: "确认弃置" },
   move_basic_energy: { title: "选择要转移的基本能量", confirm: "选择移出能量" },
+  pokemon: { title: "检索宝可梦", confirm: "加入手牌" },
+  basic_pokemon: { title: "检索基础宝可梦", confirm: "加入手牌" },
+  item: { title: "检索物品卡", confirm: "加入手牌" },
+  supporter: { title: "检索支援者", confirm: "加入手牌" },
+  pokemon_tool: { title: "检索宝可梦道具", confirm: "加入手牌" },
+  stadium: { title: "检索竞技场", confirm: "加入手牌" },
+  trainer: { title: "检索训练家卡", confirm: "加入手牌" },
+  energy: { title: "检索能量卡", confirm: "加入手牌" },
+  basic_energy: { title: "检索基本能量", confirm: "加入手牌" },
+  special_energy: { title: "检索特殊能量", confirm: "加入手牌" },
+  one_per_category: { title: "分类检索卡牌", confirm: "加入手牌" },
   fire_energy: { title: "检索火能量", confirm: "加入手牌" },
   gx_pokemon: { title: "检索宝可梦GX", confirm: "加入手牌" },
   ultra_beast: { title: "检索究极异兽", confirm: "加入手牌" },
@@ -95,6 +114,12 @@ const SELECTION_LABELS: Record<string, { title: string; confirm: string }> = {
   bench_basic: { title: "选择备战宝可梦", confirm: "放入备战区" },
   basic_pokemon_or_energy: { title: "选择基础宝可梦或基本能量", confirm: "加入手牌" },
   inspect_opponent: { title: "查看对手手牌", confirm: "洗回对手牌库" },
+  inspect_hand: { title: "查看对手手牌", confirm: "确认选择" },
+  inspect_hand_bottom: { title: "查看对手手牌", confirm: "放回对手牌库底" },
+  inspect_hand_bottom_pokemon: { title: "查看对手手牌，选择宝可梦", confirm: "放回对手牌库底" },
+  inspect_hand_bench_basic: { title: "查看对手手牌，选择基础宝可梦", confirm: "放入对手备战区" },
+  inspect_prizes: { title: "查看奖赏卡", confirm: "确认选择" },
+  evolve_from_deck_target: { title: "选择要进化的己方宝可梦", confirm: "确认目标" },
   attach_deck_energy: { title: "选择要附着的基本能量", confirm: "确认选择" },
   look_supporter: { title: "查看牌库顶，选择支援者", confirm: "确认并洗牌" },
   bench_named: { title: "选择备战宝可梦", confirm: "放入备战区" },
@@ -115,6 +140,8 @@ export function selectionLabels(p: PlayerPrompt) {
     if (p.filterDesc === "recover_hand") return { title: "弃牌区回收", confirm: "回收到手牌" };
     return { title: "弃牌区选择", confirm: "确认选择" };
   }
+  if (p.zone === "attachment") return { title: "选择附着卡牌", confirm: "确认选择" };
+  if (p.zone === "prizes") return { title: "查看奖赏卡", confirm: "确认选择" };
   if (p.filterDesc === "evolve_bench")
     return { title: "选择要进化的备战宝可梦", confirm: "确认目标" };
   if (p.filterDesc === "evolve_from_deck")
