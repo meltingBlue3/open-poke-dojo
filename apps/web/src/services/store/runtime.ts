@@ -145,6 +145,7 @@ export class StoreRuntime {
   }
   isAuthorizedMatch(matchId: string, isSpectatorView: boolean): boolean {
     const state = this.get();
+    if (state.lastResult?.matchId === matchId) return false;
     if (
       this.expectedMatchIds.has(matchId) ||
       state.onlineMatchId === matchId ||

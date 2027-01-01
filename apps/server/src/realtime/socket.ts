@@ -33,6 +33,8 @@ export function delivery(io: IO, complete: (id: string) => void): Delivery {
       // Two seats can belong to one account. Never broadcast either hand to
       // the shared personal room. Each client fetches its selected projection.
       if (r.mode === "solo_mirror" && s) {
+        // All tabs receive the public result. A change notice would trigger a cold read.
+        if (r.status === "ended") return;
         io.to(personal(r.seatATrainerId)).emit("battle:changed", { matchId: r.id, seat: s });
         return;
       }

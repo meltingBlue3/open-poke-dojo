@@ -9,8 +9,11 @@ export function battleHandlers({ set, get, runtime, battle }: StoreContext): Rem
     onConnect: () => {
       set({ serverOnline: true, realtimeStatus: "connected" });
       const active = get().activeMatch;
-      if (active?.mode === "solo_mirror" && !active.ended)
-        void battle.refreshBoard(active.matchId, active.activeSeat).catch(() => undefined);
+      if (active && get().lastResult?.matchId !== active.matchId) {
+        if (active.ended || active.isSpectator) battle.recoverResult(active.matchId);
+        else if (active.mode === "solo_mirror" && !get().commandPending)
+          void battle.refreshBoard(active.matchId, active.activeSeat).catch(() => undefined);
+      }
     },
     onDisconnect: () => {
       if (!get().authToken) return;

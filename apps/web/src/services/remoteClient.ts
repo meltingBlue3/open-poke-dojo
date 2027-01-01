@@ -11,6 +11,7 @@ import type {
 } from "@open-poke-dojo/protocol";
 import {
   apiClient,
+  type CommandResponse,
   getApiBaseUrl,
   type ServerDeckShare,
   type ServerFriend,
@@ -261,12 +262,21 @@ class RemoteRealtimeClient {
 
   public async sendBattleCommand(
     command: ClientCommandEnvelope,
-  ): Promise<{ ack: BattleAck; viaHttp: boolean }> {
+    signal: AbortSignal,
+  ): Promise<{ ack: CommandResponse; viaHttp: boolean }> {
     const sock = this.socket;
     if (sock && sock.connected) {
       try {
         const ack = await new Promise<BattleAck>((resolve, reject) => {
           const timer = setTimeout(() => reject(new Error("socket ack timeout")), 4000);
+          signal.addEventListener(
+            "abort",
+            () => {
+              clearTimeout(timer);
+              reject(signal.reason);
+            },
+            { once: true },
+          );
           sock.emit("battle:command", command, (reply) => {
             clearTimeout(timer);
             resolve(reply);
@@ -277,7 +287,8 @@ class RemoteRealtimeClient {
         // Fall through to HTTP command endpoint
       }
     }
-    const ack = await apiClient.submitMatchCommand(command.matchId, command);
+    signal.throwIfAborted();
+    const ack = await apiClient.submitMatchCommand(command.matchId, command, undefined, signal);
     return { ack, viaHttp: true };
   }
 }
