@@ -2,7 +2,7 @@ import "./components/builder/deckWorkbench.css";
 import "./components/shell/clientCore.css";
 import { CatalogRecovery } from "./components/CatalogRecovery";
 import { useEffect, useState } from "react";
-import { battleSpeed } from "./hooks/battle/fx/timing";
+import { battleSpeed, CLOSING_MS } from "./hooks/battle/fx/timing";
 import { closingLabel } from "./hooks/battle/fx/lifecycle";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
@@ -44,7 +44,7 @@ function BattleBoard() {
   // board, and skip this transition for resumed results or other finish reasons.
   useEffect(() => {
     if (!closing) return;
-    const timer = window.setTimeout(() => setFinished(true), 760 * speed);
+    const timer = window.setTimeout(() => setFinished(true), CLOSING_MS * speed);
     return () => window.clearTimeout(timer);
   }, [closing, speed]);
   if (route === "result" && !closing) return <ResultScreen />;

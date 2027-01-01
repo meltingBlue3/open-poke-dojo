@@ -76,6 +76,10 @@ export interface ServerMatchViewResponse {
   result?: MatchResultSummary;
 }
 
+export type CommandResponse = BattleAck & {
+  finalView?: ServerMatchViewResponse & { result: MatchResultSummary };
+};
+
 export interface ServerHistoryItem extends ServerMatchMeta {
   faces: PublicCardFaces;
   result: MatchResultSummary;
@@ -373,8 +377,8 @@ export const apiClient = {
     matchId: string,
     command: ClientCommandEnvelope,
     seat?: SeatId,
-  ): Promise<BattleAck> {
-    return request<BattleAck>(
+  ): Promise<CommandResponse> {
+    return request<CommandResponse>(
       `/api/matches/${encodeURIComponent(matchId)}/commands${seat ? "?as=" + seat : ""}`,
       {
         method: "POST",

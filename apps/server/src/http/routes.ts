@@ -225,8 +225,9 @@ export function routes(
   );
   app.post(match + "/commands", async (r) => {
     const id = param(r, "matchId"),
-      seat = await game.authorize(id, (await me(r)).userId, false, seatQuery.parse(r.query).as);
-    return game.submitCommand(id, seat!, r.body);
+      user = (await me(r)).userId,
+      seat = await game.authorize(id, user, false, seatQuery.parse(r.query).as);
+    return game.submitCommand(id, seat!, r.body, user);
   });
   app.post(match + "/concede", async (r) => {
     const id = param(r, "matchId"),

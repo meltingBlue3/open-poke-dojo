@@ -110,12 +110,17 @@ it("T34 Boomerang", () => {
 it("T35 Prize_batch", () => {
   const s = challenge(18);
   finish(18, s);
-  const last = lastPrize();
-  expect(pick(last, 0).result?.winner).toBe("draw");
-  const promoted = pick(last, 1);
-  expect(currentPrompt(promoted).kind).toBe("promote");
-  expect(answer(promoted, { kind: "promote", bench: 0 }).result?.winner).toBe("A");
 });
+it.each([true, false])(
+  "T35 last prize opportunity precedes victory (skipDecidedPromotion=%s)",
+  (skipDecidedPromotion) => {
+    const last = lastPrize(skipDecidedPromotion);
+    expect(pick(last, 0).result?.winner).toBe("draw");
+    const promoted = pick(last, 1);
+    expect(currentPrompt(promoted).kind).toBe("promote");
+    expect(answer(promoted, { kind: "promote", bench: 0 }).result?.winner).toBe("A");
+  },
+);
 it("T36 Embrace", () => {
   const s = challenge(19);
   finish(19, s);
@@ -339,7 +344,7 @@ it("T17 all victory combinations are symmetric", () => {
   }
 });
 
-function lastPrize() {
+function lastPrize(skipDecidedPromotion: boolean) {
   const c = config(
     [
       "cn:209",
@@ -366,6 +371,7 @@ function lastPrize() {
   const basic = lookup(c.content, "cn:209"),
     attacker = lookup(c.content, "cn:31030");
   if (basic.category !== "pokemon" || attacker.category !== "pokemon") throw Error();
+  c.rules.skipDecidedPromotion = skipDecidedPromotion;
   basic.prizes = 5;
   attacker.attacks.find((a) => a.id === "lethal")!.a5Effect = [
     { kind: "sequence", forEach: "self", nodes: [{ kind: "place_counter", count: 17 }] },

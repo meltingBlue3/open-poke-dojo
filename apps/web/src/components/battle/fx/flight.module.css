@@ -80,9 +80,9 @@
   filter: drop-shadow(0 0 12px #ffca41b3);
 }
 
-/* Land the entire final selection just before the 760ms result transition. */
+/* Land the entire final selection just before the result transition. */
 .layer[data-ending] .flight[data-fx="prize"] {
-  --duration: calc(720ms - var(--delay));
+  --duration: calc(var(--ending-prize) - var(--delay));
 }
 
 .flight[data-fx="opening"] {

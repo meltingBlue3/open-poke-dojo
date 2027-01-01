@@ -79,7 +79,7 @@ describe("revealTiming", () => {
         { kind: "prize", owner: "self", from: "self:prize5", to: "self:hand5", delay: 60 },
         true,
       ),
-    ).toMatchObject({ duration: 660, delay: 60, hand: true });
+    ).toMatchObject({ duration: 380, delay: 60, hand: true });
 
     expect(
       revealTiming(

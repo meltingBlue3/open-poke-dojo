@@ -112,8 +112,8 @@ releaseTest(23)(
     await expect(result).toBeVisible();
     const frame = await page.evaluate(() => (window as ObservedWindow).closingFrame);
     expect(frame).toMatchObject({ inert: true, label: "牌库已空" });
-    expect(frame?.elapsed).toBeGreaterThanOrEqual(isMobile ? 320 : 730);
-    expect(frame?.elapsed).toBeLessThan(isMobile ? 750 : 1250);
+    expect(frame?.elapsed).toBeGreaterThanOrEqual(isMobile ? 195 : 450);
+    expect(frame?.elapsed).toBeLessThan(isMobile ? 550 : 750);
     await expect(page.getByTestId("battle-fx")).toHaveCount(0);
     await expect(page.getByTestId("result-title")).toHaveText(/^席位 [AB] · 终局验证 胜出$/);
     await expect(page.getByTestId("result-reason")).toContainText("回合开始时无法抽牌");
@@ -165,7 +165,21 @@ async function takePair(page: Page, first: number, mobile: boolean) {
   await slot(first + 1).click();
   await expect(confirm).toBeEnabled();
   if (!first) await captureBattle(page, "prize-pair");
+  const response = page.waitForResponse((r) => r.url().includes("/commands?as="));
   await submit(page, confirm);
+  const { finalView } = await (await response).json();
+  if (first !== 4) {
+    expect(finalView).toBeUndefined();
+    return;
+  }
+  expect(finalView.envelope).toMatchObject({
+    observerRole: { role: "player", seat: "A" },
+    prompt: null,
+    legalActions: [],
+    view: { result: { winner: "A" }, players: { B: { hand: null } } },
+  });
+  expect(finalView.result.winner).toBe("A");
+  expect(JSON.stringify(finalView)).not.toMatch(/commitVersion|openingSnapshot|actionToken/);
 }
 
 // Seed 399 deals A one Basic and B three. Each knockout yields two prizes.
@@ -234,12 +248,12 @@ releaseTest(399)(
     }
     await expect(board).toHaveAttribute("data-closing", "true");
     await captureBattle(page, "final-prize");
-    await expectFx(page, "prize", { from: "self:prize4", flips: true, duration: 720 });
-    await expectFx(page, "prize", { from: "self:prize5", flips: true, duration: 660, delay: 60 });
+    await expectFx(page, "prize", { from: "self:prize4", flips: true, duration: 440 });
+    await expectFx(page, "prize", { from: "self:prize5", flips: true, duration: 380, delay: 60 });
     await expect(result).toBeVisible();
     const frame = await page.evaluate(() => (window as ObservedWindow).closingFrame);
     expect(frame).toMatchObject({ inert: true, label: "奖赏卡已取完" });
-    expect(frame?.elapsed).toBeGreaterThanOrEqual(730);
+    expect(frame?.elapsed).toBeGreaterThanOrEqual(450);
     await expect(page.getByTestId("battle-fx")).toHaveCount(0);
   },
 );

@@ -153,8 +153,32 @@ test("a cold observer waits for an atomic commit, keeps the writer lease and rep
     }
     await act(seat, turn === 1 ? { kind: "pass" } : { kind: "attack", attack: "slot.bite" });
   }
-  await act("B", { kind: "prize", slot: 0 });
+  const finalCommand = {
+    matchId: id,
+    commandId: randomUUID(),
+    expectedPromptGeneration: (await view("B")).prompt!.generation,
+    payload: { type: "decision", decision: { kind: "prize", slot: 0 } },
+  };
+  const readLog = vi.spyOn(one.coordinator.repo, "getMatchReplay");
+  const { status, finalView } = await client(path + "/commands?as=B", finalCommand);
+  expect(status).toBe("accepted");
+  expect(readLog).not.toHaveBeenCalled();
+  readLog.mockRestore();
+  expect(finalView).toMatchObject({
+    matchMeta: { seat: "B", status: "ended" },
+    envelope: {
+      observerRole: { role: "player", seat: "B" },
+      prompt: null,
+      legalActions: [],
+      view: { players: { A: { hand: null } }, result: { winner: "B" } },
+    },
+    result: { winner: "B" },
+  });
   const cold = api(two, token);
+  const retry = await cold(path + "/commands?as=B", finalCommand);
+  expect(retry.status).toBe("idempotent_replay");
+  expect(retry.finalView.envelope).toEqual(finalView.envelope);
+  expect(retry.finalView.result).toEqual(finalView.result);
   expect((await cold(path + "/replay")).result.winner).toBe("B");
   await left.db.execute(sql`update match_presentation_events set turn=turn+1 where match_id=${id}`);
   await cold(path + "/replay", undefined, "GET", 409);

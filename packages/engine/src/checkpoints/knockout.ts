@@ -28,23 +28,24 @@ export function collectKnockouts(tx: EngineTx) {
   prizeOps.capPrizes(tx);
 }
 
-export function settleBoard(tx: EngineTx): "continue" | void {
+export function settleBoard(tx: EngineTx, resumed?: "promotion"): "continue" | void {
   const s = tx.s,
     { A, B } = s.players;
   if (boardOps.capacity(tx)) return;
   const taker = s.pendingPrizes[0];
   if (taker) return flowOps.ask(tx, "prize", [taker.seat]);
+  const P = A.prizes.every((x) => !x.card);
+  const Q = B.prizes.every((x) => !x.card);
+  // Keep both choices of a double KO. A bench still counts as a surviving board
+  // even when a one-sided prize win makes selecting the replacement immaterial.
+  const decided =
+    s.config.rules.skipDecidedPromotion && !resumed && P !== Q && (P ? A.active : B.active);
   const next = s.extraTurnQueue[0] ?? other(s.current);
   for (const a of [next, other(next)]) {
     const p = s.players[a];
-    if (!p.active && p.bench.length) return flowOps.ask(tx, "promote", [a]);
+    if (!decided && !p.active && p.bench.length) return flowOps.ask(tx, "promote", [a]);
   }
-  const facts = {
-    P: A.prizes.every((x) => !x.card),
-    Q: B.prizes.every((x) => !x.card),
-    X: !A.active,
-    Y: !B.active,
-  };
+  const facts = { P, Q, X: !board(A).length, Y: !board(B).length };
   prizeOps.victory(tx, facts);
   const winner = victory(facts);
   if (winner === "continue") return winner;
