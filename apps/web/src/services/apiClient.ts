@@ -367,9 +367,14 @@ export const apiClient = {
     return request<{ history: ServerHistoryItem[] }>("/api/matches/history");
   },
 
-  getMatchView(matchId: string, seat?: SeatId): Promise<ServerMatchViewResponse> {
+  getMatchView(
+    matchId: string,
+    seat?: SeatId,
+    signal?: AbortSignal,
+  ): Promise<ServerMatchViewResponse> {
     return request<ServerMatchViewResponse>(
       `/api/matches/${encodeURIComponent(matchId)}/view${seat ? "?as=" + seat : ""}`,
+      signal ? { signal } : {},
     );
   },
 
@@ -377,12 +382,14 @@ export const apiClient = {
     matchId: string,
     command: ClientCommandEnvelope,
     seat?: SeatId,
+    signal?: AbortSignal,
   ): Promise<CommandResponse> {
     return request<CommandResponse>(
       `/api/matches/${encodeURIComponent(matchId)}/commands${seat ? "?as=" + seat : ""}`,
       {
         method: "POST",
         body: command,
+        ...(signal ? { signal } : {}),
       },
     );
   },

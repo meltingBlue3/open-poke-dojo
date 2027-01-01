@@ -17,7 +17,7 @@ function fetchMissingMeta(
   cachedMeta: ServerMatchMeta | null,
 ): void {
   // Fetch full match metadata once per matchId so real player & deck names appear
-  if (!cachedMeta && state.serverOnline && state.authToken) {
+  if (!cachedMeta && state.serverOnline && state.authToken && !envelope.view.result) {
     const gen = runtime.sessionGeneration;
     const tok = state.authToken;
     void apiClient
@@ -26,7 +26,7 @@ function fetchMissingMeta(
         if (!runtime.isSessionCurrent(gen, tok)) return;
         runtime.matchMetaCache.set(envelope.matchId, matchMeta);
         const latest = get().activeMatch;
-        if (latest && latest.matchId === envelope.matchId) {
+        if (latest && !latest.ended && latest.matchId === envelope.matchId) {
           set({
             activeMatch: buildRemoteSnapshot(
               latest.envelope,
@@ -52,7 +52,6 @@ function navigation(
   forceRoute: AppRoute | undefined,
   cachedMeta: ServerMatchMeta | null,
   isNewMatch: boolean,
-  isSpectator: boolean,
 ) {
   const shouldAutoNavigate =
     Boolean(forceRoute) ||
@@ -65,16 +64,7 @@ function navigation(
 
   const isPaused = cachedMeta?.status === "paused_unresolved";
   const targetRoute: AppRoute =
-    forceRoute ??
-    (isPaused
-      ? "battle"
-      : snapshot.ended
-        ? isSpectator
-          ? "battle"
-          : "result"
-        : envelope.view.turn > 0
-          ? "battle"
-          : "prematch");
+    forceRoute ?? (isPaused || snapshot.ended || envelope.view.turn > 0 ? "battle" : "prematch");
   return { shouldAutoNavigate, isPaused, targetRoute };
 }
 
@@ -117,7 +107,6 @@ export function applyRemoteBattleView(
     forceRoute,
     cachedMeta,
     isNewMatch,
-    isSpectator,
   );
 
   set({
@@ -151,7 +140,7 @@ function reconnectBattle(
   if (isSpectator) {
     remoteClient.setReconnectContext({
       matchId: null,
-      spectateRoomCode: state.spectatingRoomCode,
+      spectateRoomCode: snapshot.ended ? null : state.spectatingRoomCode,
     });
   } else {
     remoteClient.setReconnectContext({

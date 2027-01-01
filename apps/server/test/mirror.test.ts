@@ -98,7 +98,14 @@ async function search(hit: boolean) {
     const finish = await cold.act("A", { kind: "select_cards", cards: [] });
     expect((await user(path + "/commands?as=A", finish)).status).toBe("idempotent_replay");
     snapshots.push(await outside());
+    const terminal: string[] = [];
+    const tab = await player(server, await server.listen(0), token);
+    for (const socket of server.io.sockets.sockets.values())
+      socket.onAnyOutgoing((event, ...args) => terminal.push(JSON.stringify([event, ...args])));
     await user(path + "/concede?as=B", {});
+    expect(terminal.join("")).toContain("battle:result");
+    expect(terminal.join("")).not.toMatch(/battle:changed|battle:view|"hand"|searchRef/);
+    tab.socket.close();
     const replay = await api(server, watcher.token)(path + "/replay");
     expect(replay.events.filter((e: { type: string }) => e.type === "deckShuffled")).toHaveLength(
       1,

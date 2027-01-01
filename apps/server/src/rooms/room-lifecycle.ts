@@ -212,15 +212,13 @@ export class RoomLifecycle extends RoomRuntime {
           status,
           ...(actionToken ? { actionToken } : {}),
         });
-      // Only the authenticated HTTP caller may receive a private mirror projection.
+      // Only return a private projection to the authenticated owner of this seat.
       // Use the committed room before eviction forces a full log verification.
       const accepted = (r: Room, status: "accepted" | "idempotent_replay") => {
         if (
           httpUser &&
           r.summary &&
-          r.row.mode === "solo_mirror" &&
-          httpUser === r.row.seatAUserId &&
-          httpUser === r.row.seatBUserId
+          httpUser === (seat === "A" ? r.row.seatAUserId : r.row.seatBUserId)
         ) {
           return { ...reply(status), finalView: this.projectedView(r, httpUser, seat) };
         }
