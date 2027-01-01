@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
 import { EnergyIcon, UiIcon } from "@open-poke-dojo/ui";
+import { APP_BUILD_INFO, getCommitUrl } from "../buildInfo";
 import { imageUrl } from "../cardImages";
 import { Emblem } from "../components/Brand";
 import { useDojoStore } from "../services/dojoStore";
 import { useIsMobile } from "../hooks/useViewport";
+import styles from "./LoginScreen.module.css";
 
 const SHOWCASE_CARDS = [
   ["cn:19577", "轰鸣月ex"],
@@ -280,6 +282,32 @@ function LoginAuthFields({
   );
 }
 
+function LoginBuildMeta() {
+  const commitUrl = getCommitUrl(APP_BUILD_INFO.commit);
+  return (
+    <div className={styles.buildMeta} data-testid="login-build-meta">
+      <span>v{APP_BUILD_INFO.version}</span>
+      <span aria-hidden="true">·</span>
+      {commitUrl ? (
+        <a
+          href={commitUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.commitLink}
+          title={`完整提交：${APP_BUILD_INFO.commit}`}
+          data-testid="login-commit-hash"
+        >
+          <code className={styles.commitCode}>{APP_BUILD_INFO.commitLabel}</code>
+        </a>
+      ) : (
+        <code className={styles.commitCode} data-testid="login-commit-hash">
+          {APP_BUILD_INFO.commitLabel}
+        </code>
+      )}
+    </div>
+  );
+}
+
 export function LoginScreen() {
   const isMobile = useIsMobile();
   const loginWithAccount = useDojoStore((s) => s.loginWithAccount);
@@ -356,12 +384,14 @@ export function LoginScreen() {
       {isMobile ? (
         <form className="m-login-sheet" onSubmit={(e) => void handleSubmit(e)}>
           {fields}
+          <LoginBuildMeta />
         </form>
       ) : (
         <div className="login-pane">
           <form className="login-card" onSubmit={(e) => void handleSubmit(e)}>
             {fields}
           </form>
+          <LoginBuildMeta />
         </div>
       )}
       {previewEntry && (

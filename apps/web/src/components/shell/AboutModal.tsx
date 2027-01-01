@@ -1,15 +1,16 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { UiIcon } from "@open-poke-dojo/ui";
+import { APP_BUILD_INFO, APP_VERSION, getCommitUrl, ISSUES_URL, REPO_URL } from "../../buildInfo";
 import { catalog } from "../../services/catalog";
 import { Emblem } from "../Brand";
 import styles from "./ShellInfoModals.module.css";
 
-export const REPO_URL = "https://github.com/meltingBlue3/open-poke-dojo";
-export const ISSUES_URL = "https://github.com/meltingBlue3/open-poke-dojo/issues";
-export const APP_VERSION = "0.1.0";
+export { APP_VERSION, ISSUES_URL, REPO_URL };
 
 export function AboutModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const commitUrl = getCommitUrl(APP_BUILD_INFO.commit);
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -54,6 +55,25 @@ export function AboutModal({ open, onClose }: { open: boolean; onClose: () => vo
         <div className={styles.body}>
           <div className={styles.metaRow}>
             <span className="pill pill-blue">应用 v{APP_VERSION}</span>
+            {commitUrl ? (
+              <a
+                href={commitUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`pill ${styles.commitPill}`}
+                title={`完整提交：${APP_BUILD_INFO.commit}`}
+                data-testid="about-commit-hash"
+              >
+                <span>提交</span>
+                <code className={styles.commitCode}>{APP_BUILD_INFO.commitLabel}</code>
+                <UiIcon name="external-link" size={11} />
+              </a>
+            ) : (
+              <span className={`pill ${styles.commitPill}`} data-testid="about-commit-hash">
+                <span>提交</span>
+                <code className={styles.commitCode}>{APP_BUILD_INFO.commitLabel}</code>
+              </span>
+            )}
             <span className="pill pill-ok" data-testid="about-content-version">
               卡池 {catalog.contentVersion}
             </span>

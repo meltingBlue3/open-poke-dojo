@@ -1,7 +1,7 @@
 ---
 owner: maintainers
 status: active
-last_reviewed: 2026-12-31
+last_reviewed: 2027-01-01
 ---
 
 # 在隔离的 Linux 测试机上安装与回退
@@ -12,7 +12,7 @@ last_reviewed: 2026-12-31
 
 1. 在 Actions → **Linux test release** → **Run workflow** 选择已评审且包含本工作流的提交所在分支，内容版本留空则按该提交的 `content/source/release.json` 确定性现编现验；填写历史冻结版本号则选用该提交 `content/packages/` 中对应的包。核对运行的 commit SHA。PR 构建使用临时合并提交，仅用于验收；部署请使用已审查分支的手动运行。
 2. 从成功运行下载 `opd-linux-x64-…` artifact 并解开外层 ZIP。内有以 Git SHA 和内容版本命名的 tar.gz、SHA-256 文件和 `install.py`。在运行摘要中独立核对 **tar.gz 摘要**（不是 GitHub 外层 ZIP 的 digest）；同包的摘要文件不是签名。未发布 GitHub Release，也不会连接测试机。Actions 产物保留 7 天，需要长期保留的版本请自行妥善归档。
-3. 在 Linux 构建机复现时，用 [Node 版本文件](../../deploy/linux/node-version) 中的精确版本和 pnpm 10.34.5 运行 `bash scripts/release/build.sh`（指定历史版本可加第一个参数，留空默认当前源码版）。发布直接从唯一入库真相源 `content/source/` 校验锁并编译，无需提交新版编译产物；日常本地使用 `pnpm content:check`、`pnpm content:build`，产物落到 Git 忽略的 `artifacts/packages/<version>.json`，九个历史测试包冻结不变。构建只读取 `git archive HEAD`，不会打入未提交修改。包内 `release.json` 记录提交、内容文件摘要、锁文件摘要和工具版本。运行依赖含相对链接，请用 tarball 传输，不要单独复制 node_modules 或只拷贝 dist。
+3. 在 Linux 构建机复现时，用 [Node 版本文件](../../deploy/linux/node-version) 中的精确版本和 pnpm 10.34.5 运行 `bash scripts/release/build.sh`（指定历史版本可加第一个参数，留空默认当前源码版）。发布直接从唯一入库真相源 `content/source/` 校验锁并编译，无需提交新版编译产物；日常本地使用 `pnpm content:check`、`pnpm content:build`，产物落到 Git 忽略的 `artifacts/packages/<version>.json`，九个历史测试包冻结不变。构建只读取 `git archive HEAD`，不会打入未提交修改，并通过 `VITE_GIT_COMMIT` 将当前提交 SHA 注入前端产物与首页 `<meta name="app-commit">`。包内 `release.json` 记录提交、内容文件摘要、锁文件摘要和工具版本。运行依赖含相对链接，请用 tarball 传输，不要单独复制 node_modules 或只拷贝 dist。
 
 ## 首次安装
 
@@ -39,7 +39,7 @@ cat "$root/current/release.json"
 
 ## 验收与资源观察
 
-从测试客户端打开真实 HTTPS 地址，确认训练家入口和卡图；刷新深链接，并检查浏览器没有跨域或混合内容请求。打开 `/api/health` 应得到 `{"ok":true,"driver":"pg"}`。这个成功响应本身不能证明每次请求检查了数据库；另用一次测试账号注册开局、重启新测试单元后重进同一局确认真实持久化。不要在共享库执行写入型烟测。
+从测试客户端打开真实 HTTPS 地址，确认训练家入口、前端展示的提交短哈希（登录页底部、关于弹窗或首页 `<meta name="app-commit">`）与目标 `release.json` 一致，并检查卡图；刷新深链接，并检查浏览器没有跨域或混合内容请求。打开 `/api/health` 应得到 `{"ok":true,"driver":"pg"}`。这个成功响应本身不能证明每次请求检查了数据库；另用一次测试账号注册开局、重启新测试单元后重进同一局确认真实持久化。不要在共享库执行写入型烟测。
 
 GitHub 工作流在临时目录解包，启动仅在随机回环端口监听、使用一次性密码的独立 PostgreSQL，再经临时 HTTPS Caddy 检查 SPA/JS、图片路径隔离、API、Socket.IO 轮询与 WSS，建立双边试牌，重启 Node 后检查同一会话、对局视角和幂等开局。停机期间还会[切换前端版本再回退](../../scripts/release/check-web-switch.sh)，检查旧脚本和样式、首页与深链接的缓存验证、缺失资源的 404。它不启动真正的 systemd 单元，不代表目标系统证书、权限、防火墙、真机浏览器或并发容量已验收。
 

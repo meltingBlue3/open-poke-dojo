@@ -6,6 +6,19 @@ test.describe("Header, Guide/About, URL Routing, Deep Links & Account Security",
     page,
   }, testInfo) => {
     const isMobile = testInfo.project.name.includes("mobile");
+    await page.goto("/");
+
+    // Build commit hash is embedded in HTML meta and visible on the login screen before auth
+    const metaCommit = await page.locator('meta[name="app-commit"]').getAttribute("content");
+    expect(metaCommit).toMatch(/^[0-9a-f]{40}$/);
+    const shortCommit = metaCommit!.slice(0, 7);
+    const expectedCommitUrl = `https://github.com/meltingBlue3/open-poke-dojo/commit/${metaCommit}`;
+
+    const loginCommit = page.getByTestId("login-commit-hash");
+    await expect(loginCommit).toBeVisible();
+    await expect(loginCommit).toHaveText(shortCommit);
+    await expect(loginCommit).toHaveAttribute("href", expectedCommitUrl);
+
     await registerTrainer(page, "顶栏检查员");
 
     // Semantic header exists on both viewports and displays the active page title
@@ -29,6 +42,10 @@ test.describe("Header, Guide/About, URL Routing, Deep Links & Account Security",
     await expect(aboutModal).toBeVisible();
     await expect(aboutModal).toContainText("MIT License");
     await expect(aboutModal).toContainText("The Pokémon Company");
+    const aboutCommit = page.getByTestId("about-commit-hash");
+    await expect(aboutCommit).toBeVisible();
+    await expect(aboutCommit).toContainText(shortCommit);
+    await expect(aboutCommit).toHaveAttribute("href", expectedCommitUrl);
     await expect(page.getByTestId("about-content-version")).toBeVisible();
     await expect(page.getByTestId("about-github-link")).toHaveAttribute(
       "href",

@@ -30,7 +30,7 @@ cd "$tmp/source"
 }
 # Always build the Web app with same-origin routes, without Turbo's cached environment.
 pnpm install --frozen-lockfile
-VITE_API_BASE_URL='' VITE_CARD_ART_BASE_URL='' VITE_CARD_ART_ROOT=/card-art pnpm -r run build
+VITE_API_BASE_URL='' VITE_CARD_ART_BASE_URL='' VITE_CARD_ART_ROOT=/card-art VITE_GIT_COMMIT="$commit" pnpm -r run build
 if [[ $content_mode == source ]]; then
   pkg="$tmp/content-package.json"
   node tools/card-content/dist/cli.js build --input content/source --out "$pkg"
