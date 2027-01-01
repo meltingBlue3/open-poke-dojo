@@ -1,0 +1,31 @@
+.cancelBtn {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.28);
+  white-space: nowrap;
+}
+
+.cancelBtn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.44);
+  color: #ffffff;
+}
+
+.cancelBtn:active:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.confirmBtn {
+  white-space: nowrap;
+  transition:
+    transform 0.12s ease,
+    filter 0.14s ease;
+}
+
+.confirmBtn:disabled {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: rgba(241, 245, 255, 0.65);
+  box-shadow: none;
+}

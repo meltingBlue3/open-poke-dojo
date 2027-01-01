@@ -1,7 +1,7 @@
 ---
 owner: product-ui
 status: design-baseline
-last_reviewed: 2026-12-31
+last_reviewed: 2027-01-01
 ---
 
 # UI 设计系统规范
@@ -20,7 +20,7 @@ last_reviewed: 2026-12-31
 | **字体栈**         | `"PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif`                                                                                                                                                       |
 | **表单字号基线**   | `--input-font-size: 16px`、`--input-font-size-compact: 16px`（默认收口到 `.field-control` 及全局文本输入基线，杜绝 iOS WebKit 聚焦自动放大）；仅在 `@media (min-width: 768px) and (pointer: fine)` 下分别降密为 `14px` / `13px` |
 | **标准卡牌宽高比** | `--ratio: 1.3967`（高 / 宽，严格匹配真实 PTCG 实体卡比例）                                                                                                                                                                      |
-| **图标约束**       | **全站零 Emoji**：所有导航、操作、状态灯、信号/电池、属性与训练家头像必须使用纯 SVG 矢量或几何图形                                                                                                                              |
+| **图标约束**       | 纯 SVG 矢量与几何图形（复用 `@open-poke-dojo/ui` `UiIcon` 等原语，见 [ADR-0008](../adr/0008-card-first-zero-emoji-ui-language.md)；全站零 Emoji 由 ESLint `dojo/no-emoji` 与文档检查自动守卫）                                  |
 | **视觉原则**       | 极简卡面主导，拒绝重复卡面说明的文字副栏与冗余空槽标签                                                                                                                                                                          |
 
 桌面 PNG 从 favicon 品牌图形导出：红色渐变铺满不透明画布，精灵球置于 maskable 安全区内，外轮廓由系统裁切。已添加的旧快捷方式若未更新图标，需移除后重新添加。配置依据见 [Apple 桌面图标说明](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html)与 [Manifest 图标及安全区说明](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Define_app_icons)。
@@ -194,26 +194,44 @@ Web 桌面端应用外壳（`/home`、`/play`、`/decks`、`/builder`、`/galler
 
 ---
 
-## 7. 浮层红线、共享原语选用与视觉自查
+## 7. 浮层红线、语义原语与视觉自查
 
 ### 7.1 浮层与文档流红线
 
-1. **必须脱离文档流**：所有下拉选择器、筛选浮层、菜单、气泡与弹窗必须通过共享 Portal 浮层原语（`AnchoredPopover` 等）渲染到 `document.body`，并使用第 2.3 节语义 `--z-*` Token，不得依赖局部父容器的层叠上下文。
+1. **必须脱离文档流**：所有下拉选择器、筛选浮层、菜单、气泡与弹窗必须通过共享浮层/弹窗原语（`AnchoredPopover` 经 Portal 渲染至 `document.body`，`ModalDialog` 经全屏遮罩层或 Portal 脱离文档流）并使用第 2.3 节语义 `--z-*` Token，不得依赖局部父容器的层叠上下文。
 2. **严禁文档流挤压与容器裁切**：禁止使用普通文档流元素条件渲染展开面板导致下方或相邻内容发生位移（layout push）；同时禁止把浮层留在带 `overflow: hidden / clip / auto` 的祖先容器内部而被裁切。
 3. **视口避让与键盘无障碍**：锚定浮层必须根据触发元素 `getBoundingClientRect()` 动态定位，底部空间不足时自动向上翻转、左右越界时贴边收束并兼顾移动端安全区，在窗口 `resize` 与祖先滚动时同步更新位置；同时支持外部点击关闭、`Escape` 仅关闭最顶层浮层并恢复焦点至触发器、以及 `aria-expanded` / `aria-controls` 关联。
 
 ### 7.2 通用组件与原语选用对照表
 
-新增或修改前端控件前先查本表；优先复用或扩展共享原语，禁止绕过原语手搓浮层、图标或空状态：
+新增或修改前端控件前先查本表；优先复用或扩展共享原语，禁止绕过原语手搓按钮层级、弹窗、浮层、图标或空状态：
 
-| UI 场景                    | 首选共享组件 / 原语                                                      | 位置                                              | 使用约定与禁区                                                                 |
-| :------------------------- | :----------------------------------------------------------------------- | :------------------------------------------------ | :----------------------------------------------------------------------------- |
-| 锚定浮层 / 下拉 / 筛选浮层 | `AnchoredPopover`                                                        | `@open-poke-dojo/ui`                              | 通过 `createPortal(..., document.body)` 渲染；支持嵌套浮层、自动翻转与视口收束 |
-| 赛制选择器                 | `FormatPicker`                                                           | `apps/web/src/components/FormatPicker.tsx`        | 基于 `AnchoredPopover` 封装分组检索与键盘导航，禁止另起内联赛制下拉            |
-| 弹窗 / 抽屉 / 卡面详情     | `CardZoomModal` / `CatalogPrintDetail` / `useDrawerSwipe`                | `@open-poke-dojo/ui` · `apps/web/src/components/` | 全屏检卡用 `CardZoomModal`；仅图鉴详情用原生 `<dialog>`；新弹窗/抽屉用 `--z-*` |
-| 图标 / 属性 / 头像 / 硬币  | `UiIcon` / `EnergyIcon` / `TrainerAvatar` / `StatusBadgeSvg` / `CoinSvg` | `@open-poke-dojo/ui`                              | 全站零 Emoji；缺图标时先扩展 `UiIcon`，严禁粘贴 Unicode Emoji                  |
-| 空状态与目录异常恢复       | `EmptyState` / `CatalogRecovery`                                         | `apps/web/src/components/`                        | 统一空态文案、图标与行动按钮，避免各屏手写零散空态占位块                       |
-| 实卡卡面与卡组封面         | `CardFace` / `CardBackSvg` / `DeckFanCover`                              | `@open-poke-dojo/ui` · `apps/web/src/components/` | 统一复用 `--ratio: 1.3967` 与卡图解析管线，禁止绕过 `CardFace` 手拼卡面 DOM    |
+| UI 场景                    | 首选共享组件 / 原语                                                      | 位置                                              | 使用约定与禁区                                                                                 |
+| :------------------------- | :----------------------------------------------------------------------- | :------------------------------------------------ | :--------------------------------------------------------------------------------------------- |
+| 按钮与语义动作             | `Button`                                                                 | `@open-poke-dojo/ui`                              | 显式声明 `intent`（`primary` / `secondary` / `ghost` / `danger`）与 `size`，禁止手写无语义按钮 |
+| 模态弹窗容器               | `ModalDialog`                                                            | `@open-poke-dojo/ui`                              | 统一 `--z-modal` 遮罩、标题栏、栈顶 `Escape` 关闭与安全区，取代局部手写遮罩弹窗                |
+| 二次确认弹窗               | `ConfirmDialog`                                                          | `@open-poke-dojo/ui`                              | 基于 `ModalDialog` 封装安全确认（`default`）与破坏性确认（`danger`），内置主次配对与警示徽章   |
+| 决策与选项动作组           | `DecisionActions`                                                        | `@open-poke-dojo/ui`                              | 区分非对称确认（`mode="confirm"`）与对称分支（`mode="symmetric"`），禁止将引擎选项拍平为等权列 |
+| 锚定浮层 / 下拉 / 筛选浮层 | `AnchoredPopover`                                                        | `@open-poke-dojo/ui`                              | 通过 `createPortal(..., document.body)` 渲染；支持嵌套浮层、自动翻转与视口收束                 |
+| 赛制选择器                 | `FormatPicker`                                                           | `apps/web/src/components/FormatPicker.tsx`        | 基于 `AnchoredPopover` 封装分组检索与键盘导航，禁止另起内联赛制下拉                            |
+| 检卡放大 / 抽屉 / 印刷详情 | `CardZoomModal` / `CatalogPrintDetail` / `useDrawerSwipe`                | `@open-poke-dojo/ui` · `apps/web/src/components/` | 全屏 3D 检卡用 `CardZoomModal`；仅图鉴详情用原生 `<dialog>`；新抽屉复用 `--z-drawer`           |
+| 图标 / 属性 / 头像 / 硬币  | `UiIcon` / `EnergyIcon` / `TrainerAvatar` / `StatusBadgeSvg` / `CoinSvg` | `@open-poke-dojo/ui`                              | 统一复用纯 SVG 原语；缺图标时先扩展 `UiIcon`                                                   |
+| 空状态与目录异常恢复       | `EmptyState` / `CatalogRecovery`                                         | `apps/web/src/components/`                        | 统一空态文案、图标与行动按钮，避免各屏手写零散空态占位块                                       |
+| 实卡卡面与卡组封面         | `CardFace` / `CardBackSvg` / `DeckFanCover`                              | `@open-poke-dojo/ui` · `apps/web/src/components/` | 统一复用 `--ratio: 1.3967` 与卡图解析管线，禁止绕过 `CardFace` 手拼卡面 DOM                    |
+
+#### 动作意图与决策层级
+
+交互动作必须通过语义意图与视觉权重清晰传达主次，避免等权堆叠或危险误导：
+
+- **4 种按钮意图（`Button` `intent`）**：
+  - `primary`：高强调主推进动作（`--yellow` 实心按钮）；同一决策或弹窗内至多 1 个，禁止用于破坏性操作。
+  - `secondary`：常规可选操作、对称分支选项，以及破坏性确认中的安全退路（白底 `--surface` + `--line` 描边）。
+  - `ghost`：低侵入取消/跳过动作（透明底 + `--ink2` 文字），用于默认确认的取消或可选效果的退让跳过。
+  - `danger`：破坏性或不可逆操作（`--coral` / `--coral-d` 实心白字），用于投降、删除卡组、注销账号等，禁止伪装成 `primary`。
+- **3 种决策形态（`DecisionActions` / `ConfirmDialog`）**：
+  - `confirm`（`tone="default"`，默认非对称确认）：`DecisionActions` 主推进动作居先（`primary`）+ 弱化取消/跳过居后（`ghost`）；`ConfirmDialog` 底部双列左取消（`ghost`）右确认（`primary`），适用于可选效果发动或常规提交。
+  - `confirm`（`tone="danger"`，破坏性确认）：安全退路居先（`secondary`）+ 珊瑚红警示动作居后（`danger`），降低误触风险。
+  - `symmetric`（对称分支）：所有选项等权（`secondary`，支持 `column` 列表或 `grid` 网格），适用于先手/后手、硬币正反或无主次之分的分支效果；严禁将底层引擎选项数组直接拍平为等权列表来掩盖非对称确认。
 
 ### 7.3 交互态截图与读图自查流程
 
@@ -241,5 +259,6 @@ Web 桌面端应用外壳（`/home`、`/play`、`/decks`、`/builder`、`/galler
 3. **实际读图与核查清单**：生成截图后必须实际打开/读取 Web（`1280×800`）与 Mobile（`390×844`）两张图像，逐项确认：
    - 浮层已脱离文档流，展开前后下方或相邻区块无布局挤压；
    - 浮层完整落在视口内，无 `overflow` 裁切、无非预期遮挡、无水平溢出；
-   - 移动端文本输入字号保持 `--input-font-size: 16px` 基线，无 Emoji 漏网；
+   - 决策与确认态语义清晰：触发上下文可见，主/次/弱化/危险按钮视觉权重与玩家意图一致；
+   - 移动端文本输入字号保持 `--input-font-size: 16px` 基线；
    - 在最终交付报告中写明核查的页面/交互态及双端视觉结论；严禁提交截图产物。

@@ -399,69 +399,6 @@
   margin: 4px 6px;
 }
 
-/* Shared Deck Modals (Export / Delete / Import) */
-.deck-modal-shade {
-  z-index: var(--z-modal);
-}
-
-.deck-modal-card {
-  width: min(92vw, 440px);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.deck-export-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  background: var(--surface2);
-  padding: 4px;
-  border-radius: 11px;
-}
-
-.deck-modal-desc {
-  margin: 0;
-  font-size: 13.5px;
-  color: var(--navy);
-  line-height: 1.55;
-}
-
-.deck-modal-warn {
-  margin: 0;
-  font-size: 12.5px;
-  color: var(--coral-d);
-  background: #fff3f3;
-  border: 1px solid #ffd5d7;
-  padding: 8px 10px;
-  border-radius: 10px;
-}
-
-.deck-modal-hint {
-  margin: 0;
-  font-size: 13px;
-  color: var(--ink2);
-  padding: 14px 12px;
-  background: var(--surface2);
-  border-radius: 11px;
-  text-align: center;
-}
-
-.deck-modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.import-status-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12.5px;
-  color: var(--ink2);
-}
-
 /* Desktop Viewport Workbench */
 .w-body.builder-body {
   overflow: hidden;

@@ -1,8 +1,15 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { Decision, PlayerPrompt } from "@open-poke-dojo/engine";
-import { bindHorizontalWheel, CardFace, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
+import {
+  bindHorizontalWheel,
+  Button,
+  CardFace,
+  UiIcon,
+  type CardPresentation,
+} from "@open-poke-dojo/ui";
 import type { BattleCatalog } from "../../../utils/battleHud";
 import type { BattlePlayerView } from "../battleTypes";
+import styles from "./HandDiscardTray.module.css";
 
 function handTrayLabels(filterDesc: string | undefined) {
   switch (filterDesc) {
@@ -192,15 +199,16 @@ export function HandDiscardTray({
         </div>
         <div className="prompt-hd-actions">
           {peekButton}
-          <button
-            type="button"
+          <Button
+            intent="primary"
+            size="sm"
             data-testid="hand-tray-confirm-btn"
             disabled={!validCount}
             onClick={() => onSubmitDecision({ kind: "select_cards", cards: selectedStrings })}
-            className="prompt-primary-btn compact"
+            className={styles.confirmBtn}
           >
             {tray.confirm}
-          </button>
+          </Button>
         </div>
       </div>
       <div

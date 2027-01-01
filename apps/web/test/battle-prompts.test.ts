@@ -1,13 +1,18 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { readPackage } from "@open-poke-dojo/cards";
-import type { PlayerPrompt } from "@open-poke-dojo/engine";
+import type { EffectNode, MatchState, PlayerPrompt } from "@open-poke-dojo/engine";
 import { buildBattleViewEnvelope } from "@open-poke-dojo/protocol";
 import { example, opening } from "../../../packages/test-utils/src/index.js";
 import { BattlePromptModals } from "../src/components/BattlePromptModals";
+import { BattleAuxModals } from "../src/components/battle/BattleAuxModals";
+import { resolveDecisionPresentation } from "../src/components/battle/prompts/decisionPresentation";
+import { PreMatchOrderStage } from "../src/components/prematch/PreMatchOrderStage";
+import type { PreMatchModel } from "../src/components/prematch/usePreMatchState";
 import {
   describeBoardPromptTitle,
   describePeekSummary,
@@ -80,7 +85,7 @@ for (const isMobile of [false, true]) {
     expect(modal({ zone: "deck", min: 1 }, isMobile)).toContain("确认检索");
     const optional = modal({ zone: "deck", min: 0, allowZero: true }, isMobile);
     expect(optional).toContain("不选择");
-    expect(optional).toContain("btn btn-line search-confirm");
+    expect(optional).toContain('data-intent="secondary"');
     expect(modal({ zone: "bench", filterDesc: "evolve_bench" }, isMobile)).toContain(
       "选择要进化的备战宝可梦",
     );
@@ -407,6 +412,8 @@ test.each([false, true])(
     expect(choose).toContain("弃置并补抽 1 张");
     expect(choose).toContain("加入手牌");
     expect(choose).toContain("基本超能量");
+    expect(choose).toContain('data-decision-mode="symmetric"');
+    expect(choose).not.toContain('data-action-intent="primary"');
     const generator = modal({ ...top, filterDesc: "attach_top_energy_shuffle" }, mobile);
     expect(generator).toContain("其余洗回牌库");
     expect(generator).not.toContain("其余加入手牌");
@@ -418,3 +425,389 @@ test.each([false, true])(
     ).toContain("确认并重洗余牌");
   },
 );
+
+describe("Phase 2 battle decision presentation & sibling UX fixes", () => {
+  for (const mobile of [false, true]) {
+    test(`optional prompts render asymmetric confirm hierarchy with primary before ghost and source card (${mobile ? "mobile" : "desktop"})`, () => {
+      const reasons = [
+        "optional_named_ability",
+        "optional_search",
+        "optional_energy",
+        "optional_inspect_bench",
+        "optional_draw",
+        "optional_effect",
+      ] as const;
+
+      for (const reason of reasons) {
+        const html = modal({ kind: "choose_option", reason, options: [0, 1] }, mobile, {
+          promptMeta: { sourcePrint: "cn:20703", reason },
+        });
+        expect(html).toContain('data-decision-mode="confirm"');
+        expect(html).toContain('data-decision-tone="default"');
+        expect(html).toContain('data-testid="prompt-source-card"');
+        expect(html).toContain(pool.catalog["cn:20703"]!.name);
+        const primaryPos = html.indexOf('data-action-intent="primary"');
+        const ghostPos = html.indexOf('data-action-intent="ghost"');
+        expect(primaryPos).toBeGreaterThan(-1);
+        expect(ghostPos).toBeGreaterThan(primaryPos);
+        expect(html).not.toContain(reason);
+        expect(html).not.toContain("选项 1");
+      }
+    });
+
+    test(`empty-bench optional_shuffle_source uses danger tone with safe option before danger option (${mobile ? "mobile" : "desktop"})`, () => {
+      const dangerHtml = modal(
+        { kind: "choose_option", reason: "optional_shuffle_source", options: [0, 1] },
+        mobile,
+        { promptMeta: { sourcePrint: "cn:20703" } },
+      );
+      expect(dangerHtml).toContain('data-decision-mode="confirm"');
+      expect(dangerHtml).toContain('data-decision-tone="danger"');
+      const stayPos = dangerHtml.indexOf("留在场上");
+      const shuffleLossPos = dangerHtml.indexOf("洗回牌库（将判负）");
+      expect(stayPos).toBeGreaterThan(-1);
+      expect(shuffleLossPos).toBeGreaterThan(stayPos);
+      const secondaryPos = dangerHtml.indexOf('data-action-intent="secondary"');
+      const dangerPos = dangerHtml.indexOf('data-action-intent="danger"');
+      expect(secondaryPos).toBeGreaterThan(-1);
+      expect(dangerPos).toBeGreaterThan(secondaryPos);
+
+      const liveActive = envelope.view.players.A.active!;
+      const safeHtml = modal(
+        { kind: "choose_option", reason: "optional_shuffle_source", options: [0, 1] },
+        mobile,
+        {
+          players: {
+            ...envelope.view.players,
+            A: { ...envelope.view.players.A, bench: [liveActive] },
+          },
+        },
+      );
+      expect(safeHtml).toContain('data-decision-mode="symmetric"');
+      expect(safeHtml).not.toContain('data-decision-tone="danger"');
+    });
+
+    test(`reroll and resolve prompts localize all tokens and catalog printIds cleanly (${mobile ? "mobile" : "desktop"})`, () => {
+      const rerollHtml = modal(
+        { kind: "resolve", reason: "reroll", options: ["keep", "reroll"] },
+        mobile,
+        { provisionalCoins: [true, false] },
+      );
+      expect(rerollHtml).toContain("硬币重掷判定");
+      expect(rerollHtml).toContain('data-decision-mode="symmetric"');
+      expect(rerollHtml).toContain("保持当前结果");
+      expect(rerollHtml).toContain("发动重掷");
+      expect(rerollHtml).not.toContain("选项 1（keep）");
+      expect(rerollHtml).not.toMatch(/\bkeep\b/);
+
+      const designationHtml = modal(
+        { kind: "resolve", reason: "designation", options: ["heads", "tails", "decline"] },
+        mobile,
+      );
+      expect(designationHtml).toContain("正面");
+      expect(designationHtml).toContain("反面");
+      expect(designationHtml).toContain("不发动 / 保持原状");
+      expect(designationHtml).not.toMatch(/\b(heads|tails|decline)\b/);
+
+      const borrowHtml = modal(
+        { kind: "resolve", reason: "borrow", options: ["decline", "cn:20703"] },
+        mobile,
+      );
+      expect(borrowHtml).toContain(pool.catalog["cn:20703"]!.name);
+      expect(borrowHtml).toContain("不发动 / 保持原状");
+      expect(borrowHtml).not.toContain("cn:20703）");
+    });
+
+    test(`BattleAuxModals uses danger ConfirmDialog for concede and default ConfirmDialog for attack (${mobile ? "mobile" : "desktop"})`, () => {
+      const baseProps = {
+        isMobile: mobile,
+        isSpectator: false,
+        catalog: pool.catalog,
+        selfPlayer: envelope.view.players.A,
+        logs: [],
+        logFilter: "全部",
+        onChangeLogFilter: () => {},
+        sidebarTab: "detail" as const,
+        onChangeSidebarTab: () => {},
+        mobileSheetOpen: false,
+        onCloseMobileSheet: () => {},
+        inspectorEl: null,
+        costTrayCardRef: null,
+        costTrayDiscards: [],
+        requiredCostDiscards: 0,
+        matchingCostAction: undefined,
+        onToggleCostDiscard: () => {},
+        onCancelCostTray: () => {},
+        onConfirmCostTray: () => {},
+        zoneModal: null,
+        onCloseZoneModal: () => {},
+        legalActions: [],
+        animationSpeed: "standard" as const,
+        askAttack: false,
+        aim: false,
+        onSetSystem: () => {},
+        onClearSystemAndAttack: () => {},
+        onToggleFastAnim: () => {},
+        onToggleAskAttack: () => {},
+        onToggleAim: () => {},
+        onConcede: () => {},
+        onFireAction: () => {},
+        onZoomCard: () => {},
+      };
+
+      const concedeHtml = renderToStaticMarkup(
+        createElement(BattleAuxModals, {
+          ...baseProps,
+          system: "concede",
+          confirmAttack: null,
+        }),
+      );
+      expect(concedeHtml).toContain('data-confirm-tone="danger"');
+      expect(concedeHtml).toContain('data-intent="danger"');
+      expect(concedeHtml).not.toContain('data-intent="primary"');
+      expect(concedeHtml).toContain('data-testid="confirm-battle-action"');
+      expect(concedeHtml).toContain("投降后本局将立即判负，无法撤销。");
+
+      const attackHtml = renderToStaticMarkup(
+        createElement(BattleAuxModals, {
+          ...baseProps,
+          system: null,
+          confirmAttack: { kind: "attack", attack: "D1791" },
+        }),
+      );
+      expect(attackHtml).toContain('data-confirm-tone="default"');
+      expect(attackHtml).toContain('data-intent="primary"');
+      expect(attackHtml).not.toContain('data-intent="danger"');
+      expect(attackHtml).toContain('data-testid="confirm-battle-action"');
+      expect(attackHtml).toContain("使用招式");
+
+      const settingsHtml = renderToStaticMarkup(
+        createElement(BattleAuxModals, {
+          ...baseProps,
+          isTouchInput: true,
+          system: "settings",
+          confirmAttack: null,
+        }),
+      );
+      expect(settingsHtml).toContain('aria-label="对战设置"');
+      expect(settingsHtml).toContain('data-modal-size="sm"');
+      expect(settingsHtml).toContain('data-testid="settings-concede-btn"');
+      expect(settingsHtml).toContain('data-intent="danger"');
+
+      const costTrayHtml = renderToStaticMarkup(
+        createElement(BattleAuxModals, {
+          ...baseProps,
+          costTrayCardRef: "hand-card-1",
+          costTrayDiscards: [],
+          requiredCostDiscards: 2,
+          system: null,
+          confirmAttack: null,
+        }),
+      );
+      expect(costTrayHtml).toContain('data-testid="ultra-ball-discard-tray"');
+      expect(costTrayHtml).toContain('data-intent="ghost"');
+      expect(costTrayHtml).toContain('data-intent="primary"');
+      expect(costTrayHtml).not.toContain("prompt-primary-btn");
+    });
+
+    test(`GenericPromptFallbacks render via ModalDialog, DecisionActions, and Button (${mobile ? "mobile" : "desktop"})`, () => {
+      const liveActive = envelope.view.players.A.active!;
+      const promoteHtml = modal({ kind: "promote", options: [0] }, mobile, {
+        players: {
+          ...envelope.view.players,
+          A: { ...envelope.view.players.A, bench: [liveActive] },
+        },
+      });
+      expect(promoteHtml).toContain('data-testid="promote-modal"');
+      expect(promoteHtml).toContain('aria-label="选择备战宝可梦上场"');
+      expect(promoteHtml).toContain('data-modal-size="md"');
+
+      const targetHtml = modal(
+        { kind: "select_target", options: ["A:active:0", "B:active:0"] },
+        mobile,
+      );
+      expect(targetHtml).toContain('data-testid="select-target-modal"');
+      expect(targetHtml).toContain('data-decision-mode="symmetric"');
+      expect(targetHtml).not.toContain("prompt-option-btn");
+
+      const allocHtml = modal(
+        { kind: "allocate_counters", options: ["B:active:0"], total: 2, maxPerTarget: 2 },
+        mobile,
+      );
+      expect(allocHtml).toContain('aria-label="分配伤害指示物"');
+      expect(allocHtml).toContain('data-intent="primary"');
+      expect(allocHtml).not.toContain("prompt-primary-btn");
+    });
+
+    test(`PreMatchOrderStage renders symmetric first/second decision actions (${mobile ? "mobile" : "desktop"})`, () => {
+      const mockModel = {
+        isMobile: mobile,
+        account: { cosmetics: { coinId: "classic-gold" } },
+        dispatchBattleDecision: () => {},
+        coinSpinning: false,
+        seat: "A",
+        selfName: "测试训练家",
+        prompt: { seat: "A", generation: 1, kind: "order", options: ["first", "second"], max: 1 },
+      } as unknown as PreMatchModel & { prompt: NonNullable<PreMatchModel["prompt"]> };
+
+      const html = renderToStaticMarkup(createElement(PreMatchOrderStage, { model: mockModel }));
+      expect(html).toContain('data-decision-mode="symmetric"');
+      expect(html).toContain('data-testid="choose-first-btn"');
+      expect(html).toContain('data-testid="choose-second-btn"');
+      expect(html.match(/data-action-intent="secondary"/g)).toHaveLength(2);
+      expect(html).not.toContain('data-action-intent="primary"');
+      expect(html).not.toContain("btn-navy");
+      expect(html).not.toContain("btn-y");
+    });
+  }
+
+  test("card-pool guard: every optional effect in content/source/cards projects and presents cleanly without raw English keys or 选项 1", () => {
+    const cardsDir = fileURLToPath(new URL("../../../content/source/cards", import.meta.url));
+    const files = readdirSync(cardsDir)
+      .filter((f) => f.endsWith(".json"))
+      .sort();
+
+    type OptionalEntry = {
+      file: string;
+      name: string;
+      hasQuotaGroup: boolean;
+      node: Extract<EffectNode, { kind: "optional" }>;
+    };
+    const entries: OptionalEntry[] = [];
+
+    const collect = (val: unknown, file: string, name: string, hasQuotaGroup: boolean): void => {
+      if (!val || typeof val !== "object") return;
+      if (Array.isArray(val)) {
+        for (const item of val) collect(item, file, name, hasQuotaGroup);
+        return;
+      }
+      const rec = val as Record<string, unknown>;
+      if (rec.kind === "optional" && Array.isArray(rec.nodes)) {
+        entries.push({
+          file,
+          name,
+          hasQuotaGroup,
+          node: rec as unknown as Extract<EffectNode, { kind: "optional" }>,
+        });
+      }
+      for (const child of Object.values(rec)) collect(child, file, name, hasQuotaGroup);
+    };
+
+    for (const file of files) {
+      const raw = JSON.parse(readFileSync(`${cardsDir}/${file}`, "utf8")) as {
+        revisions?: {
+          definition: {
+            name: string;
+            abilities?: { quota?: unknown; activation?: unknown }[];
+            attacks?: unknown[];
+            effect?: unknown;
+          };
+        }[];
+      };
+      for (const rev of raw.revisions ?? []) {
+        const def = rev.definition;
+        for (const ab of def.abilities ?? []) {
+          const hasGroup = Boolean(
+            ab.quota && typeof ab.quota === "object" && "group" in (ab.quota as object),
+          );
+          collect(ab.activation, file, def.name, hasGroup);
+        }
+        collect(def.attacks, file, def.name, false);
+        collect(def.effect, file, def.name, false);
+      }
+    }
+
+    expect(entries.length).toBeGreaterThanOrEqual(40);
+
+    const controlReasonOf = (
+      node: Extract<EffectNode, { kind: "optional" }>,
+      hasQuotaGroup: boolean,
+    ): string | undefined => {
+      if (hasQuotaGroup || node.usageGroup) return "optional_named_ability";
+      if (node.nodes.some((x) => x.kind === "inspect_hand" && x.destination === "bench"))
+        return "optional_inspect_bench";
+      if (node.nodes.some((x) => x.kind === "attach_deck_energy")) return "optional_energy";
+      if (
+        node.nodes.some(
+          (x) =>
+            x.kind === "remove_field_card" && x.targets.length === 1 && x.targets[0] === "stadium",
+        )
+      )
+        return "optional_stadium_discard";
+      if (node.nodes.some((x) => x.kind === "search_deck")) return "optional_search";
+      if (node.nodes.some((x) => x.kind === "return_pokemon" && x.destination === "deck"))
+        return "optional_shuffle_source";
+      return undefined;
+    };
+
+    for (const entry of entries) {
+      const persistedReason = controlReasonOf(entry.node, entry.hasQuotaGroup);
+      const basePrompt: PlayerPrompt = {
+        seat: "A",
+        generation: 1,
+        kind: "choose_option",
+        options: [0, 1],
+        max: 1,
+        ...(persistedReason ? { reason: persistedReason } : {}),
+      };
+
+      // Run through real engine visibility projection (`buildBattleViewEnvelope` -> `project`).
+      const cloned: MatchState = structuredClone(state);
+      const sourceInstance = cloned.players.A.active!.layers.at(-1)!.cards[0]!;
+      cloned.stack.push({
+        frameId: `guard-${entry.file}`,
+        parentFrameId: null,
+        rootActionId: `guard-${entry.file}`,
+        controller: "A",
+        actor: "A",
+        window: "M",
+        sourceCards: [sourceInstance],
+        nodes: [entry.node],
+        stepIndex: 0,
+        locals: [],
+        costCommitted: true,
+        disposedSources: [],
+        returnTarget: "M",
+      });
+      cloned.next = {
+        type: "decision",
+        group: { generation: 1, opened: 1, prompts: [basePrompt], sealed: {} },
+      };
+
+      const projectedEnv = buildBattleViewEnvelope(
+        cloned,
+        { role: "player", seat: "A" },
+        "solo_mirror",
+        () => "guard",
+      );
+      expect(projectedEnv.prompt).not.toBeNull();
+      const effectiveReason = projectedEnv.view.promptMeta?.reason ?? projectedEnv.prompt!.reason;
+      expect(
+        effectiveReason,
+        `${entry.file} (${entry.name}) missing projected reason`,
+      ).toBeTruthy();
+
+      const pres = resolveDecisionPresentation(
+        projectedEnv.prompt!,
+        "A",
+        projectedEnv,
+        pool.catalog,
+      );
+      expect(pres.title, `${entry.file} title`).toBeTruthy();
+      expect(pres.subtitle, `${entry.file} subtitle`).toBeTruthy();
+      expect(pres.actions.mode, `${entry.file} mode`).toBe("confirm");
+
+      const texts = [
+        pres.title,
+        pres.subtitle ?? "",
+        pres.actions.mode === "confirm" ? pres.actions.primary.label : "",
+        pres.actions.mode === "confirm" ? pres.actions.secondary.label : "",
+      ].join(" | ");
+      expect(texts, `${entry.file} leaked raw key`).not.toMatch(
+        /\b(optional_[a-z_]+|keep|decline|reroll|heads|tails)\b/u,
+      );
+      expect(texts, `${entry.file} fell back to 选项 1`).not.toContain("选项 1");
+      expect(texts, `${entry.file} fell back to 选择结算选项`).not.toContain("选择结算选项");
+    }
+  });
+});

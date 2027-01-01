@@ -2,7 +2,7 @@ import styles from "./CardSearchPromptModal.module.css";
 import type { MouseEvent, ReactNode, RefObject } from "react";
 import type { Decision, PlayerPrompt } from "@open-poke-dojo/engine";
 import { fitsCardSelection } from "@open-poke-dojo/engine";
-import { CardFace, type CardPresentation } from "@open-poke-dojo/ui";
+import { Button, CardFace, type CardPresentation } from "@open-poke-dojo/ui";
 import type { BattleCatalog } from "../../../utils/battleHud";
 import type { BattlePlayerView } from "../battleTypes";
 import { selectionLabels } from "./promptShared";
@@ -149,19 +149,16 @@ export function CardSearchPromptModal({
           </div>
           <div className={styles.actions}>
             {peekButton}
-            <button
-              type="button"
+            <Button
+              intent={skip ? "secondary" : "primary"}
+              size="sm"
               data-testid="deck-search-confirm-btn"
               disabled={!validCount}
               onClick={() => onSubmitDecision({ kind: "select_cards", cards: selectedStrings })}
-              className={
-                skip
-                  ? `btn btn-line search-confirm ${styles.confirmBtn}`
-                  : `prompt-primary-btn search-confirm ${styles.confirmBtn}`
-              }
+              className={styles.confirmBtn}
             >
               {skip ? (prompt.zone === "prizes" ? "仅重洗" : "不选择") : confirm}
-            </button>
+            </Button>
           </div>
         </div>
 

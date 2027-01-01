@@ -74,7 +74,7 @@
     :global(.pm-slot-btn):global(.bench-slot) {
     width: min(11vw, 44px);
   }
-  .screen :global(.pm-confirm-bar):not(:has(:global(.pm-decline-btn))) {
+  .screen :global(.pm-confirm-bar):not(:has([data-testid="decline-placement-btn"])) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
   }

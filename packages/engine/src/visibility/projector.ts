@@ -146,7 +146,10 @@ function visiblePrompt(s: Position, seat: SeatId | null) {
   return prompt;
 }
 
-function applyTargetMeta(meta: PromptMeta, prompt: PlayerPrompt, frame: Frame, step: EffectNode) {
+function applyStepMeta(meta: PromptMeta, prompt: PlayerPrompt, frame: Frame, step: EffectNode) {
+  if (prompt.kind === "choose_option" && !prompt.reason && step.kind === "optional")
+    meta.reason = step.nodes[0]?.kind === "draw_cards" ? "optional_draw" : "optional_effect";
+  if (prompt.kind !== "select_target") return;
   if (prompt.targetSeat) meta.targetSeat = prompt.targetSeat;
   else if (step.kind === "return_pokemon") meta.targetSeat = frame.controller;
   else if (step.kind === "switch_active")
@@ -184,7 +187,7 @@ function promptMetadata(s: Position, prompt: PlayerPrompt | null, print: Print):
   }
   if (isEffectPrompt && frame.sourceCards[0])
     meta.sourcePrint = print(turnEndSource(s, frame)?.card ?? frame.sourceCards[0]);
-  if (prompt.kind === "select_target" && step) applyTargetMeta(meta, prompt, frame, step);
+  if (step) applyStepMeta(meta, prompt, frame, step);
   applyEffectMeta(meta, projectEffectPromptMeta(s, frame, prompt, prompt.seat));
   return Object.keys(meta).length ? meta : null;
 }

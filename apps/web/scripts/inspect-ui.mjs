@@ -404,7 +404,7 @@ async function inspectBattle(opts, prefix) {
     "m51b2-recovery.spec.ts",
     "m720-prompts.spec.ts",
     "--grep",
-    "A–D practice imports|live mulligans|claims the final pair|CSV3C exports play|Gardevoir ex: Embrace and counters|discard inspector exposes|opponent bench selection|turn-end order",
+    "A–D practice imports|live mulligans|claims the final pair|CSV3C exports play|Gardevoir ex: Embrace and counters|discard inspector exposes|opponent bench selection|turn-end order|optional ability prompt",
     ...opts.viewports.map((key) => "--project=" + VIEWPORTS[key].label),
   ];
   const result = await new Promise((resolve, reject) => {

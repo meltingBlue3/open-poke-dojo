@@ -8,6 +8,8 @@ export const REASON_LABELS: Record<string, string> = {
   copy_bench_attack: "选择符合条件的己方备战宝可梦的一个招式",
   copy_attack: "选择对手战斗宝可梦拥有的一个招式",
   blind_hand: "选择对手的一张背面手牌",
+  optional_named_ability: "是否发动此宝可梦的特性？",
+  optional_effect: "是否发动当前卡牌的可选效果？",
   optional_inspect_bench: "是否查看对手手牌，并将其中的基础宝可梦放入对手备战区？",
   recover_hand_or_deck: "选择如何回收弃牌区的宝可梦",
   optional_energy: "是否从牌库选择能量并附着？",
@@ -19,6 +21,12 @@ export const REASON_LABELS: Record<string, string> = {
   optional_shuffle_source: "是否将使用招式的宝可梦及其全部附着卡洗回牌库？",
   optional_stadium_discard: "是否弃置场上的竞技场？",
   optional_search: "是否发动特性并检索牌库？",
+  optional_recoil: "是否承受反伤以提升本次招式伤害？",
+  optional_second_ancient: "是否再选择第 2 只「古代」宝可梦附着基本能量？",
+  attach_optional: "是否从弃牌区选择基本能量附着到备战宝可梦？",
+  discard_attached_energy: "是否弃置场上的附着能量以发动效果？",
+  move_optional: "是否移动或回收场上的附着能量？",
+  transfer_energy: "是否将备战宝可梦身上的能量转移至战斗宝可梦？",
   lock_attack: "选择对手战斗宝可梦下个回合无法使用的招式",
   counter_target_all: "选择接收伤害指示物的对手宝可梦",
   attach_energy: "选择接收能量的宝可梦",
@@ -27,6 +35,11 @@ export const REASON_LABELS: Record<string, string> = {
   counter_source: "选择移出伤害指示物的宝可梦",
   counter_target: "选择接收伤害指示物的宝可梦",
   counter_count: "选择移动的伤害指示物数量",
+  counter_amount: "选择移动的伤害指示物数量",
+  heal_count: "选择要回复 HP 的己方宝可梦数量",
+  bench_count: "选择要附着能量的备战宝可梦数量",
+  choose_revealed_basic: "选择要放入备战区的基础宝可梦，或点击完成",
+  place_prize: "选择要重新放置的奖赏卡位",
   heal_discard_energy: "选择附有指定能量的己方宝可梦",
   shuffle_pokemon: "选择对手的备战宝可梦洗回牌库",
   reorder_top: "查看并重排牌库顶，第 1 位为牌库最上方",
@@ -34,24 +47,44 @@ export const REASON_LABELS: Record<string, string> = {
   swap_opponent_prize_deck_top: "选择对手的背面奖赏卡与牌库顶互换",
   borrow: "查看对手手牌并决定是否借用效果",
   reroll: "决定是否采纳当前硬币投掷结果或重掷",
+  designation: "选择要指定的硬币面，或不发动",
+  second: "选择是否再次使用招式",
+  switch: "选择要换上战斗场的备战宝可梦",
+  dream: "选择是否从牌库将宝可梦放至备战区",
+  h: "选择将卡牌加入手牌或直接上场",
+  discard_energy: "选择要弃置的附着能量",
   trigger: "选择要优先结算的触发效果",
   check: "结算训练家检查判定",
 };
+
+const RAW_KEY_RE = /^[a-z0-9_:-]+$/iu;
 
 export function promptSubtitle(
   prompt: PlayerPrompt,
   reason: string | undefined,
   benchSize: number,
+  options?: { isAbility?: boolean | undefined; stadiumName?: string | undefined },
 ) {
-  return reason
-    ? reason === "optional_shuffle_source" && benchSize === 0
-      ? `${REASON_LABELS[reason] ?? reason}（注意：己方备战区为空，洗回后将立即判负）`
-      : reason === "additional_discard_cost" &&
-          prompt.options.length === 1 &&
-          Number(prompt.options[0]) === 1
-        ? "当前只能执行追加效果，需先支付额外弃牌费用"
-        : (REASON_LABELS[reason] ?? reason)
-    : null;
+  if (!reason) return null;
+  if (reason === "optional_shuffle_source" && benchSize === 0) {
+    return `${REASON_LABELS[reason]}（注意：己方备战区为空，洗回后将立即判负）`;
+  }
+  if (
+    reason === "additional_discard_cost" &&
+    prompt.options.length === 1 &&
+    Number(prompt.options[0]) === 1
+  ) {
+    return "当前只能执行追加效果，需先支付额外弃牌费用";
+  }
+  if (reason === "optional_search" && options?.isAbility === false) {
+    return "是否检索牌库？";
+  }
+  if (reason === "optional_stadium_discard" && options?.stadiumName) {
+    return `是否弃置场上的竞技场「${options.stadiumName}」？`;
+  }
+  const known = Object.hasOwn(REASON_LABELS, reason) ? REASON_LABELS[reason] : undefined;
+  if (known) return known;
+  return RAW_KEY_RE.test(reason) ? null : reason;
 }
 
 const SELECTION_LABELS: Record<string, { title: string; confirm: string }> = {
@@ -195,17 +228,76 @@ export function fallbackOptionLabel(kind: string, option: string | number, index
   return `选项 ${index + 1}（${String(option)}）`;
 }
 
-function stadiumDiscardLabel(idx: number, name: string | undefined) {
-  const verb = idx ? "弃置" : "保留";
+function stadiumDiscardLabel(value: number, name: string | undefined) {
+  const verb = value ? "弃置" : "保留";
   return name ? `${verb}「${name}」` : verb + "竞技场";
 }
 
-const choiceLabels = new Map<string, readonly [string, string]>([
+const BINARY_CHOICE_LABELS = new Map<string, readonly [string, string]>([
   ["optional_draw", ["不抽牌", "抽牌"]],
   ["return_attachment", ["不收回能量", "收回能量"]],
   ["additional_discard_cost", ["不支付额外费用", "支付额外费用"]],
   ["optional_shuffle_source", ["留在场上", "洗回牌库"]],
+  ["optional_effect", ["不发动", "发动效果"]],
+  ["optional_recoil", ["不追加伤害", "追加伤害（承受反伤）"]],
+  ["optional_second_ancient", ["不再附着，直接抽牌", "继续附着第 2 只"]],
+  ["attach_optional", ["结束附着", "附着能量"]],
+  ["discard_attached_energy", ["不弃置", "选择能量弃置"]],
+  ["move_optional", ["不发动", "发动效果"]],
+  ["transfer_energy", ["不转移", "转移能量"]],
 ]);
+
+const RESOLVE_TOKEN_LABELS: Record<string, string> = {
+  keep: "保持当前结果",
+  reroll: "发动重掷",
+  heads: "正面",
+  tails: "反面",
+  hand: "加入手牌",
+  decline: "不发动 / 保持原状",
+};
+
+const ABILITY_OPTIONAL_REASONS = new Set([
+  "optional_named_ability",
+  "optional_inspect_bench",
+  "optional_energy",
+  "optional_search",
+]);
+
+function countedOptionLabel(reason: string | undefined, opt: string | number): string | undefined {
+  switch (reason) {
+    case "recover_hand_or_deck":
+      return Number(opt) === 0 ? "将 1 张宝可梦加入手牌" : "将 3 张宝可梦洗回牌库（不足时全部）";
+    case "blind_hand":
+      return `手牌 ${Number(opt) + 1}`;
+    case "counter_count":
+    case "counter_amount":
+      return `移动 ${opt} 个`;
+    case "discard_top_count":
+      return `弃置 ${opt} 张`;
+    case "heal_count":
+      return `回复 ${opt} 只`;
+    case "bench_count":
+      return Number(opt) === 0 ? "不选择（0 只）" : `选择 ${opt} 只`;
+    case "place_prize":
+      return `奖赏位 #${Number(opt) + 1}`;
+    default:
+      return undefined;
+  }
+}
+
+function resolveTokenOrCatalogLabel(
+  prompt: PlayerPrompt,
+  opt: string | number,
+  idx: number,
+  reason: string | undefined,
+  catalog: BattleCatalog | undefined,
+): string {
+  const key = String(opt);
+  if (key === "decline" && reason === "second") return "不再使用招式";
+  if (Object.hasOwn(RESOLVE_TOKEN_LABELS, key)) return RESOLVE_TOKEN_LABELS[key]!;
+  if (typeof opt === "string" && catalog?.[opt]?.name) return catalog[opt]!.name;
+  return fallbackOptionLabel(prompt.kind, opt, idx);
+}
 
 export function genericOptionLabel(
   prompt: PlayerPrompt,
@@ -213,31 +305,17 @@ export function genericOptionLabel(
   idx: number,
   reason: string | undefined,
   stadiumName: string | undefined,
-) {
+  options?: { isAbility?: boolean | undefined; catalog?: BattleCatalog | undefined },
+): string {
   if (prompt.attackNames?.[idx]) return prompt.attackNames[idx];
-  const label = choiceLabels.get(reason ?? "")?.[Number(opt)];
-  if (label) return label;
-  switch (reason) {
-    case "recover_hand_or_deck":
-      return Number(opt) === 0 ? "将 1 张宝可梦加入手牌" : "将 3 张宝可梦洗回牌库（不足时全部）";
-    case "blind_hand":
-      return "手牌 " + (Number(opt) + 1);
-    case "optional_named_ability":
-    case "optional_inspect_bench":
-    case "optional_energy":
-    case "optional_search":
-      return idx ? "发动特性" : "不发动";
-    case "optional_stadium_discard":
-      return stadiumDiscardLabel(idx, stadiumName);
-    case "counter_count":
-      return `移动 ${opt} 个`;
-    case "discard_top_count":
-      return `弃置 ${opt} 张`;
-    default:
-      return String(opt) === "decline"
-        ? "不发动 / 保持原状"
-        : String(opt) === "reroll"
-          ? "发动重掷"
-          : fallbackOptionLabel(prompt.kind, opt, idx);
+  const numericVal = Number(opt);
+  const binary = BINARY_CHOICE_LABELS.get(reason ?? "")?.[numericVal];
+  if (binary) return binary;
+  if (reason && ABILITY_OPTIONAL_REASONS.has(reason)) {
+    return numericVal ? (options?.isAbility === false ? "发动效果" : "发动特性") : "不发动";
   }
+  if (reason === "optional_stadium_discard") return stadiumDiscardLabel(numericVal, stadiumName);
+  const counted = countedOptionLabel(reason, opt);
+  if (counted) return counted;
+  return resolveTokenOrCatalogLabel(prompt, opt, idx, reason, options?.catalog);
 }

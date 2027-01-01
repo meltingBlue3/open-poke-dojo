@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { createPortal } from "react-dom";
-import { UiIcon } from "@open-poke-dojo/ui";
+import { Button, UiIcon } from "@open-poke-dojo/ui";
 import type { ProfileModel } from "./useProfileState";
 import { AnimationSpeedSetting } from "./AnimationSpeedSetting";
 import { ProfileAccountSection } from "./ProfileAccountSection";
@@ -210,9 +210,9 @@ function ProfileLogout({ model }: { model: ProfileModel }) {
               >
                 取消
               </button>
-              <button type="button" className="btn btn-pri" onClick={model.logout}>
+              <Button intent="danger" fullWidth onClick={model.logout}>
                 确认退出
-              </button>
+              </Button>
             </div>
           </div>
         </dialog>,

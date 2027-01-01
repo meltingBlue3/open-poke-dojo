@@ -58,7 +58,7 @@ test("private deck reorder displays cards, permits zoom and submits a new deck o
   await modal.getByRole("button", { name: "下移" }).first().click();
   await expect(cards.first()).toHaveAttribute("data-card-print-id", second!);
   await expect(cards.nth(1)).toHaveAttribute("data-card-print-id", first!);
-  const panel = modal.locator(".generic-dialog");
+  const panel = modal;
   const rect = await panel.boundingBox();
   expect(rect).not.toBeNull();
   const viewport = page.viewportSize()!;

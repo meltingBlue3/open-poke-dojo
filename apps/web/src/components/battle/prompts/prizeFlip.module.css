@@ -60,6 +60,10 @@
   text-align: center;
 }
 
+.confirmBtn {
+  margin-top: 16px;
+}
+
 :global(.prompt-scrim).scrim {
   z-index: var(--z-modal);
 }
@@ -100,9 +104,10 @@
   .scrim :global(.peek-toggle) {
     padding-inline: 6px;
   }
-  .scrim :global(.prompt-primary-btn):global(.full) {
+  .scrim .confirmBtn {
     margin-top: 10px;
-    padding-block: 9px;
+    min-height: 38px;
+    padding-block: 8px;
   }
   .scrim .grid {
     max-width: min(220px, 56dvh);

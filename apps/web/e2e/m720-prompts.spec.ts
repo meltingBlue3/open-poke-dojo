@@ -117,11 +117,73 @@ releaseTest(14)(
     await expect(rows.last()).toContainText("摇晃击溃");
     await expect(modal).not.toContainText("效果分支");
     expect(await battle.boundingBox()).toEqual(before);
-    expect(
-      await modal.locator(".generic-dialog").evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
-    ).toBe(true);
+    expect(await modal.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     await inspect(page, info, "order");
     await submit(page, modal.getByRole("button", { name: "确认结算顺序" }));
     await expect(battle).toHaveAttribute("data-battle-current", "B");
+  },
+);
+
+releaseTest(70)(
+  "optional ability prompt and danger concede dialog enforce action hierarchy",
+  async ({ page, releaseUrl, isMobile }, info) => {
+    info.setTimeout(120_000);
+    await startSoloMirror(
+      page,
+      releaseUrl,
+      isMobile,
+      {
+        name: "Optional ability",
+        format: "standard",
+        cards: [
+          { printId: "cn:11203", count: 4 },
+          { printId: "cn:16285", count: 4 },
+          { printId: "cn:10", count: 52 },
+        ],
+      },
+      "Ability",
+    );
+    const battle = page.getByTestId("battle-screen");
+    const before = await battle.boundingBox();
+    await playCard(page, "cn:16285");
+
+    const modal = page.getByTestId("generic-prompt-modal");
+    await expect(modal).toBeVisible();
+    await expect(modal).not.toContainText("选择结算选项");
+    const source = modal.getByTestId("prompt-source-card");
+    await expect(source).toBeVisible();
+    await expect(source).toContainText("螺钉地鼠");
+    await expect(source).toContainText("特性 · 拼命挖");
+
+    const decisionGroup = modal.locator('[data-decision-mode="confirm"]');
+    await expect(decisionGroup).toBeVisible();
+    const decisionBtns = decisionGroup.getByRole("button");
+    await expect(decisionBtns).toHaveCount(2);
+    await expect(decisionBtns.nth(0)).toHaveAttribute("data-action-intent", "primary");
+    await expect(decisionBtns.nth(1)).toHaveAttribute("data-action-intent", "ghost");
+    expect(await battle.boundingBox()).toEqual(before);
+    expect(await modal.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await inspect(page, info, "optional-ability");
+
+    await submit(page, decisionBtns.nth(1));
+    await expect(modal).toBeHidden();
+    await expect(
+      page.locator('[data-field-slot="1"] [data-card-print-id="cn:16285"]'),
+    ).toBeVisible();
+
+    await page.getByTestId("concede-btn").click();
+    const concedeDialog = page.getByRole("dialog", { name: "确认投降？" });
+    await expect(concedeDialog).toBeVisible();
+    const confirmBtn = concedeDialog.getByTestId("confirm-battle-action");
+    const cancelBtn = concedeDialog.getByRole("button", { name: "取消", exact: true });
+    await expect(confirmBtn).toHaveAttribute("data-intent", "danger");
+    await expect(cancelBtn).toHaveAttribute("data-intent", "secondary");
+    expect(await battle.boundingBox()).toEqual(before);
+    expect(await concedeDialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await inspect(page, info, "concede-danger");
+
+    await cancelBtn.click();
+    await expect(concedeDialog).toBeHidden();
+    await expect(battle).toHaveAttribute("data-battle-current", "A");
   },
 );
