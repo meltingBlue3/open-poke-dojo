@@ -53,11 +53,11 @@ test("Serena's real mutually exclusive branches and ranged discard render and re
 
   await playCard(page, "cn:13126");
   const choice = page.getByTestId("generic-prompt-modal");
-  const buttons = choice.locator(".prompt-option-btn");
+  const buttons = choice.locator("[data-action-intent]");
   await expect(buttons).toHaveCount(2);
   await expect(buttons.nth(0)).toHaveText("选项 1");
   await expect(buttons.nth(1)).toHaveText("选项 2");
-  await fitViewport(page, choice.locator(".generic-dialog"));
+  await fitViewport(page, choice);
   expect(await battle.boundingBox()).toEqual(before);
   await page.screenshot({ path: shot("branches") });
   await submit(page, buttons.nth(0));

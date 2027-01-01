@@ -1,6 +1,6 @@
 import type { Decision, PlayerPrompt } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
-import { CardFace, type CardPresentation } from "@open-poke-dojo/ui";
+import { Button, CardFace, type CardPresentation } from "@open-poke-dojo/ui";
 import type { BattleCatalog } from "../../../utils/battleHud";
 import styles from "./OrderPrompt.module.css";
 
@@ -79,14 +79,14 @@ export function OrderPrompt({
           </div>
         );
       })}
-      <button
-        type="button"
+      <Button
+        intent="primary"
+        fullWidth
         disabled={options.length !== prompt.max}
         onClick={() => onSubmit({ kind: "choose_order", order: options })}
-        className="prompt-primary-btn full"
       >
         确认{prompt.candidates ? "牌库" : "结算"}顺序
-      </button>
+      </Button>
     </div>
   );
 }

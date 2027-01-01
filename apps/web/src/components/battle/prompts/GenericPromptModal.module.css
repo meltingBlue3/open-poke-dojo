@@ -1,0 +1,95 @@
+.bodyStack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.promoteCard {
+  width: min(94vw, 560px);
+}
+
+.sourceStrip {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface2);
+  border: 1px solid var(--line);
+}
+
+.sourceThumb {
+  flex: 0 0 auto;
+}
+
+.sourceInfo {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sourceHeaderRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sourceName {
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+
+.sourceBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eaf2ff;
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.sourceExcerpt {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink2);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.dangerBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #ffecef;
+  border: 1px solid #f4b7be;
+  color: var(--coral-d);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.dangerBannerIcon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  margin-top: 1px;
+}
+
+@media (max-width: 520px) {
+  .sourceStrip {
+    gap: 10px;
+    padding: 9px 10px;
+  }
+}

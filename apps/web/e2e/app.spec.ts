@@ -1252,7 +1252,7 @@ gardevoirTest("8. Gardevoir ex: Embrace and counters", async ({ page, dealURL },
     const beforeLabelBox = await selectableLabel.boundingBox();
     if (await confirm.isEnabled()) {
       await expect(confirm).toHaveText("不选择");
-      await expect(confirm).not.toHaveClass(/prompt-primary-btn/);
+      await expect(confirm).toHaveAttribute("data-intent", "secondary");
       await capture("empty-search");
     }
     const sortBtn = modal.getByTestId("search-sort-name-btn");

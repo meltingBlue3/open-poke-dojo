@@ -581,47 +581,6 @@
   flex-wrap: wrap;
 }
 
-.pm-decline-btn {
-  border: 1.5px solid var(--coral);
-  border-radius: 12px;
-  padding: 10px 16px;
-  background: #fff1f2;
-  color: var(--coral-d);
-  font-size: 13.5px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.pm-confirm-btn {
-  border: none;
-  border-radius: 12px;
-  padding: 10px 22px;
-  background: var(--yellow);
-  color: var(--navy);
-  font-size: 14px;
-  font-weight: 900;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  box-shadow: 0 4px 12px rgba(217, 162, 26, 0.3);
-  transition:
-    filter 0.14s ease,
-    transform 0.14s ease;
-}
-
-.pm-confirm-btn:hover:not(:disabled) {
-  filter: brightness(1.04);
-  transform: translateY(-1px);
-}
-
-.pm-confirm-btn:disabled {
-  background: var(--line);
-  color: var(--ink3);
-  box-shadow: none;
-  cursor: not-allowed;
-}
-
 /* --- S5: Mulligan Bonus Draw Stage --- */
 .pm-bonus-panel {
   width: min(92vw, 440px);

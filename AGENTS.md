@@ -14,14 +14,12 @@ Repository guidance for coding agents working on **Open Poké Dojo**.
 
 ## Non-Negotiable Product & UI Rules
 
-- **Zero Emoji everywhere**: Render all icons, trainer avatars, energy symbols, status indicators, and mobile chrome as pure inline SVG or typographic glyphs.
+- **Semantic UI primitives & action hierarchy**: Reuse `@open-poke-dojo/ui` primitives (`Button`, `ModalDialog`, `ConfirmDialog`, `DecisionActions`, `AnchoredPopover`, `UiIcon`, `CardFace`) from [UI Design System](docs/reference/ui-design-system.md#72-通用组件与原语选用对照表) rather than hand-rolling local modals, popovers, or bespoke button styles. Express interaction intent explicitly (`primary` / `secondary` / `ghost` / `danger`; asymmetric confirm vs symmetric choice)—never flatten engine option arrays into equal-weight lists or style destructive actions as primary CTAs. Iconography uses `UiIcon` SVG primitives (guarded automatically by ESLint `dojo/no-emoji`).
 - **No ranked ladder or ELO**: The platform intentionally omits ranking, tiers, and rating points. Keep online play unified as `在线匹配`, alongside `双边试牌`, `AI 练习`, and `好友房`.
 - **Card-first minimalist UI**: Let layout and real Chinese PTCG card art communicate state. Keep field HUD non-occluding (HP bar, damage counters, SVG energy pips) and omit redundant text panels that repeat printed card text.
 - **Dual-platform parity**: Every screen and interaction must support both Web (`1280×800`) and Mobile (`390×844`) responsive flows.
-- **Login fan cards hover rule**: Hover lifts only the card image along its own local Y-axis (`translateY(-7.5%)`), preserving rotation angle, scale, order, and z-index.
-- **Overlays detach from document flow**: All dropdowns, filter popovers, menus, tooltips, and dialogs must render out of normal document flow via shared Portal/overlay primitives (`AnchoredPopover`) with semantic `--z-*` tokens and viewport boundary clamping—never conditionally expand panels in normal flow (pushing sibling layout) or leave popovers trapped inside `overflow: hidden/clip/auto` containers.
-- **Shared UI primitives first**: Before creating or editing UI controls, consult the component selection table in [UI Design System](docs/reference/ui-design-system.md#72-通用组件与原语选用对照表) and reuse or extend shared primitives instead of hand-rolling overlays, icons, or empty states.
-- **Mandatory interactive visual self-check**: Any edit under `apps/web/src/screens/**`, `apps/web/src/components/**`, `apps/web/src/**/*.css`, or `packages/ui/**` cannot rely on unit or E2E pass alone—open affected pages in a real browser via `pnpm --filter @open-poke-dojo/web inspect:ui -- <route>`, click to trigger the modified interactive states, visually inspect both Web (`1280×800`) and Mobile (`390×844`) screenshots for zero layout shift/push, clipping, unintended occlusion, or horizontal overflow, and report the checked states and conclusions.
+- **Overlays detach from document flow**: Render dropdowns, popovers, menus, tooltips, and dialogs out of normal flow via shared Portal/overlay primitives (`AnchoredPopover`, `ModalDialog`) with semantic `--z-*` tokens and viewport clamping—never push sibling layout in normal flow or trap popovers inside `overflow: hidden/clip/auto` containers.
+- **Mandatory interactive visual self-check**: Any edit under `apps/web/src/screens/**`, `apps/web/src/components/**`, `apps/web/src/**/*.css`, or `packages/ui/**` cannot rely on unit or E2E pass alone—run `pnpm --filter @open-poke-dojo/web inspect:ui -- <route>`, trigger the modified states, and inspect both Web (`1280×800`) and Mobile (`390×844`) screenshots for layout integrity (no layout push, clipping, unintended occlusion, or horizontal overflow) and action/decision clarity, reporting checked states and conclusions.
 
 ## Non-Negotiable Engine & Data Rules
 
@@ -53,7 +51,7 @@ Repository guidance for coding agents working on **Open Poké Dojo**.
 | Reusing CardScript factories, locating registered IDs, or adding a rules behavior module                                         | `docs/reference/card-scripts.md`               |
 | Writing tests, invariants (`I01–I32`), recovery diffs, or hidden-info pairs                                                      | `docs/explanation/testing-and-verification.md` |
 | Product scope, screens, gestures, drawers, or battle HUD                                                                         | `docs/explanation/product-and-ui-design.md`    |
-| Exact CSS tokens, `z-index` layers, shared component table, overlay guardrails, or visual self-check                             | `docs/reference/ui-design-system.md`           |
+| Exact CSS tokens, `z-index` layers, action hierarchy, shared primitives, overlay guardrails, or visual self-check                | `docs/reference/ui-design-system.md`           |
 | Monorepo packages, libraries, or database ownership                                                                              | `docs/reference/tech-stack-and-workspace.md`   |
 | Implementation order, stage gates, or stress-test cards                                                                          | `docs/reference/roadmap.md`                    |
 | Past architectural trade-offs and rejected alternatives                                                                          | `docs/adr/README.md`                           |

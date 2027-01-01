@@ -1292,6 +1292,10 @@ describe("Card-First Battle UI Redesign (P0–P2)", () => {
     expect(coinHtml).toContain('data-coin-face="heads"');
     expect(coinHtml).toContain('data-testid="provisional-coin-1"');
     expect(coinHtml).toContain('data-coin-face="tails"');
+    expect(coinHtml).toContain("保持当前结果");
+    expect(coinHtml).toContain("发动重掷");
+    expect(coinHtml).toContain('data-decision-mode="symmetric"');
+    expect(coinHtml).not.toContain("选项 1（keep）");
     expect(coinHtml).toContain("<svg");
     expect(
       /[\u{1F300}-\u{1F9FF}\u{1FA00}-\u{1FAFF}\u2600-\u26FF\u2700-\u27BF]/u.test(coinHtml),

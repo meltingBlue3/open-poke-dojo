@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { isDeckList } from "@open-poke-dojo/cards/client";
 import type { DeckCardEntry, Format } from "@open-poke-dojo/cards/client";
-import { UiIcon } from "@open-poke-dojo/ui";
+import { Button, ModalDialog } from "@open-poke-dojo/ui";
 import { catalog, CatalogChanged, catalogScope, ensurePrintFaces } from "../services/catalog";
 import { apiClient, ApiError } from "../services/apiClient";
 import { useDojoStore } from "../services/dojoStore";
@@ -11,6 +11,7 @@ import {
   sanitizeDeckName,
 } from "../utils/deckBuilderUtils";
 import { FormatPicker } from "./FormatPicker";
+import styles from "./ImportDeckModal.module.css";
 
 type ImportResolution = Awaited<ReturnType<typeof apiClient.importDeck>>;
 type Preview =
@@ -32,8 +33,9 @@ async function resolveImport(format: Format, code: string, signal: AbortSignal) 
     scope.catalogNamespace !== catalog.catalogNamespace ||
     scope.contentVersion !== catalog.contentVersion ||
     formatRevision !== catalog.formatRevisions?.[format]
-  )
+  ) {
     throw new CatalogChanged("Import catalog changed");
+  }
   return result;
 }
 
@@ -48,6 +50,162 @@ function importIssue(cause: unknown, isText: boolean): { issue: string; retryabl
     return { issue: "卡池版本已更新，请刷新页面后重新导入", retryable: false };
   }
   return { issue: "无法核对卡表，请检查服务连接后重试", retryable: true };
+}
+
+function isImportCatalogCurrent(
+  result: ImportResolution,
+  format: Format,
+  ids: readonly string[],
+  faces: Record<string, unknown>,
+): boolean {
+  return (
+    result.catalogNamespace === catalog.catalogNamespace &&
+    result.contentVersion === catalog.contentVersion &&
+    (!catalog.formatRevisions || result.formatRevision === catalog.formatRevisions[format]) &&
+    ids.every((id) => Boolean(faces[id]))
+  );
+}
+
+function deriveImportPreviewState(
+  preview: Preview | null,
+  trimmedCode: string,
+  format: Format,
+  textList: boolean,
+  submitting: boolean,
+) {
+  const current = preview?.code === trimmedCode && preview.format === format ? preview : null;
+  const parsed = current && "result" in current ? current.result : null;
+  const hint = parsed
+    ? [parsed.cards.reduce((n, entry) => n + entry.count, 0) + " 张", ...parsed.substitutions].join(
+        " · ",
+      )
+    : "";
+  const issue =
+    trimmedCode.length > 8192 ? "卡表过长" : current && "issue" in current ? current.issue : "";
+  const retryable = Boolean(current && "issue" in current && current.retryable);
+  const canSubmit = Boolean(!issue && !submitting && trimmedCode && (!textList || parsed));
+  const statusText =
+    issue ||
+    hint ||
+    (textList ? "正在核对卡表…" : "支持 OPD2 代码或 tcg.mik.moe 卡表（数量 卡名 系列 编号）");
+  return { parsed, retryable, canSubmit, statusText };
+}
+
+function useImportDeckPreview(
+  open: boolean,
+  format: Format,
+  trimmedCode: string,
+  textList: boolean,
+  authToken: string | null,
+) {
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const submitController = useRef<AbortController | null>(null);
+
+  // Resolve only the pasted list. Results stay in this dialog, not in a
+  // shared query cache. A late answer for a different input cannot be used.
+  useEffect(() => {
+    setPreview(null);
+    setError(null);
+    setSubmitting(false);
+    const controller = new AbortController();
+    const timer =
+      open && textList && trimmedCode.length <= 8192
+        ? window.setTimeout(() => {
+            void resolveImport(format, trimmedCode, controller.signal).then(
+              (result) => {
+                if (!controller.signal.aborted) setPreview({ code: trimmedCode, format, result });
+              },
+              (cause: unknown) => {
+                if (!controller.signal.aborted) {
+                  setPreview({ code: trimmedCode, format, ...importIssue(cause, true) });
+                }
+              },
+            );
+          }, 220)
+        : undefined;
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+      submitController.current?.abort();
+    };
+  }, [open, trimmedCode, textList, format, retry, authToken]);
+
+  return {
+    preview,
+    error,
+    setError,
+    submitting,
+    setSubmitting,
+    triggerRetry: () => setRetry((n) => n + 1),
+    submitController,
+  };
+}
+
+interface ImportDeckFormProps {
+  name: string;
+  format: Format;
+  code: string;
+  statusText: string;
+  retryable: boolean;
+  error: string | null;
+  onNameChange: (next: string) => void;
+  onFormatChange: (next: Format) => void;
+  onCodeChange: (next: string) => void;
+  onRetry: () => void;
+}
+
+function ImportDeckForm({
+  name,
+  format,
+  code,
+  statusText,
+  retryable,
+  error,
+  onNameChange,
+  onFormatChange,
+  onCodeChange,
+  onRetry,
+}: ImportDeckFormProps) {
+  return (
+    <div className={styles.body}>
+      <input
+        type="text"
+        className="field-control"
+        aria-label="卡组名称"
+        maxLength={MAX_DECK_NAME_LENGTH}
+        value={name}
+        onChange={(e) => onNameChange(e.target.value)}
+        placeholder="卡组名称"
+      />
+      <FormatPicker
+        prefix="import-format"
+        value={format}
+        onChange={(next) => onFormatChange(next as Format)}
+        ariaLabel="导入目标赛制"
+        zIndex="calc(var(--z-modal) + 1)"
+      />
+      <div className={styles.statusRow} aria-live="polite">
+        <span>{statusText}</span>
+        {retryable && (
+          <Button intent="secondary" size="sm" onClick={onRetry}>
+            重试
+          </Button>
+        )}
+      </div>
+      <textarea
+        className="field-control field-control-compact"
+        aria-label="卡组代码或卡表"
+        rows={6}
+        value={code}
+        onChange={(e) => onCodeChange(e.target.value)}
+        placeholder="粘贴 OPD3-... 卡组代码或完整卡表"
+      />
+      {error && <div className={styles.error}>{error}</div>}
+    </div>
+  );
 }
 
 export interface ImportDeckModalProps {
@@ -66,11 +224,6 @@ export function ImportDeckModal({ open, onClose, initialFormat, onImport }: Impo
   const [name, setName] = useState("导入卡组");
   const [format, setFormat] = useState<Format>(() => initialFormat ?? defaultPublicFormat());
   const [code, setCode] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [preview, setPreview] = useState<Preview | null>(null);
-  const [retry, setRetry] = useState(0);
-  const submitController = useRef<AbortController | null>(null);
   const trimmedCode = code.trim();
   const textList = isDeckList(trimmedCode);
 
@@ -80,62 +233,24 @@ export function ImportDeckModal({ open, onClose, initialFormat, onImport }: Impo
     }
   }, [open, initialFormat]);
 
-  // Resolve only the pasted list. Results stay in this dialog, not in a
-  // shared query cache. A late answer for a different input cannot be used.
-  useEffect(() => {
-    setPreview(null);
-    setError(null);
-    setSubmitting(false);
-    const controller = new AbortController();
-    const timer =
-      open && textList && trimmedCode.length <= 8192
-        ? window.setTimeout(() => {
-            void resolveImport(format, trimmedCode, controller.signal).then(
-              (result) => {
-                if (!controller.signal.aborted) setPreview({ code: trimmedCode, format, result });
-              },
-              (cause: unknown) => {
-                if (!controller.signal.aborted)
-                  setPreview({ code: trimmedCode, format, ...importIssue(cause, true) });
-              },
-            );
-          }, 220)
-        : undefined;
-    return () => {
-      window.clearTimeout(timer);
-      controller.abort();
-      submitController.current?.abort();
-    };
-  }, [open, trimmedCode, textList, format, retry, authToken]);
+  const { preview, error, setError, submitting, setSubmitting, triggerRetry, submitController } =
+    useImportDeckPreview(open, format, trimmedCode, textList, authToken);
 
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  useEffect(() => {
-    if (!open) return;
-    const dismiss = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCloseRef.current();
-    };
-    window.addEventListener("keydown", dismiss);
-    return () => window.removeEventListener("keydown", dismiss);
-  }, [open]);
-
-  if (!open) return null;
-
-  const current = preview?.code === trimmedCode && preview.format === format ? preview : null;
-  const parsed = current && "result" in current ? current.result : null;
-  const hint = parsed
-    ? [parsed.cards.reduce((n, entry) => n + entry.count, 0) + " 张", ...parsed.substitutions].join(
-        " · ",
-      )
-    : "";
-  const issue =
-    trimmedCode.length > 8192 ? "卡表过长" : current && "issue" in current ? current.issue : "";
-  const canSubmit = Boolean(!issue && !submitting && trimmedCode && (!textList || parsed));
+  const { parsed, retryable, canSubmit, statusText } = deriveImportPreviewState(
+    preview,
+    trimmedCode,
+    format,
+    textList,
+    submitting,
+  );
 
   const handleImport = async () => {
-    if (!canSubmit || (submitController.current && !submitController.current.signal.aborted))
+    if (!canSubmit || (submitController.current && !submitController.current.signal.aborted)) {
       return;
+    }
     const request = new AbortController();
     submitController.current = request;
     setSubmitting(true);
@@ -145,14 +260,8 @@ export function ImportDeckModal({ open, onClose, initialFormat, onImport }: Impo
       if (request.signal.aborted) return;
       const ids = result.cards.map(({ printId }) => printId);
       const faces = await ensurePrintFaces(format, ids);
-      if (request.signal.aborted) return;
-      if (useDojoStore.getState().authToken !== authToken) return;
-      if (
-        result.catalogNamespace !== catalog.catalogNamespace ||
-        result.contentVersion !== catalog.contentVersion ||
-        (catalog.formatRevisions && result.formatRevision !== catalog.formatRevisions[format]) ||
-        ids.some((id) => !faces[id])
-      ) {
+      if (request.signal.aborted || useDojoStore.getState().authToken !== authToken) return;
+      if (!isImportCatalogCurrent(result, format, ids, faces)) {
         setError("卡池版本已更新，请刷新页面后重新导入");
         return;
       }
@@ -175,88 +284,48 @@ export function ImportDeckModal({ open, onClose, initialFormat, onImport }: Impo
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="导入卡组"
-      data-testid="import-deck-modal"
-      className="notice-shade deck-modal-shade"
-      onClick={onClose}
-    >
-      <div
-        className="card-box deck-modal-card"
-        onClick={(e) => e.stopPropagation()}
-        style={{ width: "min(92vw, 460px)", maxHeight: "90dvh", overflowY: "auto" }}
-      >
-        <div className="box-hd">
-          <h3 style={{ margin: 0 }}>导入卡组</h3>
-          <button type="button" className="ico-btn" aria-label="关闭导入弹窗" onClick={onClose}>
-            <UiIcon name="close" size={18} />
-          </button>
-        </div>
-        <input
-          type="text"
-          className="field-control"
-          aria-label="卡组名称"
-          maxLength={MAX_DECK_NAME_LENGTH}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="卡组名称"
-        />
-        <FormatPicker
-          prefix="import-format"
-          value={format}
-          onChange={(next) => setFormat(next as Format)}
-          ariaLabel="导入目标赛制"
-          zIndex="calc(var(--z-modal) + 1)"
-        />
-        <div className="import-status-row" aria-live="polite">
-          <span>
-            {issue ||
-              hint ||
-              (textList
-                ? "正在核对卡表…"
-                : "支持 OPD2 代码或 tcg.mik.moe 卡表（数量 卡名 系列 编号）")}
-          </span>
-          {current && "issue" in current && current.retryable && (
-            <button
-              type="button"
-              className="btn btn-line btn-xs"
-              onClick={() => setRetry((n) => n + 1)}
-            >
-              重试
-            </button>
-          )}
-        </div>
-        <textarea
-          className="field-control field-control-compact"
-          aria-label="卡组代码或卡表"
-          rows={6}
-          value={code}
-          onChange={(e) => {
-            setError(null);
-            setCode(e.target.value);
-          }}
-          placeholder="粘贴 OPD3-... 卡组代码或完整卡表"
-        />
-        {error && (
-          <div style={{ color: "var(--coral-d)", fontSize: 12, fontWeight: 700 }}>{error}</div>
-        )}
-        <div className="deck-modal-actions">
-          <button type="button" className="btn btn-line btn-sm" onClick={onClose}>
+    <ModalDialog
+      open={open}
+      portal
+      size="md"
+      cardClassName={styles.card}
+      ariaLabel="导入卡组"
+      title="导入卡组"
+      closeLabel="关闭导入弹窗"
+      testId="import-deck-modal"
+      onClose={onClose}
+      footer={
+        <div className={styles.actions}>
+          <Button intent="secondary" size="sm" onClick={onClose}>
             取消
-          </button>
-          <button
-            type="button"
-            className="btn btn-y btn-sm"
+          </Button>
+          <Button
+            intent="primary"
+            size="sm"
             disabled={!canSubmit}
             onClick={() => void handleImport()}
-            style={submitting ? { cursor: "wait" } : undefined}
+            className={submitting ? styles.submitting : undefined}
           >
             确认导入
-          </button>
+          </Button>
         </div>
-      </div>
-    </div>
+      }
+    >
+      <ImportDeckForm
+        name={name}
+        format={format}
+        code={code}
+        statusText={statusText}
+        retryable={retryable}
+        error={error}
+        onNameChange={setName}
+        onFormatChange={setFormat}
+        onCodeChange={(next) => {
+          setError(null);
+          setCode(next);
+        }}
+        onRetry={triggerRetry}
+      />
+    </ModalDialog>
   );
 }

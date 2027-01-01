@@ -1,0 +1,35 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--surface2);
+  padding: 4px;
+  border-radius: 11px;
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink2);
+  padding: 14px 12px;
+  background: var(--surface2);
+  border-radius: 11px;
+  text-align: center;
+}
+
+.textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+}
+
+.textareaMono {
+  composes: textarea;
+  font-family: monospace;
+}

@@ -1,6 +1,12 @@
 import type { ReactNode, RefObject } from "react";
 import type { Decision, PlayerPrompt } from "@open-poke-dojo/engine";
-import { CardFace, UiIcon, type CardPresentation } from "@open-poke-dojo/ui";
+import {
+  Button,
+  CardFace,
+  DecisionActions,
+  UiIcon,
+  type CardPresentation,
+} from "@open-poke-dojo/ui";
 import type { BattleCatalog } from "../../../utils/battleHud";
 import type { CardSearchCandidate } from "./CardSearchPromptModal";
 
@@ -161,39 +167,38 @@ function LookTopActions({
 }) {
   if (chooseDiscard)
     return (
-      <div>
-        <button
-          type="button"
-          data-testid="look-top-confirm-btn"
-          disabled={!candidates.length}
-          className="prompt-primary-btn full"
-          onClick={() =>
-            onSubmitDecision({ kind: "select_cards", cards: [candidates[0]!.searchRef] })
-          }
-        >
-          加入手牌
-        </button>
-        <button
-          type="button"
-          data-testid="look-top-discard-draw-btn"
-          className="prompt-primary-btn full"
-          onClick={() => onSubmitDecision({ kind: "select_cards", cards: [] })}
-        >
-          弃置并补抽 1 张
-        </button>
-      </div>
+      <DecisionActions
+        mode="symmetric"
+        layout="grid"
+        options={[
+          {
+            key: "keep",
+            label: "加入手牌",
+            testId: "look-top-confirm-btn",
+            disabled: !candidates.length,
+            onClick: () =>
+              onSubmitDecision({ kind: "select_cards", cards: [candidates[0]!.searchRef] }),
+          },
+          {
+            key: "discard-draw",
+            label: "弃置并补抽 1 张",
+            testId: "look-top-discard-draw-btn",
+            onClick: () => onSubmitDecision({ kind: "select_cards", cards: [] }),
+          },
+        ]}
+      />
     );
   return (
-    <button
-      type="button"
+    <Button
+      intent="primary"
+      fullWidth
       data-testid="look-top-confirm-btn"
       disabled={!validCount}
       onClick={() => onSubmitDecision({ kind: "select_cards", cards: selectedStrings })}
-      className="prompt-primary-btn full"
     >
       {validCount
         ? "确认加入手牌" + (extra ? `（其余${remainder}）` : "")
         : `已选 ${selectedStrings.length}/${maxAllowed} 张`}
-    </button>
+    </Button>
   );
 }

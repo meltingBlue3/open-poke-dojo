@@ -47,13 +47,6 @@
     0 4px 0 #c98a00,
     0 8px 18px rgba(255, 184, 0, 0.22);
 }
-.btn-pri {
-  background: linear-gradient(#ff7b5c, #ff5a5f);
-  color: #fff;
-  box-shadow:
-    0 4px 0 var(--coral-d),
-    0 8px 18px rgba(255, 90, 95, 0.22);
-}
 .btn-navy {
   background: var(--navy);
   color: #fff;
@@ -2603,27 +2596,6 @@
   from {
     transform: translateX(100%);
   }
-}
-.notice-shade {
-  position: fixed;
-  inset: 0;
-  background: #1019317a;
-  display: grid;
-  place-items: center;
-  z-index: 150;
-}
-.notice-shade .card-box {
-  width: min(400px, 92vw);
-  max-height: 82dvh;
-  overflow: auto;
-}
-.screen .notice-shade {
-  align-items: end;
-}
-.screen .notice-shade .card-box {
-  width: 100%;
-  border-radius: 22px 22px 0 0;
-  padding: 18px 18px 36px;
 }
 .mrow {
   cursor: pointer;

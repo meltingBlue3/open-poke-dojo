@@ -587,3 +587,23 @@ it("same-host attachment plans require a single current form satisfying both fil
   def.ruleTags = ["V", "tera"];
   expect(validateStepState(s, frame)).toBe(true);
 });
+
+it.each([
+  [{ kind: "draw_cards", count: 2 } as const, "optional_draw"],
+  [{ kind: "switch_active", side: "self", target: "bench" } as const, "optional_effect"],
+] as const)(
+  "projects presentation-only optional reasons without mutating persisted prompts (%s)",
+  (inner, expectedReason) => {
+    const { tx, s } = fixture({ kind: "optional", nodes: [inner] });
+    const prompt = effectPrompt(s, true)!;
+    expect(prompt.kind).toBe("choose_option");
+    expect(prompt.reason).toBeUndefined();
+    flowOps.prompt(tx, prompt);
+    expect(project(s, { role: "player", seat: "A" })).toMatchObject({
+      prompt: { kind: "choose_option" },
+      promptMeta: { reason: expectedReason },
+    });
+    expect(project(s, { role: "player", seat: "B" })).toMatchObject({ promptMeta: null });
+    expect(project(s, { role: "spectator" })).toMatchObject({ promptMeta: null });
+  },
+);

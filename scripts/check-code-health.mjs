@@ -15,20 +15,20 @@ export const FORBIDDEN_BEHAVIOR_NAME_RE = /^(?:m\d+|w\d+)|wave\d+/iu;
 export const GLOBAL_CSS_ROOTS = Object.freeze(["apps/web/src", "packages/ui/src"]);
 export const EXEMPT_GLOBAL_CSS = new Set(["apps/web/src/index.css"]);
 export const GLOBAL_CSS_LIMITS = Object.freeze([
-  { rel: "apps/web/src/client.css", lines: 2749, bytes: 51102 },
+  { rel: "apps/web/src/client.css", lines: 2713, bytes: 50501 },
   { rel: "apps/web/src/components/battle/battleBoardPolish.css", lines: 574, bytes: 13136 },
   { rel: "apps/web/src/components/battle/battleInspector.css", lines: 217, bytes: 4935 },
-  { rel: "apps/web/src/components/battle/battlePrompts.css", lines: 219, bytes: 5001 },
-  { rel: "apps/web/src/components/builder/deckWorkbench.css", lines: 1240, bytes: 21172 },
+  { rel: "apps/web/src/components/battle/battlePrompts.css", lines: 203, bytes: 4656 },
+  { rel: "apps/web/src/components/builder/deckWorkbench.css", lines: 1090, bytes: 18842 },
   { rel: "apps/web/src/components/catalogBrowse.css", lines: 653, bytes: 12006 },
   { rel: "apps/web/src/components/format-picker.css", lines: 138, bytes: 2574 },
-  { rel: "apps/web/src/components/friends/friendsWorkbench.css", lines: 525, bytes: 9028 },
+  { rel: "apps/web/src/components/friends/friendsWorkbench.css", lines: 460, bytes: 7861 },
   { rel: "apps/web/src/components/lobby/lobbyWorkbench.css", lines: 959, bytes: 16781 },
-  { rel: "apps/web/src/components/prematch/prematch.css", lines: 783, bytes: 15253 },
-  { rel: "apps/web/src/components/profile/profileWorkbench.css", lines: 1270, bytes: 23035 },
+  { rel: "apps/web/src/components/prematch/prematch.css", lines: 742, bytes: 14457 },
+  { rel: "apps/web/src/components/profile/profileWorkbench.css", lines: 1165, bytes: 21177 },
   { rel: "apps/web/src/components/result/resultScreen.css", lines: 405, bytes: 7383 },
   { rel: "apps/web/src/components/shell/clientCore.css", lines: 978, bytes: 17454 },
-  { rel: "apps/web/src/screens/battle.css", lines: 4303, bytes: 91500 },
+  { rel: "apps/web/src/screens/battle.css", lines: 4170, bytes: 88691 },
   { rel: "packages/ui/src/tokens.css", lines: 733, bytes: 15896 },
 ]);
 

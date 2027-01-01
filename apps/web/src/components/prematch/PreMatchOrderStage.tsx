@@ -1,4 +1,4 @@
-import { CoinSvg } from "@open-poke-dojo/ui";
+import { CoinSvg, DecisionActions } from "@open-poke-dojo/ui";
 import type { PreMatchModel } from "./usePreMatchState";
 
 export function PreMatchOrderStage({
@@ -18,24 +18,25 @@ export function PreMatchOrderStage({
           spinning={coinSpinning}
         />
       </div>
-      <div className="pm-order-actions">
-        <button
-          type="button"
-          data-testid="choose-first-btn"
-          onClick={() => dispatchBattleDecision(seat, { kind: "order", choice: "first" })}
-          className="btn btn-navy"
-        >
-          选择先攻
-        </button>
-        <button
-          type="button"
-          data-testid="choose-second-btn"
-          onClick={() => dispatchBattleDecision(seat, { kind: "order", choice: "second" })}
-          className="btn btn-y"
-        >
-          选择后攻
-        </button>
-      </div>
+      <DecisionActions
+        mode="symmetric"
+        layout="grid"
+        className="pm-order-actions"
+        options={[
+          {
+            key: "first",
+            label: "选择先攻",
+            testId: "choose-first-btn",
+            onClick: () => dispatchBattleDecision(seat, { kind: "order", choice: "first" }),
+          },
+          {
+            key: "second",
+            label: "选择后攻",
+            testId: "choose-second-btn",
+            onClick: () => dispatchBattleDecision(seat, { kind: "order", choice: "second" }),
+          },
+        ]}
+      />
     </div>
   );
 }

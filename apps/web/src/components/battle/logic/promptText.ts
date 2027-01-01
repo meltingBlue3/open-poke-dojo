@@ -47,6 +47,13 @@ function describeCardSelection(prompt: PlayerPrompt, selectedCount: number): str
   return `检索卡牌 · 已选 ${selectedCount}/${max}`;
 }
 
+const RESOLVE_PEEK_SUMMARIES: Record<string, string> = {
+  copy_bench_attack: "选择己方备战宝可梦的招式",
+  copy_attack: "基因侵入 · 选择要借用的招式",
+  borrow: "检视对手手牌 · 选择借用效果",
+  reroll: "硬币判定 · 决定是否重掷",
+};
+
 export function describePeekSummary(
   prompt: PlayerPrompt | null | undefined,
   selectedCount: number,
@@ -62,11 +69,7 @@ export function describePeekSummary(
   }
   if (prompt.kind === "select_cards") return describeCardSelection(prompt, selectedCount);
   if (prompt.kind === "resolve") {
-    if (reason === "copy_bench_attack") return "选择己方备战宝可梦的招式";
-    if (reason === "copy_attack") return "基因侵入 · 选择要借用的招式";
-    if (reason === "borrow") return "检视对手手牌 · 选择借用效果";
-    if (reason === "reroll") return "硬币判定 · 决定是否重掷";
-    return "效果裁定 · 选择结算选项";
+    return (reason && RESOLVE_PEEK_SUMMARIES[reason]) ?? "效果裁定 · 选择结算选项";
   }
   if (prompt.kind === "overflow") {
     const exact = prompt.exact ?? prompt.max ?? 1;
@@ -80,9 +83,24 @@ export function describePeekSummary(
   if (reason === "discard_top_count") return "选择从牌库顶弃置的卡牌数量";
   if (reason === "swap_opponent_prize_deck_top") return "选择对手的背面奖赏卡与牌库顶互换";
   const sourceName = promptSourceName(envelope, catalog);
-  const choice = reason === "additional_discard_cost" ? "选择是否支付追加费用" : "选择结算选项";
+  const choice = (reason && PEEK_CHOICE_SUMMARIES[reason]) ?? "选择效果分支";
   return sourceName ? `${sourceName} · ${choice}` : choice;
 }
+
+const PEEK_CHOICE_SUMMARIES: Record<string, string> = {
+  additional_discard_cost: "选择是否支付追加费用",
+  optional_named_ability: "选择是否发动特性",
+  optional_search: "选择是否发动效果",
+  optional_energy: "选择是否发动特性",
+  optional_inspect_bench: "选择是否发动特性",
+  optional_effect: "选择是否发动效果",
+  optional_draw: "选择是否抽牌",
+  return_attachment: "选择是否收回能量",
+  optional_stadium_discard: "选择是否弃置竞技场",
+  optional_shuffle_source: "选择是否洗回牌库",
+  recover_hand_or_deck: "选择回收方式",
+  lock_attack: "选择封锁招式",
+};
 
 function describeTargetTitle(
   effectiveReason: string | undefined,

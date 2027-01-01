@@ -35,15 +35,6 @@ export const LEGACY_COMPLEXITY_LIMITS = {
   "apps/web/src/components/FormatPicker.tsx": {
     maxFn: 123,
   },
-  "apps/web/src/components/ImportDeckModal.tsx": {
-    maxFn: 228,
-    complexity: 26,
-  },
-  "apps/web/src/components/battle/BattleAuxModals.tsx": {
-    maxFn: 486,
-    complexity: 32,
-    maxLines: 538,
-  },
   "apps/web/src/components/battle/prompts/CardSearchPromptModal.tsx": {
     maxFn: 247,
     complexity: 25,

@@ -1,6 +1,6 @@
 import { useState, type ReactNode, type RefObject } from "react";
 import type { Decision, PlayerPrompt } from "@open-poke-dojo/engine";
-import { CardFace, CardBackSvg, UiIcon } from "@open-poke-dojo/ui";
+import { Button, CardFace, CardBackSvg, UiIcon } from "@open-poke-dojo/ui";
 import styles from "./prizeFlip.module.css";
 
 import type { BattleCatalog } from "../../../utils/battleHud";
@@ -155,15 +155,16 @@ export function PrizePromptModal({
           })}
         </div>
         {exact > 1 && (
-          <button
-            type="button"
+          <Button
+            intent="primary"
+            fullWidth
             data-testid="confirm-prize-btn"
             disabled={selectedNumbers.length !== exact}
             onClick={() => onSubmitDecision({ kind: "prize", slots: selectedNumbers })}
-            className="prompt-primary-btn full"
+            className={styles.confirmBtn}
           >
             确认收入 {selectedNumbers.length} / {exact} 张
-          </button>
+          </Button>
         )}
       </div>
     </div>

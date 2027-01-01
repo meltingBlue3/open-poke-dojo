@@ -1,0 +1,13 @@
+.confirmBtn {
+  white-space: nowrap;
+  transition:
+    transform 0.12s ease,
+    filter 0.14s ease;
+}
+
+.confirmBtn:disabled {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: rgba(241, 245, 255, 0.65);
+  box-shadow: none;
+}

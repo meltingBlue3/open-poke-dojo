@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { UiIcon } from "@open-poke-dojo/ui";
+import { Button, UiIcon } from "@open-poke-dojo/ui";
 import type { ProfileModel } from "./useProfileState";
 import dialogStyles from "./ProfileSettingsSection.module.css";
 import styles from "./ProfileAccountSection.module.css";
@@ -199,14 +199,15 @@ function DeleteAccountDialog({
             <button type="button" className="btn btn-line" onClick={close}>
               取消
             </button>
-            <button
+            <Button
               type="submit"
-              className="btn btn-pri"
+              intent="danger"
+              fullWidth
               data-testid="delete-account-submit"
               disabled={submitting || model.hasActiveMatch}
             >
               {submitting ? "注销中…" : "确认注销"}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

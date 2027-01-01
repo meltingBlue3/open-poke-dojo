@@ -1,4 +1,4 @@
-import { UiIcon } from "@open-poke-dojo/ui";
+import { Button, UiIcon } from "@open-poke-dojo/ui";
 import type { PreMatchModel } from "./usePreMatchState";
 
 export function PlacementConfirmation({
@@ -25,9 +25,8 @@ export function PlacementConfirmation({
       </span>
       <div className="pm-confirm-actions">
         {prompt.kind === "placement" && prompt.canDecline && (
-          <button
-            type="button"
-            className="pm-decline-btn"
+          <Button
+            intent="danger"
             data-testid="decline-placement-btn"
             onClick={() =>
               void dispatchBattleDecision(seat, {
@@ -38,11 +37,10 @@ export function PlacementConfirmation({
             }
           >
             放弃特许并重抽
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
-          className="pm-confirm-btn"
+        <Button
+          intent="primary"
           data-testid="confirm-placement-btn"
           disabled={prompt.kind === "placement" && !canConfirmPlacement}
           onClick={() => {
@@ -62,7 +60,7 @@ export function PlacementConfirmation({
         >
           <UiIcon name="check" size={16} />
           确认布阵
-        </button>
+        </Button>
       </div>
     </div>
   );
