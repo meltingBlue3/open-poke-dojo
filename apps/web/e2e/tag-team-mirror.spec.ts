@@ -126,7 +126,7 @@ test("historic TAG TEAM decks import, search, refresh a pending choice, and pay 
   await expect(battle).toHaveAttribute("data-battle-turn", "1");
   await searchCard("甲贺忍蛙&索罗亚克GX").click();
   await searchCard("竹兰&嘉德丽雅").click();
-  await expect(search).toContainText("已选 2 张");
+  await expect(search.getByTestId("search-picked-count")).toHaveText("已选卡牌 (2/2)");
   await submit(page, searchConfirm);
   await expect(search).toBeHidden();
   await expect(handCard("甲贺忍蛙&索罗亚克GX")).toHaveCount(1);

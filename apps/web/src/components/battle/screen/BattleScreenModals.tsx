@@ -1,11 +1,65 @@
-import type { CSSProperties, ReactElement } from "react";
+import type { CSSProperties, MouseEvent, ReactElement } from "react";
 import { createPortal } from "react-dom";
+import type { CardPresentation } from "@open-poke-dojo/ui";
+import type { BattleCatalog } from "../../../utils/battleHud";
 import { BattleAuxModals } from "../BattleAuxModals";
 import { BattlePeekOverlay } from "../BattleBoardZones";
 import { BattlePromptModals } from "../../BattlePromptModals";
 import { describePeekSummary } from "../logic/promptText";
-import { isPrizePrompt } from "../logic/promptTargets";
+import { isBoardDirectPrompt } from "../logic/promptTargets";
 import type { BattleScreenModel } from "./battleBoardModel";
+
+function zoomPromptCard(
+  e: MouseEvent<HTMLDivElement>,
+  catalog: BattleCatalog,
+  setZoomCard: (card: CardPresentation | null) => void,
+) {
+  if (e.defaultPrevented) return;
+  const target = e.target instanceof Element ? e.target : null;
+  const el = target?.closest<HTMLElement>("[data-card-print-id]");
+  const card = el ? catalog[el.dataset.cardPrintId ?? ""] : undefined;
+  if (!card) return;
+  e.preventDefault();
+  setZoomCard(card);
+}
+
+function BattlePromptsHost({ model, peeking }: { model: BattleScreenModel; peeking: boolean }) {
+  const { ui, seat, env, account, isPortraitBoard, catalog, setZoomCard } = model;
+  if (ui.controlsLocked) return null;
+  const isHandTray = Boolean(
+    env.prompt?.kind === "select_cards" && env.prompt.zone === "hand" && !env.prompt.candidates,
+  );
+  const shouldPortal = Boolean(env.prompt && !isHandTray && !isBoardDirectPrompt(env.prompt));
+  const content = (
+    <div
+      inert={peeking || undefined}
+      aria-hidden={peeking || undefined}
+      onContextMenu={(e) => zoomPromptCard(e, catalog, setZoomCard)}
+      style={
+        {
+          "--fx-speed": model.fx.speed,
+          ...(peeking ? { visibility: "hidden", opacity: 0, pointerEvents: "none" } : undefined),
+        } as CSSProperties
+      }
+    >
+      <BattlePromptModals
+        seat={seat}
+        envelope={env}
+        cardBackId={account.cosmetics.cardBackId}
+        isMobile={isPortraitBoard}
+        animationSpeed={account.settings.animationSpeed}
+        boardDirectHandled
+        peeking={peeking}
+        onTogglePeek={() => ui.setPeek(true)}
+        onPeekSummaryChange={ui.setPeekSummary}
+        onSubmitDecision={ui.submitDecision}
+      />
+    </div>
+  );
+  return shouldPortal && typeof document !== "undefined"
+    ? createPortal(content, document.body)
+    : content;
+}
 
 export function BattleScreenModals({
   model,
@@ -28,25 +82,10 @@ export function BattleScreenModals({
     updateSettings,
     concedeMatch,
     setZoomCard,
-    seat,
+    handleInspectFieldEntity,
     env,
   } = model;
-  const prize = isPrizePrompt(env.prompt, env.view.promptMeta);
-  const prompts = !ui.controlsLocked && (
-    <div hidden={ui.peek && ui.canPeek} style={{ "--fx-speed": model.fx.speed } as CSSProperties}>
-      <BattlePromptModals
-        seat={seat}
-        envelope={env}
-        cardBackId={account.cosmetics.cardBackId}
-        isMobile={isPortraitBoard}
-        animationSpeed={account.settings.animationSpeed}
-        boardDirectHandled
-        onTogglePeek={() => ui.setPeek(true)}
-        onPeekSummaryChange={ui.setPeekSummary}
-        onSubmitDecision={ui.submitDecision}
-      />
-    </div>
-  );
+  const peeking = ui.peek && ui.canPeek;
   return (
     <>
       <BattleAuxModals
@@ -108,19 +147,21 @@ export function BattleScreenModals({
         onZoomCard={setZoomCard}
       />
 
-      {ui.peek && ui.canPeek && (
+      {peeking && (
         <BattlePeekOverlay
           isMobile={isPortraitBoard}
           sidebarWidth={effectiveSidebarWidth}
+          hideBar={useSheetInspector && ui.mobileSheetOpen}
           peekSummary={ui.peekSummary}
           fallbackSummary={describePeekSummary(ui.rawPrompt, 0, catalog, env)}
           catalog={catalog}
+          onInspectFieldEntity={handleInspectFieldEntity}
           onZoomCard={setZoomCard}
           onRestore={() => ui.setPeek(false)}
         />
       )}
 
-      {prize && typeof document !== "undefined" ? createPortal(prompts, document.body) : prompts}
+      <BattlePromptsHost model={model} peeking={peeking} />
     </>
   );
 }

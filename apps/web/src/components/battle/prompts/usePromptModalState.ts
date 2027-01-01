@@ -4,6 +4,7 @@ import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import type { BattleCatalog } from "../../../utils/battleHud";
 import { isBoardDirectPrompt } from "../logic/promptTargets";
 import { describePeekSummary } from "../logic/promptText";
+import { promptStateKey } from "./cardSearchHelpers";
 
 export function usePromptModalState(
   prompt: PlayerPrompt | null,
@@ -12,10 +13,11 @@ export function usePromptModalState(
   onPeekSummaryChange: ((summary: string) => void) | undefined,
   catalog: BattleCatalog,
   envelope: BattleViewEnvelope,
+  peeking = false,
 ) {
   const dialogRef = useRef<HTMLDivElement | null>(null);
-  const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
+  const [sortByName, setSortByName] = useState(false);
   const [selectedStrings, setSelectedStrings] = useState<string[]>([]);
   const [selectedNumbers, setSelectedNumbers] = useState<number[]>([]);
   const [allocations, setAllocations] = useState<number[]>([]);
@@ -23,29 +25,40 @@ export function usePromptModalState(
     prompt?.kind === "choose_order" ? prompt.options.map(Number) : [],
   );
 
+  const key = promptStateKey(prompt);
+  const promptRef = useRef(prompt);
+  promptRef.current = prompt;
+
   useEffect(() => {
-    setSearch("");
+    const active = promptRef.current;
     setCategory("all");
+    setSortByName(false);
     setSelectedStrings([]);
     setSelectedNumbers([]);
-    if (prompt?.kind === "allocate_counters") {
-      setAllocations(prompt.options.map(() => 0));
+    if (active?.kind === "allocate_counters") {
+      setAllocations(active.options.map(() => 0));
     } else {
       setAllocations([]);
     }
-    if (prompt?.kind === "choose_order") {
-      setOrderedOptions(prompt.options.map(Number));
+    if (active?.kind === "choose_order") {
+      setOrderedOptions(active.options.map(Number));
     } else {
       setOrderedOptions([]);
     }
-  }, [prompt?.generation, prompt?.kind, prompt?.options]);
+  }, [key]);
 
-  // Focus mandatory prompt dialog on appearance; mandatory engine prompts never dismiss on Escape.
+  // Focus mandatory prompt dialog on appearance or when returning from board peek;
+  // mandatory engine prompts never dismiss on Escape.
   useEffect(() => {
-    if (prompt && prompt.seat === seat && !(boardDirectHandled && isBoardDirectPrompt(prompt))) {
+    if (
+      !peeking &&
+      prompt &&
+      prompt.seat === seat &&
+      !(boardDirectHandled && isBoardDirectPrompt(prompt))
+    ) {
       dialogRef.current?.focus();
     }
-  }, [prompt, seat, boardDirectHandled]);
+  }, [key, peeking, seat, boardDirectHandled]);
 
   const currentSelectedCount =
     prompt?.kind === "select_cards"
@@ -79,10 +92,10 @@ export function usePromptModalState(
   };
   return {
     dialogRef,
-    search,
-    setSearch,
     category,
     setCategory,
+    sortByName,
+    setSortByName,
     selectedStrings,
     setSelectedStrings,
     selectedNumbers,

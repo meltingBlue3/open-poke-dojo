@@ -1,10 +1,10 @@
 import type { ReactElement } from "react";
 import type { PlayerPrompt, SeatId, Decision } from "@open-poke-dojo/engine";
-import { fitsCardSelection } from "@open-poke-dojo/engine";
 import type { BattleViewEnvelope } from "@open-poke-dojo/protocol";
 import type { BattleSession } from "../../../services/battleSession";
 import type { PromptModalState } from "./usePromptModalState";
 import { getPromptCandidates } from "./promptCandidates";
+import { toggleCardSearchRef } from "./cardSearchHelpers";
 import { CardSearchPromptModal } from "./CardSearchPromptModal";
 import { LookTopPromptModal } from "./LookTopPromptModal";
 
@@ -31,10 +31,10 @@ export function renderSelectCardsPrompt({
 }) {
   const {
     dialogRef,
-    search,
-    setSearch,
     category,
     setCategory,
+    sortByName,
+    setSortByName,
     selectedStrings,
     setSelectedStrings,
   } = state;
@@ -42,13 +42,7 @@ export function renderSelectCardsPrompt({
   const selfPlayer = envelope.view.players[seat];
   const maxAllowed = prompt.exact ?? prompt.max;
   const toggleRef = (ref: string) => {
-    setSelectedStrings((prev) =>
-      prev.includes(ref)
-        ? prev.filter((x) => x !== ref)
-        : fitsCardSelection(prompt, [...prev, ref], true)
-          ? [...prev, ref]
-          : prev,
-    );
+    setSelectedStrings((prev) => toggleCardSearchRef(prompt, prev, ref));
   };
   const candidates = getPromptCandidates(prompt, seat, selfPlayer);
   const sourcePrint = promptMeta?.sourcePrint;
@@ -84,13 +78,13 @@ export function renderSelectCardsPrompt({
       catalog={catalog}
       isMobile={isMobile}
       dialogRef={dialogRef}
-      search={search}
       category={category}
+      sortByName={sortByName}
       selectedStrings={selectedStrings}
       candidates={candidates}
       peekButton={peekButton}
-      onChangeSearch={setSearch}
       onChangeCategory={setCategory}
+      onToggleSortByName={() => setSortByName((prev) => !prev)}
       onToggleRef={toggleRef}
       onZoomCard={setZoomCard}
       onSubmitDecision={onSubmitDecision}

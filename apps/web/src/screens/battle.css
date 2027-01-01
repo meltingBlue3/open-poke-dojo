@@ -1126,12 +1126,12 @@
 }
 .pzoom {
   position: absolute;
-  top: 5px;
+  bottom: 5px;
   right: 5px;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.8);
+  border: 1.5px solid rgba(255, 255, 255, 0.84);
   background: rgba(20, 32, 58, 0.86);
   color: #ffffff;
   display: inline-flex;
@@ -1141,12 +1141,27 @@
   z-index: 6;
   padding: 0;
   transition:
+    opacity 0.14s,
     transform 0.12s,
     background 0.12s;
 }
 .pzoom:hover {
   background: var(--blue);
   transform: scale(1.08);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pzoom {
+    width: 24px;
+    height: 24px;
+    opacity: 0;
+  }
+  .search-card-tile:hover .pzoom,
+  .search-card-tile:focus-within .pzoom,
+  .prompt-hand-tray-item:hover .pzoom,
+  .prompt-hand-tray-item:focus-within .pzoom,
+  .pzoom:focus-visible {
+    opacity: 1;
+  }
 }
 .mobile-match .match-controls button {
   padding: 5px;
@@ -2724,7 +2739,7 @@
 .prompt-scrim {
   position: fixed;
   inset: 0;
-  z-index: 85;
+  z-index: var(--z-modal);
   background-color: rgba(15, 25, 45, 0.68);
   backdrop-filter: blur(6px);
   display: flex;
@@ -2911,7 +2926,7 @@
   top: 14px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 92;
+  z-index: var(--z-toast);
   pointer-events: none;
   display: inline-flex;
   align-items: center;
@@ -3016,6 +3031,7 @@
   position: absolute;
   left: 4px;
   top: 4px;
+  z-index: var(--z-board-hud);
   padding: 1px 6px;
   border-radius: 999px;
   background: var(--blue);
